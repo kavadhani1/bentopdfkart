@@ -17,7 +17,7 @@
 
 ## Fork Notice & Local Enhancements
 
-This repository (**BentoPDFKart**) is a modified fork of [alam00000/bentopdf](https://github.com/alam00000/bentopdf) (`v2.8.6` base with `v2.8.12` / `main` security patches and features merged) and is distributed under the same **`AGPL-3.0-only`** license. All upstream copyright notices and third-party licenses remain intact in [`LICENSE`](LICENSE) and `public/`.
+This repository (**BentoPDFKart**) is a modified fork of [alam00000/bentopdf](https://github.com/alam00000/bentopdf) (`v2.8.6` base with `v2.8.12` / `main` security patches and features merged) and is distributed under the same **`AGPL-3.0-only`** license. All upstream copyright notices and third-party licenses remain intact in [`LICENSE`](LICENSE) and `public/`. You can read more about the purpose of this fork in [ABOUT_MY_FORK] (https://github.com/kavadhani1/bentopdfkart/blob/main/ABOUT_MY_FORK.md)
 
 ### Summary of Modifications
 - **Additional PDF Tools**:
