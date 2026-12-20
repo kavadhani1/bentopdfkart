@@ -230,8 +230,8 @@ describe('pdf decrypt', () => {
     expect(mockPdfDocumentLoad).toHaveBeenCalledWith(
       new Uint8Array([8, 8, 8]),
       {
-        ignoreEncryption: true,
-        throwOnInvalidObject: false,
+        ignoreEncryption: false,
+        throwOnInvalidObject: true,
       }
     );
     expect(result.pdf).toEqual({
@@ -268,8 +268,8 @@ describe('pdf decrypt', () => {
     expect(mockPdfDocumentLoad).toHaveBeenCalledWith(
       new Uint8Array([6, 6, 6]),
       {
-        ignoreEncryption: true,
-        throwOnInvalidObject: false,
+        ignoreEncryption: false,
+        throwOnInvalidObject: true,
       }
     );
     expect(node.getFileCount()).toBe(1);
