@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto-Rename PDF by Document Title - BentoPDFKart</title>
+    <meta
+      name="title"
+      content="Auto-Rename PDF Free - Rename by Page 1 Header | BentoPDFKart"
+    />
+    <meta
+      name="description"
+      content="Automatically detect the largest title or heading on page 1 and batch-rename PDF files offline without altering PDF contents."
+    />
+    <meta name="author" content="BentoPDFKart" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.bentopdf.com/auto-rename" />
+    <meta property="og:title" content="Auto-Rename PDF by Document Title - BentoPDFKart" />
+    <meta
+      property="og:description"
+      content="Automatically detect the largest title or heading on page 1 and batch-rename PDF files offline without altering PDF contents."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Auto-Rename PDF - BentoPDFKart" />
+    <link rel="canonical" href="https://www.bentopdf.com/auto-rename" />
+    <link href="/src/css/styles.css" rel="stylesheet" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div
+      id="uploader"
+      class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900"
+    >
+      <div
+        id="tool-uploader"
+        class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-3xl w-full text-gray-200 border border-gray-700"
+      >
+        <button
+          id="back-to-tools"
+          type="button"
+          class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold"
+        >
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1
+          class="text-2xl font-bold text-white mb-2"
+          data-i18n="tools:autoRename.name"
+        >
+          Auto-Rename PDF
+        </h1>
+        <p class="text-gray-400 mb-6" data-i18n="tools:autoRename.subtitle">
+          Rename PDF files automatically using their largest Page 1 header text.
+        </p>
+
+        <div
+          id="drop-zone"
+          class="relative flex flex-col items-center justify-center w-full h-44 md:h-52 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300"
+        >
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i
+              data-lucide="upload-cloud"
+              class="w-10 h-10 mb-3 text-gray-400"
+            ></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect"
+                >Click to select files</span
+              >
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p
+              class="text-xs text-gray-500"
+              data-i18n="upload.hints.oneOrMorePdfs"
+            >
+              One or more PDF files
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input
+            id="file-input"
+            type="file"
+            aria-label="Select PDF files to auto-rename by heading"
+            class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
+            accept="application/pdf"
+            multiple
+          />
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer mt-4">
+          <input
+            type="checkbox"
+            id="meta-fallback-cb"
+            checked
+            class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+          />
+          <span class="text-xs text-gray-300"
+            >Fall back to embedded PDF Info Title when Page 1 has no extractable text</span
+          >
+        </label>
+
+        <div id="results-section" class="hidden mt-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button
+                id="add-more-btn"
+                type="button"
+                class="bg-gray-700 hover:bg-gray-600 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add More PDFs</span>
+              </button>
+              <button
+                id="clear-all-btn"
+                type="button"
+                class="bg-gray-700 hover:bg-gray-600 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Clear All</span>
+              </button>
+            </div>
+            <button
+              id="download-zip-btn"
+              type="button"
+              class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5"
+            >
+              <i data-lucide="file-archive" class="w-4 h-4"></i>
+              <span>Download All Renamed (ZIP)</span>
+            </button>
+          </div>
+
+          <div id="rename-rows" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="loader-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl"
+      >
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="alert-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700"
+      >
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button
+          id="alert-ok"
+          type="button"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    {{> footer }}
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    <script type="module" src="/src/js/utils/simple-mode-footer.ts"></script>
+    <script type="module" src="/src/js/logic/auto-rename-page.ts"></script>
+    <script type="module" src="/src/js/mobileMenu.ts"></script>
+    <script type="module" src="/src/js/main.ts"></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Auto-Rename PDF - BentoPDFKart",
+        "applicationCategory": "PDF Tool",
+        "operatingSystem": "Any - Web Browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </body>
+</html>

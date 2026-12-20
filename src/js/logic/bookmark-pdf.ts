@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { PDFDocument, PDFName, PDFNumber, PDFHexString, PDFRef } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocumentProxy, PageViewport } from 'pdfjs-dist';
@@ -12,10 +13,16 @@ import {
   escapeHtml,
   hexToRgb,
 } from '../utils/helpers.js';
-import { trText, trHtml, onPageReady } from '../i18n/i18n.js';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { loadPdfDocument } from '../utils/load-pdf-document.js';
-import '../utils/setup-pdf-worker.js';
+import {
+  saveAutosave,
+  loadAutosave,
+  clearAutosave,
+  formatRelativeTime,
+  computeBufferSha256,
+  isValidPdfBuffer,
+} from '../utils/autosave-idb.js';
 import {
   BookmarkNode,
   BookmarkTree,
@@ -33,6 +40,7 @@ import {
   HEX_COLOR_MAP,
   PDF_COLOR_MAP,
 } from '@/types';
+
 
 const modalContainer = document.getElementById(
   'modal-container'
@@ -125,6 +133,33 @@ const deleteAllBtn = document.getElementById(
 const searchInput = document.getElementById(
   'search-bookmarks'
 ) as HTMLInputElement | null;
+const clearSearchBtn = document.getElementById(
+  'clear-search-btn'
+) as HTMLButtonElement | null;
+const searchMatchCount = document.getElementById(
+  'search-match-count'
+) as HTMLElement | null;
+const navBackBtn = document.getElementById(
+  'nav-back-btn'
+) as HTMLButtonElement | null;
+const navForwardBtn = document.getElementById(
+  'nav-forward-btn'
+) as HTMLButtonElement | null;
+const autosaveStatusEl = document.getElementById(
+  'autosave-status'
+) as HTMLElement | null;
+const restoreBanner = document.getElementById(
+  'restore-session-banner'
+) as HTMLElement | null;
+const restoreInfoEl = document.getElementById(
+  'restore-session-info'
+) as HTMLElement | null;
+const restoreSessionBtn = document.getElementById(
+  'restore-session-btn'
+) as HTMLButtonElement | null;
+const discardSessionBtn = document.getElementById(
+  'discard-session-btn'
+) as HTMLButtonElement | null;
 
 const importDropdownBtn = document.getElementById(
   'import-dropdown-btn'
@@ -263,21 +298,21 @@ placeholder="${escapeHTML(field.placeholder || '')}" />
         <div class="flex items-center gap-2">
           <label class="flex items-center gap-1 text-xs">
             <input type="checkbox" id="modal-use-destination" class="w-4 h-4" ${hasDestination ? 'checked' : ''}>
-              <span class="text-gray-700">${trHtml('Set custom destination')}</span>
+              <span class="text-gray-700">Set custom destination</span>
                 </label>
                 </div>
                 <div id="destination-controls" class="${hasDestination ? '' : 'hidden'} space-y-2">
                   <div class="grid grid-cols-2 gap-2">
                     <div>
-                    <label class="text-xs text-gray-600">${trHtml('Page')}</label>
-                      <input type="number" id="modal-dest-page" min="1" max="${escapeHTML(String(field.maxPages || 1))}" value="${escapeHTML(String(defaultValues.destPage || field.page || 1))}"
+                    <label class="text-xs text-gray-600">Page</label>
+                      <input type="number" id="modal-dest-page" min="1" max="${field.maxPages || 1}" value="${defaultValues.destPage || field.page || 1}"
 class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" step="1" />
   </div>
   <div>
-  <label class="text-xs text-gray-600">${trHtml('Zoom(%)')}</label>
+  <label class="text-xs text-gray-600">Zoom(%)</label>
     <select id="modal-dest-zoom" class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900">
-      <option value="">${trHtml('Inherit')}</option>
-        <option value="0">${trHtml('Fit Page')}</option>
+      <option value="">Inherit</option>
+        <option value="0">Fit Page</option>
           <option value="50">50%</option>
             <option value="75">75%</option>
               <option value="100">100%</option>
@@ -289,20 +324,20 @@ class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" st
                       </div>
                       <div class="grid grid-cols-2 gap-2">
                         <div>
-                        <label class="text-xs text-gray-600">${trHtml('X Position')}</label>
+                        <label class="text-xs text-gray-600">X Position</label>
                           <input type="number" id="modal-dest-x" value="0" step="10"
 class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" />
   </div>
   <div>
-  <label class="text-xs text-gray-600">${trHtml('Y Position')}</label>
+  <label class="text-xs text-gray-600">Y Position</label>
     <input type="number" id="modal-dest-y" value="0" step="10"
 class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" />
   </div>
   </div>
   <button id="modal-pick-destination" class="w-full px-3 py-2 btn-gradient text-white rounded text-xs !flex items-center justify-center gap-1">
-    <i data-lucide="crosshair" class="w-3 h-3"></i> ${trHtml('Click on PDF to Pick Location')}
+    <i data-lucide="crosshair" class="w-3 h-3"></i> Click on PDF to Pick Location
       </button>
-      <p class="text-xs text-gray-500 italic">${trHtml('Click the button above, then click on the PDF where you want the bookmark to jump to')}</p>
+      <p class="text-xs text-gray-500 italic">Click the button above, then click on the PDF where you want the bookmark to jump to</p>
         </div>
         </div>
         </div>
@@ -312,7 +347,7 @@ class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" />
         <div class="mb-4">
           <label class="block text-sm font-medium text-gray-700 mb-2">${escapeHTML(field.label)}</label>
             <div id="modal-preview" class="style-preview bg-gray-50">
-              <span id="preview-text" style="font-size: 16px;">${trHtml('Preview Text')}</span>
+              <span id="preview-text" style="font-size: 16px;">Preview Text</span>
                 </div>
                 </div>
                   `;
@@ -323,13 +358,13 @@ class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" />
 
     modal.innerHTML = `
                 <div class="p-6">
-                  <h3 class="text-xl font-bold text-gray-800 mb-4">${escapeHTML(trText(title))}</h3>
+                  <h3 class="text-xl font-bold text-gray-800 mb-4">${escapeHTML(title)}</h3>
                     <div class="mb-6">
                       ${fieldsHTML}
 </div>
   <div class="flex gap-2 justify-end">
-    <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700">${trHtml('Cancel')}</button>
-      <button id="modal-confirm" class="px-4 py-2 rounded btn-gradient text-white">${trHtml('Confirm')}</button>
+    <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700">Cancel</button>
+      <button id="modal-confirm" class="px-4 py-2 rounded btn-gradient text-white">Confirm</button>
         </div>
         </div>
           `;
@@ -355,13 +390,11 @@ class="w-full px-2 py-1 border border-gray-300 rounded text-sm text-gray-900" />
           '#modal-color-picker'
         ) as HTMLInputElement | null;
 
-        const titleVal = titleInputEl
-          ? titleInputEl.value
-          : trText('Preview Text');
+        const titleVal = titleInputEl ? titleInputEl.value : 'Preview Text';
         const color = colorSelectEl ? colorSelectEl.value : '';
         const style = styleSelectEl ? styleSelectEl.value : '';
 
-        previewText.textContent = titleVal || trText('Preview Text');
+        previewText.textContent = titleVal || 'Preview Text';
 
         if (color === 'custom' && colorPickerEl) {
           previewText.style.color = colorPickerEl.value;
@@ -698,7 +731,7 @@ function cancelDestinationPicking(): void {
   }
 }
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   initializeGlobalShortcuts();
 
   const canvasEl = document.getElementById(
@@ -726,10 +759,7 @@ onPageReady(() => {
       canvasWrapperEl.appendChild(coordTooltip);
     }
 
-    coordTooltip.textContent = trText('X: {{x}}, Y: {{y}} ', {
-      x: Math.round(x),
-      y: Math.round(y),
-    });
+    coordTooltip.textContent = `X: ${Math.round(x)}, Y: ${Math.round(y)} `;
     coordTooltip.style.left = e.clientX - rect.left + 15 + 'px';
     coordTooltip.style.top = e.clientY - rect.top + 15 + 'px';
   });
@@ -803,10 +833,7 @@ onPageReady(() => {
       canvasX + canvasRect.left - wrapperRect.left + 20 + 'px';
     coordDisplay.style.top =
       canvasY + canvasRect.top - wrapperRect.top - 30 + 'px';
-    coordDisplay.textContent = trText('X: {{pdfX}}, Y: {{pdfY}} ', {
-      pdfX: Math.round(pdfX),
-      pdfY: Math.round(pdfY),
-    });
+    coordDisplay.textContent = `X: ${Math.round(pdfX)}, Y: ${Math.round(pdfY)} `;
     canvasWrapperEl.appendChild(coordDisplay);
 
     currentPickingCallback(currentPage, pdfX, pdfY);
@@ -834,11 +861,11 @@ function showConfirmModal(message: string): Promise<boolean> {
 
     modal.innerHTML = `
   <div class="p-6">
-    <h3 class="text-xl font-bold text-gray-800 mb-4">${trHtml('Confirm Action')}</h3>
-      <p class="text-gray-600 mb-6">${escapeHTML(trText(message))}</p>
+    <h3 class="text-xl font-bold text-gray-800 mb-4">Confirm Action</h3>
+      <p class="text-gray-600 mb-6">${escapeHTML(message)}</p>
         <div class="flex gap-2 justify-end">
-          <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700">${trHtml('Cancel')}</button>
-            <button id="modal-confirm" class="px-4 py-2 rounded btn-gradient text-white">${trHtml('Confirm')}</button>
+          <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700">Cancel</button>
+            <button id="modal-confirm" class="px-4 py-2 rounded btn-gradient text-white">Confirm</button>
               </div>
               </div>
                 `;
@@ -890,7 +917,7 @@ function showAlertModal(title: string, message: string): Promise<boolean> {
                 <h3 class="text-xl font-bold text-gray-800 mb-4">${escapeHTML(title)}</h3>
                   <p class="text-gray-600 mb-6">${escapeHTML(message)}</p>
                     <div class="flex justify-end">
-                      <button id="modal-ok" class="px-4 py-2 rounded btn-gradient text-white">${trHtml('OK')}</button>
+                      <button id="modal-ok" class="px-4 py-2 rounded btn-gradient text-white">OK</button>
                         </div>
                         </div>
                           `;
@@ -965,8 +992,21 @@ document.addEventListener('click', () => {
   exportDropdown?.classList.add('hidden');
 });
 
+const BOOKMARK_AUTOSAVE_KEY = 'bookmark-pdf';
+
+interface BookmarkAutosavePayload {
+  fileName: string;
+  pdfBuffer: ArrayBuffer;
+  pdfSha256?: string;
+  bookmarkTree: BookmarkTree;
+  currentPage: number;
+}
+
 let pdfLibDoc: PDFDocument | null = null;
 let pdfJsDoc: PDFDocumentProxy | null = null;
+let currentPdfBytes: ArrayBuffer | null = null;
+let currentPdfSha256 = '';
+let isPasswordProtectedSession = false;
 let currentPage = 1;
 let originalFileName = '';
 let bookmarkTree: BookmarkTree = [];
@@ -979,11 +1019,155 @@ let batchMode = false;
 const selectedBookmarks = new Set<number>();
 const collapsedNodes = new Set<number>();
 
+// Jump history (Back / Forward across page jumps)
+let navHistory: number[] = [];
+let navHistoryIndex = -1;
+let isTraversingHistory = false;
+let autosaveTimer: number | null = null;
+let bookmarkSessionEpoch = 0;
+let bookmarkIdSeq = 0;
+
+// Render & destination-marker concurrency guards
+let activeRenderTask: { cancel: () => void; promise: Promise<unknown> } | null =
+  null;
+let renderQueue: Promise<void> = Promise.resolve();
+let destinationRevertTimer: number | null = null;
+
+function nextBookmarkId(): number {
+  bookmarkIdSeq = (bookmarkIdSeq + 1) % 1000;
+  return Date.now() * 1000 + bookmarkIdSeq;
+}
+
+function sanitizeHexColor(color: unknown): string | null {
+  if (typeof color !== 'string') return null;
+  const trimmed = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
+  if (
+    trimmed === 'red' ||
+    trimmed === 'blue' ||
+    trimmed === 'green' ||
+    trimmed === 'yellow' ||
+    trimmed === 'purple'
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
+function clampPage(page: number): number {
+  const max = pdfJsDoc ? pdfJsDoc.numPages : Number.MAX_SAFE_INTEGER;
+  if (!Number.isFinite(page) || page < 1) return 1;
+  return Math.min(Math.floor(page), max);
+}
+
+function cancelDestinationRevert(): void {
+  if (destinationRevertTimer !== null) {
+    window.clearTimeout(destinationRevertTimer);
+    destinationRevertTimer = null;
+  }
+}
+
+function updateNavHistoryButtons(): void {
+  if (navBackBtn) navBackBtn.disabled = navHistoryIndex <= 0;
+  if (navForwardBtn)
+    navForwardBtn.disabled = navHistoryIndex >= navHistory.length - 1;
+}
+
+function recordPageVisit(page: number): void {
+  if (isTraversingHistory) return;
+  if (navHistory[navHistoryIndex] === page) return;
+  navHistory = navHistory.slice(0, navHistoryIndex + 1);
+  navHistory.push(page);
+  if (navHistory.length > 100) {
+    navHistory.shift();
+  }
+  navHistoryIndex = navHistory.length - 1;
+  updateNavHistoryButtons();
+}
+
+async function jumpBack(): Promise<void> {
+  if (navHistoryIndex <= 0 || !pdfJsDoc) return;
+  cancelDestinationRevert();
+  navHistoryIndex--;
+  isTraversingHistory = true;
+  try {
+    await renderPage(navHistory[navHistoryIndex]);
+  } finally {
+    isTraversingHistory = false;
+    updateNavHistoryButtons();
+  }
+}
+
+async function jumpForward(): Promise<void> {
+  if (navHistoryIndex >= navHistory.length - 1 || !pdfJsDoc) return;
+  cancelDestinationRevert();
+  navHistoryIndex++;
+  isTraversingHistory = true;
+  try {
+    await renderPage(navHistory[navHistoryIndex]);
+  } finally {
+    isTraversingHistory = false;
+    updateNavHistoryButtons();
+  }
+}
+
+async function flushBookmarkAutosave(): Promise<void> {
+  if (isPasswordProtectedSession) {
+    if (autosaveStatusEl)
+      autosaveStatusEl.textContent = 'Autosave off (encrypted PDF)';
+    return;
+  }
+  if (!currentPdfBytes || !originalFileName) return;
+  if (!isValidPdfBuffer(currentPdfBytes)) {
+    console.warn('Bookmark autosave skipped invalid PDF buffer');
+    return;
+  }
+  const epoch = bookmarkSessionEpoch;
+  const bytesSnapshot = currentPdfBytes.slice(0);
+  const sha256 =
+    currentPdfSha256 || (await computeBufferSha256(bytesSnapshot));
+  if (epoch !== bookmarkSessionEpoch || !currentPdfBytes) return;
+  currentPdfSha256 = sha256;
+
+  const ok = await saveAutosave<BookmarkAutosavePayload>(
+    BOOKMARK_AUTOSAVE_KEY,
+    {
+      fileName: originalFileName,
+      pdfBuffer: bytesSnapshot,
+      pdfSha256: sha256,
+      bookmarkTree,
+      currentPage,
+    }
+  );
+  if (epoch !== bookmarkSessionEpoch) return;
+  if (autosaveStatusEl) {
+    autosaveStatusEl.textContent = ok ? 'Autosaved' : '';
+  }
+}
+
+function scheduleBookmarkAutosave(): void {
+  if (isPasswordProtectedSession) {
+    if (autosaveStatusEl)
+      autosaveStatusEl.textContent = 'Autosave off (encrypted PDF)';
+    return;
+  }
+  if (!currentPdfBytes || !originalFileName) return;
+  if (autosaveTimer !== null) {
+    window.clearTimeout(autosaveTimer);
+  }
+  if (autosaveStatusEl) autosaveStatusEl.textContent = 'Saving…';
+  autosaveTimer = window.setTimeout(() => {
+    autosaveTimer = null;
+    void flushBookmarkAutosave();
+  }, 800);
+}
+
 function saveState(): void {
   history = history.slice(0, historyIndex + 1);
   history.push(JSON.parse(JSON.stringify(bookmarkTree)));
   historyIndex++;
   updateUndoRedoButtons();
+  scheduleBookmarkAutosave();
 }
 
 function undo(): void {
@@ -992,6 +1176,7 @@ function undo(): void {
     bookmarkTree = JSON.parse(JSON.stringify(history[historyIndex]));
     renderBookmarkTree();
     updateUndoRedoButtons();
+    scheduleBookmarkAutosave();
   }
 }
 
@@ -1001,6 +1186,7 @@ function redo(): void {
     bookmarkTree = JSON.parse(JSON.stringify(history[historyIndex]));
     renderBookmarkTree();
     updateUndoRedoButtons();
+    scheduleBookmarkAutosave();
   }
 }
 
@@ -1014,9 +1200,7 @@ redoBtn?.addEventListener('click', redo);
 
 resetBtn?.addEventListener('click', async () => {
   const confirmed = await showConfirmModal(
-    trText(
-      'Reset and go back to file uploader? All unsaved changes will be lost.'
-    )
+    'Reset and go back to file uploader? All unsaved changes will be lost.'
   );
   if (confirmed) {
     resetToUploader();
@@ -1025,14 +1209,12 @@ resetBtn?.addEventListener('click', async () => {
 
 deleteAllBtn?.addEventListener('click', async () => {
   if (bookmarkTree.length === 0) {
-    await showAlertModal('Info', trText('No bookmarks to delete.'));
+    await showAlertModal('Info', 'No bookmarks to delete.');
     return;
   }
 
   const confirmed = await showConfirmModal(
-    trText('Delete all {{length}} bookmark(s) ? ', {
-      length: bookmarkTree.length,
-    })
+    `Delete all ${bookmarkTree.length} bookmark(s) ? `
   );
   if (confirmed) {
     bookmarkTree = [];
@@ -1044,14 +1226,37 @@ deleteAllBtn?.addEventListener('click', async () => {
 });
 
 function resetToUploader(): void {
+  bookmarkSessionEpoch++;
+  cancelDestinationRevert();
+  if (activeRenderTask) {
+    try {
+      activeRenderTask.cancel();
+    } catch {
+      // Ignore cancel errors
+    }
+    activeRenderTask = null;
+  }
+  if (autosaveTimer !== null) {
+    window.clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+  void clearAutosave(BOOKMARK_AUTOSAVE_KEY);
   pdfLibDoc = null;
   pdfJsDoc = null;
+  currentPdfBytes = null;
+  currentPdfSha256 = '';
+  isPasswordProtectedSession = false;
   currentPage = 1;
   originalFileName = '';
   bookmarkTree = [];
   history = [];
   historyIndex = -1;
+  navHistory = [];
+  navHistoryIndex = -1;
+  updateNavHistoryButtons();
+  if (autosaveStatusEl) autosaveStatusEl.textContent = '';
   searchQuery = '';
+  if (searchInput) searchInput.value = '';
   csvBookmarks = null;
   jsonBookmarks = null;
   batchMode = false;
@@ -1074,7 +1279,13 @@ function resetToUploader(): void {
 }
 
 document.addEventListener('keydown', (e: KeyboardEvent) => {
-  if (e.ctrlKey || e.metaKey) {
+  if (e.altKey && e.key === 'ArrowLeft') {
+    e.preventDefault();
+    void jumpBack();
+  } else if (e.altKey && e.key === 'ArrowRight') {
+    e.preventDefault();
+    void jumpForward();
+  } else if (e.ctrlKey || e.metaKey) {
     if (e.key === 'z' && !e.shiftKey) {
       e.preventDefault();
       undo();
@@ -1090,6 +1301,127 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
     nextPageBtn?.click();
   }
 });
+
+navBackBtn?.addEventListener('click', () => {
+  void jumpBack();
+});
+navForwardBtn?.addEventListener('click', () => {
+  void jumpForward();
+});
+
+async function initBookmarkAutosaveRestore(): Promise<void> {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && autosaveTimer !== null) {
+      window.clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      void flushBookmarkAutosave();
+    }
+  });
+
+  const saved = await loadAutosave<BookmarkAutosavePayload>(
+    BOOKMARK_AUTOSAVE_KEY
+  );
+  if (!saved || !saved.payload?.pdfBuffer || !restoreBanner) return;
+
+  if (restoreInfoEl) {
+    const count = flattenBookmarks(saved.payload.bookmarkTree || []).length;
+    restoreInfoEl.textContent = `${saved.payload.fileName}.pdf · ${count} bookmark(s) · ${formatRelativeTime(saved.updatedAt)}`;
+  }
+  restoreBanner.classList.remove('hidden');
+
+  discardSessionBtn?.addEventListener('click', async () => {
+    await clearAutosave(BOOKMARK_AUTOSAVE_KEY);
+    restoreBanner.classList.add('hidden');
+  });
+
+  restoreSessionBtn?.addEventListener('click', async () => {
+    try {
+      loaderModal?.classList.remove('hidden');
+      const {
+        fileName,
+        pdfBuffer,
+        pdfSha256,
+        bookmarkTree: savedTree,
+        currentPage: savedPage,
+      } = saved.payload;
+
+      if (!isValidPdfBuffer(pdfBuffer)) {
+        await clearAutosave(BOOKMARK_AUTOSAVE_KEY);
+        restoreBanner.classList.add('hidden');
+        await showAlertModal(
+          'Restore Aborted',
+          'Saved PDF failed structure verification and was cleared to prevent corruption.'
+        );
+        return;
+      }
+
+      if (pdfSha256) {
+        const actualHash = await computeBufferSha256(pdfBuffer);
+        if (actualHash && actualHash !== pdfSha256) {
+          await clearAutosave(BOOKMARK_AUTOSAVE_KEY);
+          restoreBanner.classList.add('hidden');
+          await showAlertModal(
+            'Integrity Check Failed',
+            'Saved autosave failed SHA-256 verification (possible storage corruption) and was discarded.'
+          );
+          return;
+        }
+      }
+
+      bookmarkSessionEpoch++;
+      isPasswordProtectedSession = false;
+      const bytesCopy = new Uint8Array(pdfBuffer.slice(0));
+      const loadingTask = pdfjsLib.getDocument({ data: bytesCopy });
+      const pdf = await loadingTask.promise;
+
+      currentPdfBytes = pdfBuffer.slice(0);
+      currentPdfSha256 = pdfSha256 || (await computeBufferSha256(currentPdfBytes));
+      originalFileName = fileName;
+      if (filenameDisplay) {
+        filenameDisplay.textContent = truncateFilename(`${fileName}.pdf`);
+      }
+
+      pdfLibDoc = await loadPdfDocument(new Uint8Array(pdfBuffer), {
+        ignoreEncryption: true,
+      });
+      pdfJsDoc = pdf;
+
+      bookmarkTree = Array.isArray(savedTree) ? savedTree : [];
+      sanitizeImportedTree(bookmarkTree);
+      history = [];
+      historyIndex = -1;
+      navHistory = [];
+      navHistoryIndex = -1;
+      selectedBookmarks.clear();
+      collapsedNodes.clear();
+
+      const targetPage = Math.max(
+        1,
+        Math.min(savedPage || 1, pdfJsDoc.numPages)
+      );
+      currentPage = targetPage;
+      if (gotoPageInput) gotoPageInput.max = String(pdfJsDoc.numPages);
+
+      restoreBanner.classList.add('hidden');
+      appEl?.classList.remove('hidden');
+      uploaderEl?.classList.add('hidden');
+
+      saveState();
+      renderBookmarkTree();
+      await renderPage(targetPage);
+      createIcons({ icons });
+    } catch (err) {
+      console.error('Failed to restore bookmark session:', err);
+      await clearAutosave(BOOKMARK_AUTOSAVE_KEY);
+      restoreBanner.classList.add('hidden');
+      await showAlertModal('Restore Failed', 'Could not restore saved session.');
+    } finally {
+      loaderModal?.classList.add('hidden');
+    }
+  });
+}
+
+void initBookmarkAutosaveRestore();
 
 batchModeCheckbox?.addEventListener('change', (e: Event) => {
   const target = e.target as HTMLInputElement;
@@ -1159,7 +1491,7 @@ batchDeleteBtn?.addEventListener('click', async () => {
   if (selectedBookmarks.size === 0) return;
 
   const confirmed = await showConfirmModal(
-    trText('Delete {{size}} bookmark(s) ? ', { size: selectedBookmarks.size })
+    `Delete ${selectedBookmarks.size} bookmark(s) ? `
   );
   if (!confirmed) return;
 
@@ -1257,12 +1589,34 @@ async function loadPDF(e?: Event): Promise<void> {
   }
   loaderModal?.classList.remove('hidden');
 
+  bookmarkSessionEpoch++;
+  cancelDestinationRevert();
+  isPasswordProtectedSession = result.file !== file;
+  if (restoreBanner) restoreBanner.classList.add('hidden');
+
   currentPage = 1;
   bookmarkTree = [];
   history = [];
   historyIndex = -1;
+  navHistory = [];
+  navHistoryIndex = -1;
+  updateNavHistoryButtons();
   selectedBookmarks.clear();
   collapsedNodes.clear();
+
+  // Keep a detached copy of unencrypted PDF bytes + SHA-256 for IndexedDB autosave
+  if (!isPasswordProtectedSession) {
+    const rawBytes =
+      result.bytes instanceof Uint8Array
+        ? result.bytes
+        : new Uint8Array(result.bytes);
+    currentPdfBytes = rawBytes.slice().buffer;
+    currentPdfSha256 = await computeBufferSha256(currentPdfBytes);
+  } else {
+    currentPdfBytes = null;
+    currentPdfSha256 = '';
+    void clearAutosave(BOOKMARK_AUTOSAVE_KEY);
+  }
 
   pdfLibDoc = await loadPdfDocument(result.bytes, { ignoreEncryption: true });
   pdfJsDoc = result.pdf;
@@ -1280,9 +1634,11 @@ async function loadPDF(e?: Event): Promise<void> {
   }
 
   if (csvBookmarks) {
+    sanitizeImportedTree(csvBookmarks);
     bookmarkTree = csvBookmarks;
     csvBookmarks = null;
   } else if (jsonBookmarks) {
+    sanitizeImportedTree(jsonBookmarks);
     bookmarkTree = jsonBookmarks;
     jsonBookmarks = null;
   }
@@ -1305,10 +1661,8 @@ csvInput?.addEventListener('change', async (e: Event) => {
   csvBookmarks = parseCSV(text);
 
   await showAlertModal(
-    trText('CSV Loaded'),
-    trText('Loaded {{length}} bookmarks from CSV. Now upload your PDF.', {
-      length: csvBookmarks.length,
-    })
+    'CSV Loaded',
+    `Loaded ${csvBookmarks.length} bookmarks from CSV. Now upload your PDF.`
   );
 });
 
@@ -1319,29 +1673,62 @@ jsonInput?.addEventListener('change', async (e: Event) => {
 
   const text = await file.text();
   try {
-    jsonBookmarks = JSON.parse(text);
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed)) {
+      throw new Error('Bookmarks JSON must be an array');
+    }
+    jsonBookmarks = parsed as BookmarkTree;
+    sanitizeImportedTree(jsonBookmarks);
     await showAlertModal(
-      trText('JSON Loaded'),
-      trText('Loaded bookmarks from JSON. Now upload your PDF.')
+      'JSON Loaded',
+      'Loaded bookmarks from JSON. Now upload your PDF.'
     );
   } catch {
-    await showAlertModal('Error', trText('Invalid JSON format'));
+    await showAlertModal('Error', 'Invalid JSON format');
   }
 });
 
-async function renderPage(
+function renderPage(
   num: number,
   zoom: string | null = null,
   destX: number | null = null,
-  destY: number | null = null
+  destY: number | null = null,
+  options: { skipHistory?: boolean } = {}
+): Promise<void> {
+  // Serialize render calls and cancel any in-flight PDF.js render on the shared canvas
+  if (activeRenderTask) {
+    try {
+      activeRenderTask.cancel();
+    } catch {
+      // Ignore cancellation errors
+    }
+  }
+  const task = renderQueue.then(
+    () => executeRenderPage(num, zoom, destX, destY, options),
+    () => executeRenderPage(num, zoom, destX, destY, options)
+  );
+  renderQueue = task.catch((): void => undefined);
+  return task;
+}
+
+async function executeRenderPage(
+  num: number,
+  zoom: string | null = null,
+  destX: number | null = null,
+  destY: number | null = null,
+  options: { skipHistory?: boolean } = {}
 ): Promise<void> {
   if (!pdfJsDoc || !canvas || !ctx) return;
 
-  const page = await pdfJsDoc.getPage(num);
+  const targetNum = clampPage(num);
+  const page = await pdfJsDoc.getPage(targetNum);
 
   let zoomScale = currentZoom;
   if (zoom !== null && zoom !== '' && zoom !== '0') {
-    zoomScale = parseFloat(zoom) / 100;
+    const parsedZoom = parseFloat(zoom);
+    if (Number.isFinite(parsedZoom) && parsedZoom > 0) {
+      zoomScale = parsedZoom / 100;
+    }
   }
 
   const dpr = window.devicePixelRatio || 1;
@@ -1355,10 +1742,31 @@ async function renderPage(
   canvas.style.width = viewport.width + 'px';
   canvas.style.height = viewport.height + 'px';
 
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  await page.render({ canvasContext: ctx, viewport: viewport, canvas: canvas })
-    .promise;
+  const renderTask = page.render({
+    canvasContext: ctx,
+    viewport: viewport,
+    canvas: canvas,
+  });
+  activeRenderTask = renderTask;
+  try {
+    await renderTask.promise;
+  } catch (err: unknown) {
+    if (
+      err &&
+      typeof err === 'object' &&
+      'name' in err &&
+      (err as { name: string }).name === 'RenderingCancelledException'
+    ) {
+      return;
+    }
+    throw err;
+  } finally {
+    if (activeRenderTask === renderTask) {
+      activeRenderTask = null;
+    }
+  }
 
   if (destX !== null && destY !== null) {
     const canvasX = destX;
@@ -1403,13 +1811,14 @@ async function renderPage(
     ctx.restore();
   }
 
-  pageIndicator!.textContent = trText('Page {{num}} / {{numPages}}', {
-    num,
-    numPages: pdfJsDoc.numPages,
-  });
-  if (gotoPageInput) gotoPageInput.value = String(num);
-  currentPage = num;
-  if (currentPageDisplay) currentPageDisplay.textContent = String(num);
+  pageIndicator!.textContent = `Page ${targetNum} / ${pdfJsDoc.numPages}`;
+  if (gotoPageInput) gotoPageInput.value = String(targetNum);
+  currentPage = targetNum;
+  if (currentPageDisplay) currentPageDisplay.textContent = String(targetNum);
+  if (!options.skipHistory) {
+    recordPageVisit(targetNum);
+  }
+  scheduleBookmarkAutosave();
 }
 
 async function renderPageWithDestination(
@@ -1422,18 +1831,22 @@ async function renderPageWithDestination(
 }
 
 prevPageBtn?.addEventListener('click', () => {
-  if (currentPage > 1) renderPage(currentPage - 1);
+  cancelDestinationRevert();
+  if (currentPage > 1) void renderPage(currentPage - 1);
 });
 
 nextPageBtn?.addEventListener('click', () => {
-  if (pdfJsDoc && currentPage < pdfJsDoc.numPages) renderPage(currentPage + 1);
+  cancelDestinationRevert();
+  if (pdfJsDoc && currentPage < pdfJsDoc.numPages)
+    void renderPage(currentPage + 1);
 });
 
 gotoBtn?.addEventListener('click', () => {
   if (!pdfJsDoc || !gotoPageInput) return;
+  cancelDestinationRevert();
   const page = parseInt(gotoPageInput.value);
   if (page >= 1 && page <= pdfJsDoc.numPages) {
-    renderPage(page);
+    void renderPage(page);
   }
 });
 
@@ -1443,9 +1856,7 @@ gotoPageInput?.addEventListener('keypress', (e: KeyboardEvent) => {
 
 function updateZoomIndicator(): void {
   if (zoomIndicator) {
-    zoomIndicator.textContent = trText('{{value}}%', {
-      value: Math.round(currentZoom * 100),
-    });
+    zoomIndicator.textContent = `${Math.round(currentZoom * 100)}%`;
   }
 }
 
@@ -1472,8 +1883,24 @@ updateZoomIndicator();
 
 searchInput?.addEventListener('input', (e: Event) => {
   const target = e.target as HTMLInputElement;
-  searchQuery = target.value.toLowerCase();
+  searchQuery = target.value.trim().toLowerCase();
   renderBookmarkTree();
+});
+
+searchInput?.addEventListener('keydown', (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && searchInput.value) {
+    e.stopPropagation();
+    searchInput.value = '';
+    searchQuery = '';
+    renderBookmarkTree();
+  }
+});
+
+clearSearchBtn?.addEventListener('click', () => {
+  if (searchInput) searchInput.value = '';
+  searchQuery = '';
+  renderBookmarkTree();
+  searchInput?.focus();
 });
 
 function removeNodeById(nodes: BookmarkNode[], id: number): boolean {
@@ -1505,6 +1932,29 @@ function matchesSearch(node: BookmarkNode, query: string): boolean {
   if (!query) return true;
   if (node.title.toLowerCase().includes(query)) return true;
   return node.children.some((child) => matchesSearch(child, query));
+}
+
+function countMatchingNodes(nodes: BookmarkNode[], query: string): number {
+  if (!query) return 0;
+  let count = 0;
+  for (const node of nodes) {
+    if (node.title.toLowerCase().includes(query)) count++;
+    if (node.children?.length) {
+      count += countMatchingNodes(node.children, query);
+    }
+  }
+  return count;
+}
+
+function highlightMatch(title: string, query: string): string {
+  if (!query) return escapeHTML(title);
+  const lower = title.toLowerCase();
+  const idx = lower.indexOf(query);
+  if (idx === -1) return escapeHTML(title);
+  const before = escapeHTML(title.slice(0, idx));
+  const match = escapeHTML(title.slice(idx, idx + query.length));
+  const after = escapeHTML(title.slice(idx + query.length));
+  return `${before}<mark class="bg-yellow-300/80 text-gray-900 rounded px-0.5">${match}</mark>${after}`;
 }
 
 function makeSortable(
@@ -1606,6 +2056,22 @@ function getTextColor(color: BookmarkColor | string): string {
 function renderBookmarkTree(): void {
   if (!treeList) return;
   treeList.innerHTML = '';
+
+  if (searchQuery) {
+    clearSearchBtn?.classList.remove('hidden');
+    const matchCount = countMatchingNodes(bookmarkTree, searchQuery);
+    if (searchMatchCount) {
+      searchMatchCount.textContent =
+        matchCount === 0
+          ? 'No matches'
+          : `${matchCount} ${matchCount === 1 ? 'match' : 'matches'}`;
+      searchMatchCount.classList.remove('hidden');
+    }
+  } else {
+    clearSearchBtn?.classList.add('hidden');
+    searchMatchCount?.classList.add('hidden');
+  }
+
   const filtered = searchQuery
     ? bookmarkTree.filter((n) => matchesSearch(n, searchQuery))
     : bookmarkTree;
@@ -1636,7 +2102,8 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 
   const hasChildren =
     node.children && Array.isArray(node.children) && node.children.length > 0;
-  const isCollapsed = collapsedNodes.has(node.id);
+  // Auto-expand collapsed ancestors while searching so matching children stay visible
+  const isCollapsed = collapsedNodes.has(node.id) && !searchQuery;
   const isSelected = selectedBookmarks.has(node.id);
   const isMatch =
     !searchQuery || node.title.toLowerCase().includes(searchQuery);
@@ -1704,44 +2171,55 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 
   const titleDiv = document.createElement('div');
   titleDiv.className = 'flex-1 min-w-0 cursor-pointer';
-  const safeCustomColor =
-    typeof node.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(node.color)
-      ? node.color
-      : '';
-  const customColorStyle = safeCustomColor
-    ? `style="color: ${safeCustomColor}"`
-    : '';
+  const safeColor = sanitizeHexColor(node.color);
+  const customHexColor =
+    safeColor && safeColor.startsWith('#') ? safeColor : '';
   const hasDestination =
     node.destX !== null || node.destY !== null || node.zoom !== null;
   const destinationIcon = hasDestination
     ? '<i data-lucide="crosshair" class="w-3 h-3 inline-block ml-1 text-blue-500"></i>'
     : '';
 
-  titleDiv.innerHTML = `
-                <span class="text-sm block ${styleClass} ${textColorClass}" ${customColorStyle}>${escapeHTML(node.title)}${destinationIcon}</span>
-                <span class="text-xs text-gray-500">${trHtml('Page {{page}}', { page: escapeHTML(String(node.page)) })}</span>
-            `;
+  const titleSpan = document.createElement('span');
+  titleSpan.className = `text-sm block ${styleClass} ${textColorClass}`;
+  if (customHexColor) {
+    titleSpan.style.color = customHexColor;
+  }
+  titleSpan.innerHTML = `${highlightMatch(node.title, searchQuery)}${destinationIcon}`;
+
+  const pageSpan = document.createElement('span');
+  pageSpan.className = 'text-xs text-gray-500';
+  pageSpan.textContent = `Page ${node.page}`;
+
+  titleDiv.append(titleSpan, pageSpan);
 
   titleDiv.addEventListener('click', async () => {
+    cancelDestinationRevert();
+    const clickedPage = clampPage(node.page);
     if (node.destX !== null || node.destY !== null || node.zoom !== null) {
       await renderPageWithDestination(
-        node.page,
+        clickedPage,
         node.destX,
         node.destY,
         node.zoom
       );
 
-      setTimeout(() => {
-        if (node.zoom !== null && node.zoom !== '' && node.zoom !== '0') {
-          setTimeout(() => {
-            renderPage(node.page);
-          }, 1000);
-        } else {
-          renderPage(node.page);
+      const delayMs =
+        node.zoom !== null && node.zoom !== '' && node.zoom !== '0'
+          ? 3000
+          : 2000;
+      const expectedEpoch = bookmarkSessionEpoch;
+      destinationRevertTimer = window.setTimeout(() => {
+        destinationRevertTimer = null;
+        if (
+          expectedEpoch === bookmarkSessionEpoch &&
+          currentPage === clickedPage
+        ) {
+          void renderPage(clickedPage, null, null, null, { skipHistory: true });
         }
-      }, 2000);
+      }, delayMs);
     } else {
-      renderPage(node.page);
+      void renderPage(clickedPage);
     }
     if (window.innerWidth < 1024) {
       showViewerBtn?.click();
@@ -1754,21 +2232,21 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 
   const addChildBtn = document.createElement('button');
   addChildBtn.className = 'p-1 hover:bg-gray-200 rounded text-gray-700';
-  addChildBtn.title = trText('Add child');
+  addChildBtn.title = 'Add child';
   addChildBtn.innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i>';
   addChildBtn.addEventListener('click', async (e: MouseEvent) => {
     e.stopPropagation();
-    const result = await showInputModal(trText('Add Child Bookmark'), [
+    const result = await showInputModal('Add Child Bookmark', [
       {
         type: 'text',
         name: 'title',
-        label: trText('Title'),
-        placeholder: trText('Enter bookmark title'),
+        label: 'Title',
+        placeholder: 'Enter bookmark title',
       },
     ]);
     if (result && result.title) {
       node.children.push({
-        id: Date.now() + Math.random(),
+        id: nextBookmarkId(),
         title: cleanTitle(String(result.title)),
         page: currentPage,
         children: [],
@@ -1787,52 +2265,52 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 
   const editBtn = document.createElement('button');
   editBtn.className = 'p-1 hover:bg-gray-200 rounded text-gray-700';
-  editBtn.title = trText('Edit');
+  editBtn.title = 'Edit';
   editBtn.innerHTML = '<i data-lucide="edit-2" class="w-4 h-4"></i>';
   editBtn.addEventListener('click', async (e: MouseEvent) => {
     e.stopPropagation();
     const result = await showInputModal(
-      trText('Edit Bookmark'),
+      'Edit Bookmark',
       [
         {
           type: 'text',
           name: 'title',
-          label: trText('Title'),
-          placeholder: trText('Enter bookmark title'),
+          label: 'Title',
+          placeholder: 'Enter bookmark title',
         },
         {
           type: 'select',
           name: 'color',
-          label: trText('Color'),
+          label: 'Color',
           options: [
-            { value: '', label: trText('None') },
-            { value: 'red', label: trText('Red') },
-            { value: 'blue', label: trText('Blue') },
-            { value: 'green', label: trText('Green') },
-            { value: 'yellow', label: trText('Yellow') },
-            { value: 'purple', label: trText('Purple') },
-            { value: 'custom', label: trText('Custom...') },
+            { value: '', label: 'None' },
+            { value: 'red', label: 'Red' },
+            { value: 'blue', label: 'Blue' },
+            { value: 'green', label: 'Green' },
+            { value: 'yellow', label: 'Yellow' },
+            { value: 'purple', label: 'Purple' },
+            { value: 'custom', label: 'Custom...' },
           ],
         },
         {
           type: 'select',
           name: 'style',
-          label: trText('Style'),
+          label: 'Style',
           options: [
-            { value: '', label: trText('Normal') },
-            { value: 'bold', label: trText('Bold') },
-            { value: 'italic', label: trText('Italic') },
-            { value: 'bold-italic', label: trText('Bold & Italic') },
+            { value: '', label: 'Normal' },
+            { value: 'bold', label: 'Bold' },
+            { value: 'italic', label: 'Italic' },
+            { value: 'bold-italic', label: 'Bold & Italic' },
           ],
         },
         {
           type: 'destination',
           name: 'destination',
-          label: trText('Destination'),
+          label: 'Destination',
           page: node.page,
           maxPages: pdfJsDoc ? pdfJsDoc.numPages : 1,
         },
-        { type: 'preview', label: trText('Preview') },
+        { type: 'preview', label: 'Preview' },
       ],
       {
         title: node.title,
@@ -1865,13 +2343,11 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 
   const deleteBtn = document.createElement('button');
   deleteBtn.className = 'p-1 hover:bg-gray-200 rounded text-red-600';
-  deleteBtn.title = trText('Delete');
+  deleteBtn.title = 'Delete';
   deleteBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
   deleteBtn.addEventListener('click', async (e: MouseEvent) => {
     e.stopPropagation();
-    const confirmed = await showConfirmModal(
-      trText('Delete "{{title}}"?', { title: node.title })
-    );
+    const confirmed = await showConfirmModal(`Delete "${node.title}"?`);
     if (confirmed) {
       removeNodeById(bookmarkTree, node.id);
       saveState();
@@ -1890,7 +2366,7 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
     const nodeCopy: BookmarkNode = JSON.parse(JSON.stringify(node));
 
     for (const child of node.children) {
-      if (child && child.id) {
+      if (child && child.id && (!searchQuery || matchesSearch(child, searchQuery))) {
         childContainer.appendChild(createNodeElement(child, level + 1));
       }
     }
@@ -1905,12 +2381,12 @@ function createNodeElement(node: BookmarkNode, level = 0): HTMLLIElement {
 addTopLevelBtn?.addEventListener('click', async () => {
   const title = titleInput?.value.trim();
   if (!title) {
-    await showAlertModal('Error', trText('Please enter a title.'));
+    await showAlertModal('Error', 'Please enter a title.');
     return;
   }
 
   bookmarkTree.push({
-    id: Date.now(),
+    id: nextBookmarkId(),
     title: title,
     page: currentPage,
     children: [],
@@ -1951,10 +2427,7 @@ csvImportHidden?.addEventListener('change', async (e: Event) => {
     bookmarkTree = imported;
     saveState();
     renderBookmarkTree();
-    await showAlertModal(
-      'Success',
-      trText('Imported {{length}} bookmarks!', { length: imported.length })
-    );
+    await showAlertModal('Success', `Imported ${imported.length} bookmarks!`);
   }
 
   if (csvImportHidden) csvImportHidden.value = '';
@@ -1964,7 +2437,7 @@ exportCsvBtn?.addEventListener('click', () => {
   exportDropdown?.classList.add('hidden');
 
   if (bookmarkTree.length === 0) {
-    showAlertModal('Error', trText('No bookmarks to export!'));
+    showAlertModal('Error', 'No bookmarks to export!');
     return;
   }
 
@@ -1972,14 +2445,7 @@ exportCsvBtn?.addEventListener('click', () => {
   const csv =
     'title,page,level\n' +
     flat
-      .map((b) => {
-        const first = b.title.charAt(0);
-        const t =
-          /[=+\-@]/.test(first) || first === '\t' || first === '\r'
-            ? `'${b.title}`
-            : b.title;
-        return `"${t.replace(/"/g, '""')}",${b.page},${b.level}`;
-      })
+      .map((b) => `"${b.title.replace(/"/g, '""')}",${b.page},${b.level}`)
       .join('\n');
 
   const blob = new Blob([csv], { type: 'text/csv' });
@@ -2000,9 +2466,9 @@ function parseCSV(text: string): BookmarkTree {
 
     const [, title, page, level] = match;
     const bookmark: BookmarkNode = {
-      id: Date.now() + Math.random(),
+      id: nextBookmarkId(),
       title: cleanTitle(title.replace(/""/g, '"')),
-      page: parseInt(page),
+      page: clampPage(parseInt(page, 10)),
       children: [],
       color: null,
       style: null,
@@ -2025,6 +2491,31 @@ importJsonBtn?.addEventListener('click', () => {
   importDropdown?.classList.add('hidden');
 });
 
+function sanitizeImportedTree(nodes: BookmarkNode[]): void {
+  if (!Array.isArray(nodes)) return;
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object') continue;
+    if (typeof node.id !== 'number' || !Number.isFinite(node.id)) {
+      node.id = nextBookmarkId();
+    }
+    node.title = cleanTitle(String(node.title || 'Untitled'));
+    node.page = clampPage(Number(node.page));
+    node.color = sanitizeHexColor(node.color);
+    if (
+      node.style !== 'bold' &&
+      node.style !== 'italic' &&
+      node.style !== 'bold-italic'
+    ) {
+      node.style = null;
+    }
+    if (!Array.isArray(node.children)) {
+      node.children = [];
+    } else {
+      sanitizeImportedTree(node.children);
+    }
+  }
+}
+
 jsonImportHidden?.addEventListener('change', async (e: Event) => {
   const target = e.target as HTMLInputElement;
   const file = target.files?.[0];
@@ -2032,47 +2523,18 @@ jsonImportHidden?.addEventListener('change', async (e: Event) => {
 
   const text = await file.text();
   try {
-    const imported = JSON.parse(text) as BookmarkTree;
-    function cleanImportedTree(nodes: BookmarkNode[]): void {
-      if (!nodes) return;
-      const validStyles = ['bold', 'italic', 'bold-italic'];
-      for (const node of nodes) {
-        if (node.title) node.title = cleanTitle(node.title);
-        node.page = Number.isFinite(Number(node.page))
-          ? Math.max(1, Math.trunc(Number(node.page)))
-          : 1;
-        if (
-          typeof node.color === 'string' &&
-          node.color.startsWith('#') &&
-          !/^#[0-9a-fA-F]{3,8}$/.test(node.color)
-        ) {
-          node.color = '';
-        }
-        if (!validStyles.includes(node.style as string)) {
-          node.style = null;
-        }
-        node.destX =
-          node.destX != null && Number.isFinite(Number(node.destX))
-            ? Number(node.destX)
-            : null;
-        node.destY =
-          node.destY != null && Number.isFinite(Number(node.destY))
-            ? Number(node.destY)
-            : null;
-        node.zoom =
-          node.zoom != null && /^-?\d*\.?\d+$/.test(String(node.zoom))
-            ? String(node.zoom)
-            : null;
-        if (node.children) cleanImportedTree(node.children);
-      }
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed)) {
+      throw new Error('Bookmarks JSON must be an array');
     }
-    cleanImportedTree(imported);
+    const imported = parsed as BookmarkTree;
+    sanitizeImportedTree(imported);
     bookmarkTree = imported;
     saveState();
     renderBookmarkTree();
-    await showAlertModal('Success', trText('Bookmarks imported from JSON!'));
+    await showAlertModal('Success', 'Bookmarks imported from JSON!');
   } catch {
-    await showAlertModal('Error', trText('Invalid JSON format'));
+    await showAlertModal('Error', 'Invalid JSON format');
   }
 
   if (jsonImportHidden) jsonImportHidden.value = '';
@@ -2082,7 +2544,7 @@ exportJsonBtn?.addEventListener('click', () => {
   exportDropdown?.classList.add('hidden');
 
   if (bookmarkTree.length === 0) {
-    showAlertModal('Error', trText('No bookmarks to export!'));
+    showAlertModal('Error', 'No bookmarks to export!');
     return;
   }
 
@@ -2097,10 +2559,7 @@ extractExistingBtn?.addEventListener('click', async () => {
   const extracted = await extractExistingBookmarks();
   if (extracted.length > 0) {
     const confirmed = await showConfirmModal(
-      trText(
-        'Found {{length}} existing bookmarks. Replace current bookmarks?',
-        { length: extracted.length }
-      )
+      `Found ${extracted.length} existing bookmarks. Replace current bookmarks?`
     );
     if (confirmed) {
       bookmarkTree = extracted;
@@ -2108,10 +2567,7 @@ extractExistingBtn?.addEventListener('click', async () => {
       renderBookmarkTree();
     }
   } else {
-    await showAlertModal(
-      'Info',
-      trText('No existing bookmarks found in this PDF.')
-    );
+    await showAlertModal('Info', 'No existing bookmarks found in this PDF.');
   }
 });
 
@@ -2171,7 +2627,7 @@ async function extractExistingBookmarks(): Promise<BookmarkTree> {
         console.warn('Error resolving destination:', e);
       }
 
-      let color: BookmarkColor = null;
+      let color: BookmarkColor | string = null;
       if (item.color) {
         const [r, g, b] = item.color;
         const rN = r / 255;
@@ -2183,6 +2639,13 @@ async function extractExistingBookmarks(): Promise<BookmarkTree> {
         else if (rN < 0.3 && gN > 0.8 && bN < 0.3) color = 'green';
         else if (rN > 0.8 && gN > 0.8 && bN < 0.3) color = 'yellow';
         else if (rN > 0.5 && gN < 0.5 && bN > 0.5) color = 'purple';
+        else if (r !== 0 || g !== 0 || b !== 0) {
+          const toHex = (n: number) =>
+            Math.max(0, Math.min(255, Math.round(n)))
+              .toString(16)
+              .padStart(2, '0');
+          color = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
       }
 
       let style: BookmarkStyle = null;
@@ -2191,7 +2654,7 @@ async function extractExistingBookmarks(): Promise<BookmarkTree> {
       else if (item.italic) style = 'italic';
 
       const bookmark: BookmarkNode = {
-        id: Date.now() + Math.random(),
+        id: nextBookmarkId(),
         title: cleanTitle(item.title),
         page: pageIndex + 1,
         children: [],
@@ -2242,6 +2705,17 @@ downloadBtn?.addEventListener('click', async () => {
   const pages = pdfLibDoc.getPages();
   const outlinesDict = pdfLibDoc.context.obj({});
   const outlinesRef = pdfLibDoc.context.register(outlinesDict);
+
+  function countOpenDescendants(nodes: BookmarkNode[]): number {
+    let total = 0;
+    for (const node of nodes) {
+      total++;
+      if (node.children.length > 0 && !collapsedNodes.has(node.id)) {
+        total += countOpenDescendants(node.children);
+      }
+    }
+    return total;
+  }
 
   function createOutlineItems(
     nodes: BookmarkNode[],
@@ -2295,12 +2769,12 @@ downloadBtn?.addEventListener('click', async () => {
 
       if (node.color) {
         let rgb: number[] | undefined;
-        const colorStr = node.color as string;
+        const colorStr = sanitizeHexColor(node.color);
 
-        if (colorStr.startsWith('#')) {
+        if (colorStr && colorStr.startsWith('#')) {
           const { r, g, b } = hexToRgb(colorStr);
           rgb = [r, g, b];
-        } else if (PDF_COLOR_MAP[colorStr]) {
+        } else if (colorStr && PDF_COLOR_MAP[colorStr]) {
           rgb = PDF_COLOR_MAP[colorStr];
         }
 
@@ -2329,9 +2803,10 @@ downloadBtn?.addEventListener('click', async () => {
             PDFName.of('Last'),
             childItems[childItems.length - 1].ref
           );
+          const openCount = countOpenDescendants(node.children);
           itemDict.set(
             PDFName.of('Count'),
-            pdfLibDoc.context.obj(childItems.length)
+            PDFNumber.of(collapsedNodes.has(node.id) ? -openCount : openCount)
           );
         }
       }
@@ -2348,9 +2823,8 @@ downloadBtn?.addEventListener('click', async () => {
   }
 
   try {
-    const topLevelItems = createOutlineItems(bookmarkTree, outlinesRef);
-
-    if (topLevelItems.length > 0) {
+    if (bookmarkTree.length > 0) {
+      const topLevelItems = createOutlineItems(bookmarkTree, outlinesRef);
       outlinesDict.set(PDFName.of('Type'), PDFName.of('Outlines'));
       outlinesDict.set(PDFName.of('First'), topLevelItems[0].ref);
       outlinesDict.set(
@@ -2359,28 +2833,29 @@ downloadBtn?.addEventListener('click', async () => {
       );
       outlinesDict.set(
         PDFName.of('Count'),
-        pdfLibDoc.context.obj(topLevelItems.length)
+        PDFNumber.of(countOpenDescendants(bookmarkTree))
       );
+      pdfLibDoc.catalog.set(PDFName.of('Outlines'), outlinesRef);
+    } else {
+      pdfLibDoc.catalog.delete(PDFName.of('Outlines'));
     }
 
-    pdfLibDoc.catalog.set(PDFName.of('Outlines'), outlinesRef);
-
     const pdfBytes = await pdfLibDoc.save();
-    const blob = new Blob([new Uint8Array(pdfBytes)], {
+    const outUint8 = new Uint8Array(pdfBytes);
+    if (!isValidPdfBuffer(outUint8.slice().buffer)) {
+      throw new Error('Generated PDF failed integrity validation');
+    }
+    const blob = new Blob([outUint8], {
       type: 'application/pdf',
     });
     downloadFile(blob, `${originalFileName}.pdf`);
 
-    await showAlertModal('Success', trText('PDF saved successfully!'));
-
-    setTimeout(() => {
-      resetToUploader();
-    }, 500);
+    await showAlertModal('Success', 'PDF saved successfully!');
   } catch (err) {
     console.error(err);
     await showAlertModal(
       'Error',
-      trText('Error saving PDF. Check console for details.')
+      'Error saving PDF. Check console for details.'
     );
   }
 });

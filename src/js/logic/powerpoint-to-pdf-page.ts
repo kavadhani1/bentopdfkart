@@ -8,9 +8,7 @@ import {
 } from '../utils/libreoffice-loader.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   state.files = [];
 
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
@@ -117,9 +115,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to PDF.', {
-            name: originalFile.name,
-          }),
+          `Successfully converted ${originalFile.name} to PDF.`,
           'success',
           () => resetState()
         );
@@ -132,11 +128,7 @@ onPageReady(() => {
         for (let i = 0; i < state.files.length; i++) {
           const file = state.files[i];
           showLoader(
-            trText('Converting {{n}}/{{length}}: {{name}}...', {
-              n: i + 1,
-              length: state.files.length,
-              name: file.name,
-            })
+            `Converting ${i + 1}/${state.files.length}: ${file.name}...`
           );
 
           const pdfBlob = await converter.convertToPdf(file);
@@ -158,10 +150,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText(
-            'Successfully converted {{length}} PowerPoint file(s) to PDF.',
-            { length: state.files.length }
-          ),
+          `Successfully converted ${state.files.length} PowerPoint file(s) to PDF.`,
           'success',
           () => resetState()
         );
@@ -170,9 +159,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during conversion. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

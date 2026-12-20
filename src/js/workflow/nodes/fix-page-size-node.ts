@@ -47,6 +47,14 @@ export class FixPageSizeNode extends BaseWorkflowNode {
       'customUnits',
       new ClassicPreset.InputControl('text', { initial: 'mm' })
     );
+    this.addControl(
+      'pageScalePercent',
+      new ClassicPreset.InputControl('number', { initial: 100 })
+    );
+    this.addControl(
+      'contentScalePercent',
+      new ClassicPreset.InputControl('number', { initial: 100 })
+    );
   }
 
   async data(
@@ -76,6 +84,11 @@ export class FixPageSizeNode extends BaseWorkflowNode {
     const customWidth = Math.max(1, getNum('customWidth', 210));
     const customHeight = Math.max(1, getNum('customHeight', 297));
     const customUnits = getText('customUnits', 'mm');
+    const pageScalePercent = Math.max(10, getNum('pageScalePercent', 100));
+    const contentScalePercent = Math.max(
+      10,
+      getNum('contentScalePercent', 100)
+    );
     const backgroundColor = hexToRgb(backgroundHex);
 
     return {
@@ -88,6 +101,8 @@ export class FixPageSizeNode extends BaseWorkflowNode {
           customWidth,
           customHeight,
           customUnits,
+          pageScaleFactor: pageScalePercent / 100,
+          contentScaleFactor: contentScalePercent / 100,
         });
 
         const resultDoc = await loadPdfDocument(resultBytes);

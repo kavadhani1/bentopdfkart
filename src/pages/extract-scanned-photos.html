@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extract Cropped Scanned Photos from PDF - BentoPDFKart</title>
+    <meta
+      name="title"
+      content="Extract Scanned Photos Free - Auto-Crop Multi-Photo Scans | BentoPDFKart"
+    />
+    <meta
+      name="description"
+      content="Automatically detect and crop multiple photos, receipts, or cards placed on a single flatbed scan page into separate image files offline."
+    />
+    <meta name="author" content="BentoPDFKart" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.bentopdf.com/extract-scanned-photos" />
+    <meta property="og:title" content="Extract Cropped Scanned Photos from PDF - BentoPDFKart" />
+    <meta
+      property="og:description"
+      content="Automatically detect and crop multiple photos, receipts, or cards placed on a single flatbed scan page into separate image files offline."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Extract Scanned Photos - BentoPDFKart" />
+    <link rel="canonical" href="https://www.bentopdf.com/extract-scanned-photos" />
+    <link href="/src/css/styles.css" rel="stylesheet" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div
+      id="uploader"
+      class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900"
+    >
+      <div
+        id="tool-uploader"
+        class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-4xl w-full text-gray-200 border border-gray-700"
+      >
+        <button
+          id="back-to-tools"
+          type="button"
+          class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold"
+        >
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1
+          class="text-2xl font-bold text-white mb-2"
+          data-i18n="tools:extractScannedPhotos.name"
+        >
+          Extract Scanned Photos
+        </h1>
+        <p
+          class="text-gray-400 mb-6"
+          data-i18n="tools:extractScannedPhotos.subtitle"
+        >
+          Auto-detect and crop multiple separate photos or receipts from flatbed scan pages.
+        </p>
+
+        <div
+          id="drop-zone"
+          class="relative flex flex-col items-center justify-center w-full h-44 md:h-52 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300"
+        >
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i
+              data-lucide="upload-cloud"
+              class="w-10 h-10 mb-3 text-gray-400"
+            ></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect"
+                >Click to select PDF</span
+              >
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input
+            id="file-input"
+            type="file"
+            aria-label="Select a scanned PDF to crop individual photos"
+            class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
+            accept="application/pdf"
+          />
+        </div>
+
+        <div id="file-display-area" class="mt-4 space-y-2"></div>
+
+        <div id="tool-options" class="hidden mt-6 space-y-5">
+          <div class="p-4 bg-gray-900 rounded-xl border border-gray-700 space-y-4">
+            <h2 class="text-sm font-semibold text-white">Detection Settings</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <label for="sensitivity-range">Background Separation</label>
+                  <span id="sensitivity-value" class="font-mono text-white"
+                    >26</span
+                  >
+                </div>
+                <input
+                  id="sensitivity-range"
+                  type="range"
+                  min="10"
+                  max="65"
+                  value="26"
+                  class="w-full accent-indigo-500"
+                />
+                <p class="text-[11px] text-gray-500 mt-0.5">
+                  Lower detects faint edges; higher ignores scanner lid shadows.
+                </p>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <label for="min-area-range">Minimum Photo Area</label>
+                  <span id="min-area-value" class="font-mono text-white"
+                    >2%</span
+                  >
+                </div>
+                <input
+                  id="min-area-range"
+                  type="range"
+                  min="1"
+                  max="15"
+                  step="0.5"
+                  value="2"
+                  class="w-full accent-indigo-500"
+                />
+                <p class="text-[11px] text-gray-500 mt-0.5">
+                  Filters out specks, dust, and stray staples.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="output-dpi"
+                  class="block text-xs font-medium text-gray-400 mb-1"
+                  >Crop Resolution</label
+                >
+                <select
+                  id="output-dpi"
+                  class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2 text-sm"
+                >
+                  <option value="150">150 DPI (Fast)</option>
+                  <option value="200" selected>200 DPI (Balanced)</option>
+                  <option value="300">300 DPI (High Quality)</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  for="output-format"
+                  class="block text-xs font-medium text-gray-400 mb-1"
+                  >Image Format</label
+                >
+                <select
+                  id="output-format"
+                  class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2 text-sm"
+                >
+                  <option value="png" selected>PNG (Lossless)</option>
+                  <option value="jpeg">JPEG (Compact)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button id="process-btn" type="button" class="btn-gradient w-full">
+            Detect &amp; Crop Scanned Photos
+          </button>
+
+          <div id="photos-section" class="hidden space-y-4 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="photos-heading" class="text-lg font-bold text-white">
+                Detected Scanned Photos
+              </h2>
+              <button
+                id="download-all-btn"
+                type="button"
+                class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-2"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Download All (ZIP)</span>
+              </button>
+            </div>
+            <div
+              id="photos-grid"
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="loader-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl"
+      >
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="alert-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700"
+      >
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button
+          id="alert-ok"
+          type="button"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    {{> footer }}
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    <script type="module" src="/src/js/utils/simple-mode-footer.ts"></script>
+    <script
+      type="module"
+      src="/src/js/logic/extract-scanned-photos-page.ts"
+    ></script>
+    <script type="module" src="/src/js/mobileMenu.ts"></script>
+    <script type="module" src="/src/js/main.ts"></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Extract Scanned Photos - BentoPDFKart",
+        "applicationCategory": "PDF Tool",
+        "operatingSystem": "Any - Web Browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </body>
+</html>

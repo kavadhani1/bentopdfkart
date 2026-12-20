@@ -9,8 +9,7 @@
     "openMainMenu": "Apri il menu principale",
     "language": "Lingua",
     "searchLanguage": "Cerca lingua…",
-    "noLanguagesFound": "Nessuna lingua trovata",
-    "breadcrumb": "Breadcrumb"
+    "noLanguagesFound": "Nessuna lingua trovata"
   },
   "donation": {
     "message": "Ti piace BentoPDF? Aiutaci a mantenerlo gratuito e open source!",
@@ -217,7 +216,7 @@
     },
     "analytics": {
       "question": "Usate cookie o analytics per tracciarmi?",
-      "answer": "No. BentoPDF non ti traccia in alcun modo. Non usiamo cookie, strumenti di analisi né script di tracciamento, nemmeno sul sito web live bentopdf.com. Non sappiamo mai chi sei né cosa fai con gli strumenti."
+      "answer": "Ci teniamo alla tua privacy. BentoPDF non traccia informazioni personali. Usiamo Simple Analytics solo per visualizzare conteggi di visite anonime. Questo significa che possiamo sapere quante persone visitano il sito, ma non chi sei. Simple Analytics è pienamente conforme al GDPR e rispetta la tua privacy."
     }
   },
   "testimonials": {
@@ -237,16 +236,10 @@
     "aboutUs": "Chi siamo",
     "faqLink": "FAQ",
     "contactUs": "Contattaci",
-    "tools": "Strumenti",
-    "pdfConverter": "Convertitore PDF",
-    "pdfSecurity": "Sicurezza PDF",
-    "mergeSplit": "Unisci e dividi PDF",
     "legal": "Legale",
     "termsAndConditions": "Termini e condizioni",
     "privacyPolicy": "Informativa sulla privacy",
-    "followUs": "Seguici",
-    "privacyShort": "Privacy",
-    "termsShort": "Termini"
+    "followUs": "Seguici"
   },
   "merge": {
     "title": "Unisci PDF",
@@ -293,8 +286,7 @@
       "noCompromises": "Nessun compromesso."
     },
     "mission": {
-      "title": "La nostra",
-      "titleDim": "missione",
+      "title": "La nostra missione",
       "description": "Fornire la cassetta degli attrezzi per PDF più completa che rispetti la tua privacy e non richieda mai pagamenti. Crediamo che gli strumenti essenziali per i documenti debbano essere accessibili a tutti, ovunque, senza barriere."
     },
     "philosophy": {

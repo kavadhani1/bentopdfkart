@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 import HttpBackend from 'i18next-http-backend';
-import { setStoredItem } from '../utils/safe-storage.js';
+import { getStoredItem, setStoredItem } from '../utils/safe-storage.js';
 import { fillPlaceholders } from './placeholders.js';
 import enCommon from '../../../public/locales/en/common.json';
 import enTools from '../../../public/locales/en/tools.json';
@@ -89,15 +89,42 @@ export const getLanguageFromUrl = (): SupportedLanguage => {
     return langMatch[1] as SupportedLanguage;
   }
 
+  const storedLang = getStoredItem('i18nextLng');
+  if (
+    storedLang &&
+    supportedLanguages.includes(storedLang as SupportedLanguage)
+  ) {
+    return storedLang as SupportedLanguage;
+  }
+
+  // Check browser language preferences
+  if (typeof navigator !== 'undefined' && navigator.languages) {
+    for (const lang of navigator.languages) {
+      if (supportedLanguages.includes(lang as SupportedLanguage)) {
+        return lang as SupportedLanguage;
+      }
+
+      const primaryLang = lang.split('-')[0];
+      if (supportedLanguages.includes(primaryLang as SupportedLanguage)) {
+        return primaryLang as SupportedLanguage;
+      }
+    }
+  }
+
+  const envLang = import.meta.env?.VITE_DEFAULT_LANGUAGE;
+  if (envLang && supportedLanguages.includes(envLang as SupportedLanguage)) {
+    return envLang as SupportedLanguage;
+  }
+
   return 'en';
 };
-
-export const LANGUAGE_CHOICE_KEY = 'bentopdf-language';
 
 let initPromise: Promise<typeof i18next> | null = null;
 
 const runInit = async (): Promise<typeof i18next> => {
   const currentLang = getLanguageFromUrl();
+
+  setStoredItem('i18nextLng', currentLang);
 
   await i18next.use(HttpBackend).init({
     lng: currentLang,
@@ -203,7 +230,7 @@ export const trHtml = (
 
 export const changeLanguage = (lang: SupportedLanguage): void => {
   if (!supportedLanguages.includes(lang)) return;
-  setStoredItem(LANGUAGE_CHOICE_KEY, lang);
+  setStoredItem('i18nextLng', lang);
 
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   let relativePath = window.location.pathname;
@@ -230,10 +257,7 @@ export const changeLanguage = (lang: SupportedLanguage): void => {
   if (lang === 'en') {
     newRelativePath = pagePathWithoutLang;
   } else {
-    newRelativePath =
-      pagePathWithoutLang === '/'
-        ? `/${lang}`
-        : `/${lang}${pagePathWithoutLang}`;
+    newRelativePath = `/${lang}${pagePathWithoutLang}`;
   }
 
   let newPath: string;

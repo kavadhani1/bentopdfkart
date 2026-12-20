@@ -556,58 +556,97 @@ export interface FixPageSizeOptions {
   customWidth?: number;
   customHeight?: number;
   customUnits?: string;
+  pageScaleFactor?: number;
+  contentScaleFactor?: number;
 }
 
 export async function fixPageSize(
   pdfBytes: Uint8Array,
   options: FixPageSizeOptions
 ): Promise<Uint8Array> {
-  let targetWidth: number;
-  let targetHeight: number;
+  const isScaleMode = options.targetSize.toLowerCase() === 'scale';
+  const pageScale =
+    options.pageScaleFactor !== undefined && options.pageScaleFactor > 0
+      ? options.pageScaleFactor
+      : 1;
+  const contentScale =
+    options.contentScaleFactor !== undefined && options.contentScaleFactor > 0
+      ? options.contentScaleFactor
+      : 1;
 
-  if (options.targetSize.toLowerCase() === 'custom') {
-    const w = options.customWidth ?? 210;
-    const h = options.customHeight ?? 297;
-    const units = (options.customUnits ?? 'mm').toLowerCase();
-    if (units === 'in') {
-      targetWidth = w * 72;
-      targetHeight = h * 72;
+  let targetWidth = PageSizes.A4[0];
+  let targetHeight = PageSizes.A4[1];
+
+  if (!isScaleMode) {
+    if (options.targetSize.toLowerCase() === 'custom') {
+      const w = options.customWidth ?? 210;
+      const h = options.customHeight ?? 297;
+      const units = (options.customUnits ?? 'mm').toLowerCase();
+      if (units === 'in') {
+        targetWidth = w * 72;
+        targetHeight = h * 72;
+      } else {
+        targetWidth = w * (72 / 25.4);
+        targetHeight = h * (72 / 25.4);
+      }
     } else {
-      targetWidth = w * (72 / 25.4);
-      targetHeight = h * (72 / 25.4);
+      const selected =
+        PageSizes[options.targetSize as keyof typeof PageSizes] || PageSizes.A4;
+      targetWidth = selected[0];
+      targetHeight = selected[1];
     }
-  } else {
-    const selected =
-      PageSizes[options.targetSize as keyof typeof PageSizes] || PageSizes.A4;
-    targetWidth = selected[0];
-    targetHeight = selected[1];
+
+    const orientationCheck = options.orientation.toLowerCase();
+    if (orientationCheck === 'landscape' && targetWidth < targetHeight) {
+      [targetWidth, targetHeight] = [targetHeight, targetWidth];
+    } else if (orientationCheck === 'portrait' && targetWidth > targetHeight) {
+      [targetWidth, targetHeight] = [targetHeight, targetWidth];
+    }
   }
 
   const orientation = options.orientation.toLowerCase();
-  if (orientation === 'landscape' && targetWidth < targetHeight) {
-    [targetWidth, targetHeight] = [targetHeight, targetWidth];
-  } else if (orientation === 'portrait' && targetWidth > targetHeight) {
-    [targetWidth, targetHeight] = [targetHeight, targetWidth];
-  }
-
   const sourceDoc = await loadPdfDocument(pdfBytes);
   const outputDoc = await PDFDocument.create();
 
   for (const sourcePage of sourceDoc.getPages()) {
     const { width: sourceWidth, height: sourceHeight } = sourcePage.getSize();
-    const embeddedPage = await outputDoc.embedPage(sourcePage);
+    const rawRotation =
+      ((sourcePage.getRotation().angle % 360) + 360) % 360;
+    const isQuarterTurn = rawRotation === 90 || rawRotation === 270;
+    const visualWidth = isQuarterTurn ? sourceHeight : sourceWidth;
+    const visualHeight = isQuarterTurn ? sourceWidth : sourceHeight;
 
-    let pageTargetWidth = targetWidth;
-    let pageTargetHeight = targetHeight;
-
-    if (orientation === 'auto') {
-      const isSourceLandscape = sourceWidth > sourceHeight;
-      const isTargetLandscape = pageTargetWidth > pageTargetHeight;
-      if (isSourceLandscape !== isTargetLandscape) {
+    let pageTargetWidth: number;
+    let pageTargetHeight: number;
+    if (isScaleMode) {
+      pageTargetWidth = visualWidth * pageScale;
+      pageTargetHeight = visualHeight * pageScale;
+      if (orientation === 'landscape' && pageTargetWidth < pageTargetHeight) {
         [pageTargetWidth, pageTargetHeight] = [
           pageTargetHeight,
           pageTargetWidth,
         ];
+      } else if (
+        orientation === 'portrait' &&
+        pageTargetWidth > pageTargetHeight
+      ) {
+        [pageTargetWidth, pageTargetHeight] = [
+          pageTargetHeight,
+          pageTargetWidth,
+        ];
+      }
+    } else {
+      pageTargetWidth = targetWidth;
+      pageTargetHeight = targetHeight;
+      if (orientation === 'auto') {
+        const isSourceLandscape = visualWidth > visualHeight;
+        const isTargetLandscape = pageTargetWidth > pageTargetHeight;
+        if (isSourceLandscape !== isTargetLandscape) {
+          [pageTargetWidth, pageTargetHeight] = [
+            pageTargetHeight,
+            pageTargetWidth,
+          ];
+        }
       }
     }
 
@@ -624,10 +663,18 @@ export async function fixPageSize(
       ),
     });
 
+    if (!sourcePage.node.Contents()) {
+      continue;
+    }
+
+    const embeddedPage = await outputDoc.embedPage(sourcePage);
+
     const scaleX = pageTargetWidth / sourceWidth;
     const scaleY = pageTargetHeight / sourceHeight;
     const useFill = options.scalingMode.toLowerCase() === 'fill';
-    const scale = useFill ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+    const scale =
+      (useFill ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY)) *
+      contentScale;
 
     const scaledWidth = sourceWidth * scale;
     const scaledHeight = sourceHeight * scale;

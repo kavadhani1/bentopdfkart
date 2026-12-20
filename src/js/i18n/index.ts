@@ -2,6 +2,7 @@ export {
   initI18n,
   onPageReady,
   t,
+  hasKey,
   trText,
   trHtml,
   changeLanguage,

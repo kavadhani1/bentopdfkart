@@ -1,5 +1,5 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   downloadFile,
   readFileAsArrayBuffer,
@@ -19,7 +19,7 @@ interface ExtractedImage {
 
 let extractedImages: ExtractedImage[] = [];
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -66,10 +66,7 @@ onPageReady(() => {
 
         const metaSpan = document.createElement('div');
         metaSpan.className = 'text-xs text-gray-400';
-        metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-          size: formatBytes(file.size),
-          loadingPageCount: t('common.loadingPageCount'),
-        });
+        metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
         infoContainer.append(nameSpan, metaSpan);
 
@@ -88,15 +85,9 @@ onPageReady(() => {
         try {
           const arrayBuffer = await readFileAsArrayBuffer(file);
           const pdfDoc = await getPDFDocument({ data: arrayBuffer }).promise;
-          metaSpan.textContent = trText('{{size}} • {{numPages}} pages', {
-            size: formatBytes(file.size),
-            numPages: pdfDoc.numPages,
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdfDoc.numPages} pages`;
         } catch {
-          metaSpan.textContent = trText(
-            '{{size}} • Could not load page count',
-            { size: formatBytes(file.size) }
-          );
+          metaSpan.textContent = `${formatBytes(file.size)} • Could not load page count`;
         }
       }
 
@@ -176,9 +167,7 @@ onPageReady(() => {
 
       for (let i = 0; i < state.files.length; i++) {
         const file = state.files[i];
-        showLoader(
-          trText('Extracting images from {{name}}...', { name: file.name })
-        );
+        showLoader(`Extracting images from ${file.name}...`);
 
         const doc = await pymupdf.open(file);
         const pageCount = doc.pageCount;
@@ -217,10 +206,7 @@ onPageReady(() => {
         displayImages();
         showAlert(
           'Extraction Complete',
-          trText('Found {{length}} image(s) in {{length2}} PDF(s).', {
-            length: extractedImages.length,
-            length2: state.files.length,
-          }),
+          `Found ${extractedImages.length} image(s) in ${state.files.length} PDF(s).`,
           'success'
         );
       }
@@ -228,9 +214,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during extraction. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during extraction. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

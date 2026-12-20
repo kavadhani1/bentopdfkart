@@ -1,4 +1,5 @@
 import { ClassicPreset } from 'rete';
+import { PDFDocument } from 'pdf-lib';
 import { BaseWorkflowNode } from './base-node';
 import { pdfSocket } from '../sockets';
 import type { PDFData, SocketData, MultiPDFData } from '../types';
@@ -32,21 +33,33 @@ export class PDFInputNode extends BaseWorkflowNode {
 
     let isEncrypted = false;
     try {
-      await loadPdfDocument(bytes);
+      await PDFDocument.load(bytes, { ignoreEncryption: false });
     } catch {
-      isEncrypted = true;
+      try {
+        const probed = await PDFDocument.load(bytes, {
+          ignoreEncryption: true,
+        });
+        if (probed.isEncrypted) {
+          isEncrypted = true;
+        }
+      } catch {
+        // Damaged PDF — let loadPdfDocument attempt qpdf repair below
+      }
     }
 
     if (isEncrypted) {
-      try {
-        await loadPdfDocument(bytes);
-      } catch {
-        throw new Error(wfError('failedToLoadFile', { file: file.name }));
-      }
       throw new EncryptedPDFError(file.name);
     }
 
-    const document = await loadPdfDocument(bytes);
+    let document;
+    try {
+      document = await loadPdfDocument(bytes);
+    } catch {
+      throw new Error(wfError('failedToLoadFile', { file: file.name }));
+    }
+    if (document.isEncrypted) {
+      throw new EncryptedPDFError(file.name);
+    }
     this.files.push({
       type: 'pdf',
       document,

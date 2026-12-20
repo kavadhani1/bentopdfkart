@@ -73,9 +73,7 @@ function getRateLimitKey(ip) {
 
 function isAllowedOrigin(origin) {
   if (!origin) return true; // Allow no-origin requests (e.g., direct browser navigation)
-  return ALLOWED_ORIGINS.some((allowed) =>
-    origin.startsWith(allowed.replace(/\/$/, ''))
-  );
+  return ALLOWED_ORIGINS.includes(origin);
 }
 
 function isAllowedFile(pathname) {

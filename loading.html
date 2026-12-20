@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="dark"/>
+  <title>BentoPDFKart</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0c1017;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% -10%, rgba(99, 102, 241, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 110%, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin-bottom: 28px;
+    }
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      opacity: .14;
+      animation: pulse-ring 2.2s ease-in-out infinite;
+    }
+    .logo-ring:nth-child(2) { animation-delay: .45s; transform: scale(1.16); opacity: .07; }
+    .logo-inner {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(79, 70, 229, 0.35);
+    }
+    .logo-inner svg {
+      width: 42px;
+      height: 42px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { transform: scale(1); opacity: .14; }
+      50% { transform: scale(1.12); opacity: .24; }
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .78rem;
+      font-weight: 500;
+      color: #94a3b8;
+      background: #141a24;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 40px;
+    }
+    .subtitle-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .bar-track {
+      width: 224px;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 15%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      transition: width .2s ease;
+      box-shadow: 0 0 12px rgba(99, 102, 241, .65);
+    }
+
+    .status {
+      font-size: .75rem;
+      color: #64748b;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      min-height: 1.2em;
+    }
+    .dot {
+      display: inline-block;
+      animation: blink 1.2s step-start infinite;
+    }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+  </style>
+</head>
+<body>
+  <div class="logo-wrap">
+    <div class="logo-ring"></div>
+    <div class="logo-ring"></div>
+    <div class="logo-inner">
+      <svg viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="16" y2="17"/>
+        <line x1="10" y1="9" x2="8" y2="9"/>
+      </svg>
+    </div>
+  </div>
+
+  <h1>BentoPDFKart</h1>
+  <p class="subtitle"><span class="subtitle-dot"></span>Local PDF Workbench</p>
+
+  <div class="bar-track">
+    <div class="bar-fill" id="bar"></div>
+  </div>
+  <p class="status" id="status">
+    Starting<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
+  </p>
+
+  <script>
+    const PORT    = 49163;
+    const TARGET  = `http://localhost:${PORT}/`;
+    const MAX_MS  = 10000;
+    const POLL_MS = 150;
+
+    const bar    = document.getElementById('bar');
+    const status = document.getElementById('status');
+    let elapsed  = 0;
+
+    function setBar(pct) {
+      bar.style.width = Math.min(pct, 98) + '%';
+    }
+
+    async function poll() {
+      elapsed += POLL_MS;
+      setBar(15 + (elapsed / MAX_MS) * 80);
+
+      try {
+        const res = await fetch(TARGET, { method: 'HEAD', cache: 'no-store' });
+        if (res.ok) {
+          bar.style.width = '100%';
+          status.textContent = 'Launching…';
+          setTimeout(() => {
+            window.location.replace(TARGET);
+          }, 150);
+          return;
+        }
+      } catch (_) {
+        // Server warming up
+      }
+
+      if (elapsed >= MAX_MS) {
+        bar.style.width = '100%';
+        const link = document.createElement('a');
+        link.href = TARGET;
+        link.textContent = 'Open BentoPDFKart';
+        link.style.color = '#818cf8';
+        link.style.textDecoration = 'underline';
+        status.textContent = 'Server took longer than expected. ';
+        status.appendChild(link);
+        return;
+      }
+
+      setTimeout(poll, POLL_MS);
+    }
+
+    // Begin polling immediately
+    poll();
+  </script>
+</body>
+</html>

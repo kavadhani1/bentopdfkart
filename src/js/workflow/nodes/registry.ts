@@ -39,6 +39,8 @@ import { DecryptNode } from './decrypt-node';
 import { DigitalSignNode } from './digital-sign-node';
 import { TimestampNode } from './timestamp-node';
 import { RedactNode } from './redact-node';
+import { AutoRedactNode } from './auto-redact-node';
+import { RemoveImagesNode } from './remove-images-node';
 import { RepairNode } from './repair-node';
 import { PdfToTextNode } from './pdf-to-text-node';
 import { PdfToDocxNode } from './pdf-to-docx-node';
@@ -557,7 +559,7 @@ export const nodeRegistry: Record<string, NodeRegistryEntry> = {
     icon: 'ph-lock',
     description: 'Encrypt PDF with password',
     factory: () => new EncryptNode(),
-    toolPageId: 'protect-pdf',
+    toolPageId: 'encrypt-pdf',
   },
   DecryptNode: {
     label: 'Decrypt',
@@ -565,7 +567,7 @@ export const nodeRegistry: Record<string, NodeRegistryEntry> = {
     icon: 'ph-lock-open',
     description: 'Remove PDF password protection',
     factory: () => new DecryptNode(),
-    toolPageId: 'unlock-pdf',
+    toolPageId: 'decrypt-pdf',
   },
   SanitizeNode: {
     label: 'Sanitize',
@@ -606,6 +608,22 @@ export const nodeRegistry: Record<string, NodeRegistryEntry> = {
     description: 'Redact text from PDF',
     factory: () => new RedactNode(),
     toolPageId: 'edit-pdf',
+  },
+  AutoRedactNode: {
+    label: 'Auto-Redact PII & Regex',
+    category: 'Secure PDF',
+    icon: 'ph-eye-closed',
+    description: 'Auto-redact PII, keywords, and regex offline',
+    factory: () => new AutoRedactNode(),
+    toolPageId: 'auto-redact',
+  },
+  RemoveImagesNode: {
+    label: 'Remove Images',
+    category: 'Optimize & Repair',
+    icon: 'ph-image-broken',
+    description: 'Strip embedded images while keeping text & vectors',
+    factory: () => new RemoveImagesNode(),
+    toolPageId: 'remove-images',
   },
   DownloadNode: {
     label: 'Download',
@@ -653,7 +671,7 @@ export const nodeRegistry: Record<string, NodeRegistryEntry> = {
     icon: 'ph-microsoft-word-logo',
     description: 'Convert PDF to Word document',
     factory: () => new PdfToDocxNode(),
-    toolPageId: 'pdf-to-word',
+    toolPageId: 'pdf-to-docx',
   },
   PdfToXlsxNode: {
     label: 'PDF to XLSX',

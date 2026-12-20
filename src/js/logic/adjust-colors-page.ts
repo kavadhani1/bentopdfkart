@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import {
   downloadFile,
@@ -10,9 +11,9 @@ import { PDFDocument } from 'pdf-lib';
 import { applyColorAdjustments } from '../utils/image-effects.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { AdjustColorsSettings } from '../types/adjust-colors-type.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
-import '../utils/setup-pdf-worker.js';
+
 
 let files: File[] = [];
 let cachedBaselineData: ImageData | null = null;
@@ -121,10 +122,7 @@ const updateUI = () => {
 
       const metaSpan = document.createElement('div');
       metaSpan.className = 'text-xs text-gray-400';
-      metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-        size: formatBytes(file.size),
-        loadingPageCount: t('common.loadingPageCount'),
-      });
+      metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
       infoContainer.append(nameSpan, metaSpan);
 
@@ -147,11 +145,7 @@ const updateUI = () => {
           return getPDFDocument(buffer).promise;
         })
         .then((pdf: pdfjsLib.PDFDocumentProxy) => {
-          metaSpan.textContent = trText('{{size}} • {{numPages}} {{value}}', {
-            size: formatBytes(file.size),
-            numPages: pdf.numPages,
-            value: pdf.numPages !== 1 ? t('common.pages') : t('common.page'),
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdf.numPages} ${pdf.numPages !== 1 ? t('common.pages') : t('common.page')}`;
         })
         .catch(() => {
           metaSpan.textContent = formatBytes(file.size);
@@ -188,12 +182,7 @@ async function processAllPages(): Promise<void> {
     const newPdfDoc = await PDFDocument.create();
 
     for (let i = 1; i <= doc.numPages; i++) {
-      showLoader(
-        trText('Processing page {{i}} of {{numPages}}...', {
-          i,
-          numPages: doc.numPages,
-        })
-      );
+      showLoader(`Processing page ${i} of ${doc.numPages}...`);
 
       const page = await doc.getPage(i);
       const viewport = page.getViewport({ scale: 2.0 });
@@ -343,7 +332,7 @@ function setupSettingsListeners(): void {
   }
 }
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');

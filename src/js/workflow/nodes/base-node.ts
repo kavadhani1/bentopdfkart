@@ -32,13 +32,8 @@ export abstract class BaseWorkflowNode extends ClassicPreset.Node {
 
   sanitizeControlValue(key: string, value: unknown): unknown {
     const control = this.controls[key];
-    if (!control || typeof control !== 'object' || !('value' in control)) {
-      return value;
-    }
+    if (!control || !('value' in control)) return undefined;
     const current = (control as { value: unknown }).value;
-    if (current === null || current === undefined) {
-      return value;
-    }
     if (typeof value !== typeof current) {
       return current;
     }

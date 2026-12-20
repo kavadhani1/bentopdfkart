@@ -92,7 +92,7 @@ export const defaultSanitizeOptions: SanitizeOptions = {
   removeFonts: false,
 };
 
-function removeMetadataFromDoc(pdfDoc: PDFDocument) {
+export function removeMetadataFromDoc(pdfDoc: PDFDocument) {
   const infoDict = (pdfDoc as unknown as PDFDocumentInternal).getInfoDict();
   const allKeys = infoDict.keys();
   allKeys.forEach((key: PDFName) => {
@@ -961,6 +961,7 @@ export async function sanitizePdf(
         if (catalogDict.has(PDFName.of('AcroForm'))) {
           catalogDict.delete(PDFName.of('AcroForm'));
         }
+        skipped.push('flatten forms');
       } catch (removeError: unknown) {
         console.warn(
           'Could not remove AcroForm:',

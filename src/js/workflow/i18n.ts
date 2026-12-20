@@ -1,4 +1,4 @@
-import { hasKey, t, trText } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import type { NodeCategory } from './types';
 import type { NodeRegistryEntry } from './nodes/registry';
 
@@ -23,7 +23,8 @@ function toCamelCase(str: string): string {
 }
 
 function translateOrFallback(key: string, fallback: string): string {
-  return hasKey(key) ? t(key) : trText(fallback);
+  const value = t(key);
+  return value && value !== key ? value : fallback;
 }
 
 export function translateCategory(category: NodeCategory): string {
@@ -45,7 +46,7 @@ export function translateNodeLabel(
       entry.label
     );
   }
-  return trText(entry.label);
+  return entry.label;
 }
 
 export function translateNodeDescription(
@@ -62,5 +63,5 @@ export function translateNodeDescription(
       entry.description
     );
   }
-  return trText(entry.description);
+  return entry.description;
 }

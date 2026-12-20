@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remove Embedded Images from PDF - BentoPDFKart</title>
+    <meta
+      name="title"
+      content="Remove Images from PDF Free - Strip Raster Images | BentoPDFKart"
+    />
+    <meta
+      name="description"
+      content="Strip all embedded raster images from your PDF while keeping crisp vector graphics and selectable text intact. 100% offline."
+    />
+    <meta name="author" content="BentoPDFKart" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.bentopdf.com/remove-images" />
+    <meta property="og:title" content="Remove Embedded Images from PDF - BentoPDFKart" />
+    <meta
+      property="og:description"
+      content="Strip all embedded raster images from your PDF while keeping crisp vector graphics and selectable text intact. 100% offline."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Remove Embedded Images - BentoPDFKart" />
+    <link rel="canonical" href="https://www.bentopdf.com/remove-images" />
+    <link href="/src/css/styles.css" rel="stylesheet" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div
+      id="uploader"
+      class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900"
+    >
+      <div
+        id="tool-uploader"
+        class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-2xl w-full text-gray-200 border border-gray-700"
+      >
+        <button
+          id="back-to-tools"
+          type="button"
+          class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold"
+        >
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1
+          class="text-2xl font-bold text-white mb-2"
+          data-i18n="tools:removeImages.name"
+        >
+          Remove Embedded Images
+        </h1>
+        <p class="text-gray-400 mb-6" data-i18n="tools:removeImages.subtitle">
+          Strip embedded photos and graphics while keeping searchable text and vectors.
+        </p>
+
+        <div
+          id="drop-zone"
+          class="relative flex flex-col items-center justify-center w-full h-48 md:h-56 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300"
+        >
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i
+              data-lucide="upload-cloud"
+              class="w-10 h-10 mb-3 text-gray-400"
+            ></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect"
+                >Click to select PDF</span
+              >
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input
+            id="file-input"
+            type="file"
+            aria-label="Select a PDF file to remove embedded images"
+            class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
+            accept="application/pdf"
+          />
+        </div>
+
+        <div id="file-display-area" class="mt-4 space-y-2"></div>
+
+        <div id="tool-options" class="hidden mt-6 space-y-4">
+          <div class="p-4 bg-gray-900 rounded-xl border border-gray-700 space-y-2.5">
+            <h2 class="text-sm font-semibold text-white mb-2">
+              Image Removal Targets
+            </h2>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                id="opt-page-xobjects"
+                checked
+                class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+              />
+              <span class="text-sm text-gray-300"
+                >Page Image XObjects (embedded photos &amp; scans)</span
+              >
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                id="opt-form-xobjects"
+                checked
+                class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+              />
+              <span class="text-sm text-gray-300"
+                >Images inside Form XObjects &amp; Patterns (watermarks/stamps)</span
+              >
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                id="opt-thumbnails"
+                checked
+                class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+              />
+              <span class="text-sm text-gray-300"
+                >Embedded Page Thumbnails (/Thumb)</span
+              >
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                id="opt-annot-images"
+                class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+              />
+              <span class="text-sm text-gray-300"
+                >Annotation Appearance Images (signatures/stickers)</span
+              >
+            </label>
+          </div>
+
+          <div
+            id="result-banner"
+            class="hidden p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-xs text-emerald-200"
+          ></div>
+
+          <button id="process-btn" type="button" class="btn-gradient w-full">
+            Remove Embedded Images &amp; Download
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="loader-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl"
+      >
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="alert-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700"
+      >
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button
+          id="alert-ok"
+          type="button"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    {{> footer }}
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    <script type="module" src="/src/js/utils/simple-mode-footer.ts"></script>
+    <script type="module" src="/src/js/logic/remove-images-page.ts"></script>
+    <script type="module" src="/src/js/mobileMenu.ts"></script>
+    <script type="module" src="/src/js/main.ts"></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Remove Embedded Images - BentoPDFKart",
+        "applicationCategory": "PDF Tool",
+        "operatingSystem": "Any - Web Browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </body>
+</html>

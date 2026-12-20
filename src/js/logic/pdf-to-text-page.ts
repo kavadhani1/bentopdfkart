@@ -6,12 +6,14 @@ import type { PyMuPDFInstance } from '@/types';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 let files: File[] = [];
 let pymupdf: PyMuPDFInstance | null = null;
 
-onPageReady(initializePage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
+}
 
 function initializePage() {
   createIcons({ icons });
@@ -133,9 +135,7 @@ function updateUI() {
 
       const sizeSpan = document.createElement('span');
       sizeSpan.className = 'flex-shrink-0 text-gray-400 text-xs';
-      sizeSpan.textContent = trText('({{size}})', {
-        size: formatBytes(file.size),
-      });
+      sizeSpan.textContent = `(${formatBytes(file.size)})`;
 
       infoContainer.append(nameSpan, sizeSpan);
 
@@ -182,9 +182,7 @@ async function extractText() {
 
     if (files.length === 1) {
       const file = files[0];
-      showLoader(
-        trText('Extracting text from {{name}}...', { name: file.name })
-      );
+      showLoader(`Extracting text from ${file.name}...`);
 
       const fullText = await mupdf.pdfToText(file);
 
@@ -208,11 +206,7 @@ async function extractText() {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         showLoader(
-          trText('Extracting text from file {{n}}/{{length}}: {{name}}...', {
-            n: i + 1,
-            length: files.length,
-            name: file.name,
-          })
+          `Extracting text from file ${i + 1}/${files.length}: ${file.name}...`
         );
 
         const fullText = await mupdf.pdfToText(file);
@@ -228,9 +222,7 @@ async function extractText() {
       hideLoader();
       showAlert(
         'Success',
-        trText('Extracted text from {{length}} PDF files!', {
-          length: files.length,
-        }),
+        `Extracted text from ${files.length} PDF files!`,
         'success',
         () => {
           resetState();

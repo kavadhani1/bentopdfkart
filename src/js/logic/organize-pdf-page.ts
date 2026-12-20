@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { createIcons, icons } from 'lucide';
 import { showAlert, showLoader, hideLoader } from '../ui.js';
 import { formatBytes, downloadFile } from '../utils/helpers.js';
@@ -7,9 +8,7 @@ import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import Sortable from 'sortablejs';
 import { loadPdfDocument } from '../utils/load-pdf-document.js';
-import '../utils/setup-pdf-worker.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
 
 interface OrganizeState {
   file: File | null;
@@ -27,7 +26,11 @@ const organizeState: OrganizeState = {
   sortableInstance: null,
 };
 
-onPageReady(initializePage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
+}
 
 function initializePage() {
   createIcons({ icons });
@@ -95,10 +98,7 @@ function applyCustomOrder() {
   if (newOrder.length !== currentGridCount) {
     showAlert(
       'Incorrect Page Count',
-      trText(
-        'The number of pages specified ({{length}}) does not match the current number of pages in the document ({{currentGridCount}}). Please provide a complete ordering for all pages.',
-        { length: newOrder.length, currentGridCount }
-      )
+      `The number of pages specified (${newOrder.length}) does not match the current number of pages in the document (${currentGridCount}). Please provide a complete ordering for all pages.`
     );
     return;
   }
@@ -207,10 +207,7 @@ function updateFileDisplay() {
 
   const metaSpan = document.createElement('div');
   metaSpan.className = 'text-xs text-gray-400';
-  metaSpan.textContent = trText('{{size}} • {{totalPages}} pages', {
-    size: formatBytes(organizeState.file.size),
-    totalPages: organizeState.totalPages,
-  });
+  metaSpan.textContent = `${formatBytes(organizeState.file.size)} • ${organizeState.totalPages} pages`;
 
   infoContainer.append(nameSpan, metaSpan);
 
@@ -310,13 +307,13 @@ async function renderThumbnails() {
     const duplicateBtn = document.createElement('button');
     duplicateBtn.className =
       'duplicate-btn bg-green-600 hover:bg-green-700 text-white rounded-full w-8 h-8 flex items-center justify-center';
-    duplicateBtn.title = trText('Duplicate Page');
+    duplicateBtn.title = 'Duplicate Page';
     duplicateBtn.innerHTML = '<i data-lucide="copy-plus" class="w-5 h-5"></i>';
 
     const deleteBtn = document.createElement('button');
     deleteBtn.className =
       'delete-btn bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center';
-    deleteBtn.title = trText('Delete Page');
+    deleteBtn.title = 'Delete Page';
     deleteBtn.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5"></i>';
 
     controlsDiv.append(duplicateBtn, deleteBtn);

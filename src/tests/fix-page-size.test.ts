@@ -247,4 +247,63 @@ describe('fixPageSize', () => {
       expect(sizes[0][0]).toBeLessThan(sizes[0][1]);
     });
   });
+
+  describe('proportional & content scaling (ScalePages)', () => {
+    it('scales page dimensions proportionally by pageScaleFactor', async () => {
+      const pdf = await createPdf([
+        [400, 600],
+        [800, 400],
+      ]);
+      const result = await fixPageSize(
+        pdf,
+        opts({
+          targetSize: 'Scale',
+          orientation: 'auto',
+          pageScaleFactor: 0.5,
+          contentScaleFactor: 1,
+        })
+      );
+      const sizes = await getPageSizes(result);
+      expect(sizes).toEqual([
+        [200, 300],
+        [400, 200],
+      ]);
+    });
+
+    it('supports magnifying page size and custom contentScaleFactor margins', async () => {
+      const pdf = await createPdf([[200, 400]]);
+      const result = await fixPageSize(
+        pdf,
+        opts({
+          targetSize: 'Scale',
+          orientation: 'auto',
+          pageScaleFactor: 2,
+          contentScaleFactor: 0.8,
+        })
+      );
+      const sizes = await getPageSizes(result);
+      expect(sizes).toEqual([[400, 800]]);
+    });
+
+    it('preserves visual landscape orientation of a 90deg rotated portrait page and handles blank pages without Contents', async () => {
+      const { degrees } = await import('pdf-lib');
+      const doc = await PDFDocument.create();
+      const rotPage = doc.addPage([400, 800]);
+      rotPage.setRotation(degrees(90));
+      rotPage.drawRectangle({ x: 10, y: 10, width: 100, height: 100 });
+      // Add an untouched blank page with no Contents stream
+      doc.addPage([300, 500]);
+
+      const result = await fixPageSize(
+        new Uint8Array(await doc.save()),
+        opts({ targetSize: 'A4', orientation: 'auto' })
+      );
+      const sizes = await getPageSizes(result);
+      expect(sizes).toHaveLength(2);
+      // Rotated 400x800 @ 90deg looks visually 800x400 (landscape)
+      expect(sizes[0][0]).toBeGreaterThan(sizes[0][1]);
+      // Blank 300x500 remains portrait without throwing MissingPageContentsEmbeddingError
+      expect(sizes[1][0]).toBeLessThan(sizes[1][1]);
+    });
+  });
 });

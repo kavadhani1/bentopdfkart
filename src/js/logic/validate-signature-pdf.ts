@@ -361,10 +361,7 @@ export async function validateSignature(
   }
 
   try {
-    const binaryString = String.fromCharCode.apply(
-      null,
-      Array.from(signature.contents)
-    );
+    const binaryString = uint8ToLatin1(signature.contents);
     const asn1 = forge.asn1.fromDer(binaryString);
     const timestamp = signature.isTimestamp ? unwrapTimestampToken(asn1) : null;
     if (signature.isTimestamp && !timestamp) {

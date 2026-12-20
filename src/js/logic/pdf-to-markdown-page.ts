@@ -1,5 +1,5 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   downloadFile,
   readFileAsArrayBuffer,
@@ -12,7 +12,7 @@ import { loadPyMuPDF } from '../utils/pymupdf-loader.js';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -54,10 +54,7 @@ onPageReady(() => {
 
         const metaSpan = document.createElement('div');
         metaSpan.className = 'text-xs text-gray-400';
-        metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-          size: formatBytes(file.size),
-          loadingPageCount: t('common.loadingPageCount'),
-        });
+        metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
         infoContainer.append(nameSpan, metaSpan);
 
@@ -76,15 +73,9 @@ onPageReady(() => {
         try {
           const arrayBuffer = await readFileAsArrayBuffer(file);
           const pdfDoc = await getPDFDocument({ data: arrayBuffer }).promise;
-          metaSpan.textContent = trText('{{size}} • {{numPages}} pages', {
-            size: formatBytes(file.size),
-            numPages: pdfDoc.numPages,
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdfDoc.numPages} pages`;
         } catch {
-          metaSpan.textContent = trText(
-            '{{size}} • Could not load page count',
-            { size: formatBytes(file.size) }
-          );
+          metaSpan.textContent = `${formatBytes(file.size)} • Could not load page count`;
         }
       }
 
@@ -124,7 +115,7 @@ onPageReady(() => {
 
       if (state.files.length === 1) {
         const file = state.files[0];
-        showLoader(trText('Converting {{name}}...', { name: file.name }));
+        showLoader(`Converting ${file.name}...`);
 
         const markdown = await pymupdf.pdfToMarkdown(file, { includeImages });
         const outName = file.name.replace(/\.pdf$/i, '') + '.md';
@@ -135,9 +126,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to Markdown.', {
-            name: file.name,
-          }),
+          `Successfully converted ${file.name} to Markdown.`,
           'success',
           () => resetState()
         );
@@ -149,11 +138,7 @@ onPageReady(() => {
         for (let i = 0; i < state.files.length; i++) {
           const file = state.files[i];
           showLoader(
-            trText('Converting {{n}}/{{length}}: {{name}}...', {
-              n: i + 1,
-              length: state.files.length,
-              name: file.name,
-            })
+            `Converting ${i + 1}/${state.files.length}: ${file.name}...`
           );
 
           const markdown = await pymupdf.pdfToMarkdown(file, { includeImages });
@@ -170,9 +155,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{length}} PDF(s) to Markdown.', {
-            length: state.files.length,
-          }),
+          `Successfully converted ${state.files.length} PDF(s) to Markdown.`,
           'success',
           () => resetState()
         );
@@ -181,9 +164,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during conversion. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import { downloadFile } from '../utils/helpers.js';
 import { state } from '../state.js';
@@ -10,9 +11,7 @@ import Sortable from 'sortablejs';
 import { icons, createIcons } from 'lucide';
 import { PDFDocument as PDFLibDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
-import '../utils/setup-pdf-worker.js';
 
-import { trText } from '../i18n/i18n.js';
 
 const duplicateOrganizeState: {
   sortableInstances: { pageGrid?: Sortable };
@@ -135,7 +134,7 @@ export async function renderDuplicateOrganizeThumbnails() {
     const duplicateBtn = document.createElement('button');
     duplicateBtn.className =
       'duplicate-btn bg-green-600 hover:bg-green-700 text-white rounded-full w-8 h-8 flex items-center justify-center';
-    duplicateBtn.title = trText('Duplicate Page');
+    duplicateBtn.title = 'Duplicate Page';
     const duplicateIcon = document.createElement('i');
     duplicateIcon.setAttribute('data-lucide', 'copy-plus');
     duplicateIcon.className = 'w-5 h-5';
@@ -144,7 +143,7 @@ export async function renderDuplicateOrganizeThumbnails() {
     const deleteBtn = document.createElement('button');
     deleteBtn.className =
       'delete-btn bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center';
-    deleteBtn.title = trText('Delete Page');
+    deleteBtn.title = 'Delete Page';
     const deleteIcon = document.createElement('i');
     deleteIcon.setAttribute('data-lucide', 'x-circle');
     deleteIcon.className = 'w-5 h-5';
@@ -165,12 +164,7 @@ export async function renderDuplicateOrganizeThumbnails() {
       useLazyLoading: true,
       lazyLoadMargin: '400px',
       onProgress: (current, total) => {
-        showLoader(
-          trText('Rendering page previews: {{current}}/{{total}}', {
-            current,
-            total,
-          })
-        );
+        showLoader(`Rendering page previews: ${current}/${total}`);
       },
       onBatchComplete: () => {
         createIcons({ icons });

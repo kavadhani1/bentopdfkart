@@ -1,6 +1,5 @@
 {
   "categories": {
-    "favorites": "Favorieten",
     "popularTools": "Populaire Tools",
     "editAnnotate": "Bewerken & Annoteren",
     "convertToPdf": "Converteren naar PDF",
@@ -11,196 +10,78 @@
     "input": "Invoer",
     "output": "Uitvoer"
   },
-  "favorites": {
-    "add": "Toevoegen aan favorieten",
-    "remove": "Verwijderen uit favorieten",
-    "hintLabel": "Tip",
-    "hint": "Houd een tool ingedrukt om hem aan je favorieten toe te voegen.",
-    "hideHint": "Tip verbergen"
-  },
   "convertToPdf": "Naar PDF converteren",
   "pdfMultiTool": {
-    "name": "PDF-multitool",
+    "name": "PDF Multi-tool",
     "subtitle": "Samenvoegen, Splitsen, Organiseren, Verwijderen, Roteren, Blanco pagina's toevoegen, Extraheren and Dupliceren in één enkele werkomgeving."
   },
   "mergePdf": {
-    "name": "PDF samenvoegen",
+    "name": "PDF Samenvoegen",
     "subtitle": "Meerdere PDF's combineren tot één bestand. Bladwijzers behouden.",
     "retainPageLabels": "Originele pagina-labels van elk bestand behouden",
-    "retainPageLabelsHint": "Uit (standaard): de samengevoegde PDF gebruikt natuurlijke paginanummering 1–N. Aan: de originele pagina-labels van elk bestand blijven behouden (kan dubbele labels opleveren).",
-    "removeDuplicateFonts": "Dubbele lettertypen verwijderen",
-    "alert": {
-      "thumbnailError": "Paginaminiaturen konden niet worden weergegeven",
-      "noSelection": "Geen bestanden of pagina's geselecteerd om samen te voegen.",
-      "mergeSuccess": "PDF's succesvol samengevoegd!",
-      "mergeFailed": "Samenvoegen van PDF's mislukt.",
-      "mergeError": "Samenvoegen van PDF's mislukt. Controleer of alle bestanden geldig zijn en niet met een wachtwoord zijn beveiligd.",
-      "workerError": "Er is een onverwachte fout opgetreden in de samenvoeg-worker.",
-      "loadError": "Een of meer PDF-bestanden konden niet worden geladen"
-    },
-    "loader": {
-      "renderingPreviews": "Paginavoorbeelden weergeven...",
-      "merging": "PDF's samenvoegen...",
-      "loadingDocuments": "PDF-documenten laden..."
-    }
+    "retainPageLabelsHint": "Uit (standaard): de samengevoegde PDF gebruikt natuurlijke paginanummering 1–N. Aan: de originele pagina-labels van elk bestand blijven behouden (kan dubbele labels opleveren)."
   },
   "splitPdf": {
-    "name": "PDF splitsen",
+    "name": "PDF Splitsen",
     "subtitle": "Een reeks pagina's opslaan in een nieuwe PDF."
   },
   "compressPdf": {
-    "name": "PDF comprimeren",
-    "subtitle": "De bestandsgrootte van een PDF verkleinen."
+    "name": "PDF Comprimeren",
+    "subtitle": "De bestandsgrootte van een PDF verkleinen.",
+    "algorithmLabel": "Compressie-algoritme",
+    "condense": "Condense (Aanbevolen)",
+    "photon": "Photon (Voor PDF's met veel foto's)",
+    "condenseInfo": "Condense gebruikt geavanceerde compressie: verwijdert overbodige onderdelen, optimaliseert afbeeldingen en kiest alleen de benodigde letters uit fonts. Ideaal voor de meeste PDF's.",
+    "photonInfo": "Photon zet pagina's om in afbeeldingen. Handig voor PDF's met veel foto's of gescande documenten.",
+    "photonWarning": "Let op: De tekst kan dan niet meer geselecteerd worden en links werken niet meer.",
+    "levelLabel": "Compressieniveau",
+    "light": "Licht (Kwaliteit behouden)",
+    "balanced": "Gebalanceerd (Aanbevolen)",
+    "aggressive": "Agressief (Kleinere bestanden)",
+    "extreme": "Extreem (Maximale compressie)",
+    "grayscale": "Converteren naar grijswaarden",
+    "grayscaleHint": "Vermindert de bestandsgrootte door kleurinformatie te verwijderen",
+    "customSettings": "Aangepaste instellingen",
+    "customSettingsHint": "Compressie-instellingen verfijnen:",
+    "outputQuality": "Uitvoerkwaliteit",
+    "resizeImagesTo": "Formaat van afbeeldingen aanpassen naar",
+    "onlyProcessAbove": "Alleen verwerken boven",
+    "removeMetadata": "Metagegevens wissen",
+    "subsetFonts": "Subset-lettertypen (ongebruikte tekens verwijderen)",
+    "removeThumbnails": "Ingesloten miniaturen verwijderen",
+    "compressButton": "PDF Comprimeren"
   },
   "pdfEditor": {
-    "name": "PDF bewerken",
+    "name": "PDF Bewerken",
     "subtitle": "PDF's annoteren, markeren, redigeren, commentaar toevoegen, vormen/afbeelding toevoegen, doorzoeken and weergeven."
-  },
-  "editPdfText": {
-    "name": "PDF-tekst bewerken",
-    "subtitle": "Klik op een alinea en bewerk deze direct, met live tekstomloop, lettertypen en opmaak.",
-    "saved": "PDF is opgeslagen! ({{size}} KB)",
-    "failedToLoad": "Kan de PDF-teksteditor niet laden.",
-    "loadingFonts": "Lettertypen laden…",
-    "fontsUnavailable": "Een lettertype dat nodig is voor sommige tekens kon niet worden gedownload. Controleer de verbinding en probeer het opnieuw, anders worden deze tekens mogelijk niet correct weergegeven in de opgeslagen PDF.",
-    "howToUpload": "PDF uploaden",
-    "howToClick": "Klik op een alinea",
-    "howToRestyle": "Alles opnieuw vormgeven",
-    "relatedPdfEditor": "PDF's annoteren en markeren",
-    "relatedSignPdf": "Handtekening tekenen, typen of uploaden",
-    "relatedWatermark": "Tekst of afbeeldingen stempelen",
-    "relatedStamps": "Stempels op pagina's plaatsen",
-    "relatedCompress": "Bestandsgrootte verkleinen",
-    "relatedOrganizeName": "PDF ordenen",
-    "relatedOrganize": "Pagina's herschikken en beheren",
-    "open": "Openen",
-    "export": "Exporteren",
-    "filterAll": "Alles",
-    "filterText": "Tekst",
-    "filterImages": "Afbeeldingen",
-    "filterShapes": "Vormen",
-    "addText": "Tekst toevoegen",
-    "langAuto": "Automatisch",
-    "change": "Wijzigen",
-    "ignore": "Negeren",
-    "next": "Volgende",
-    "replace": "Vervangen",
-    "replaceAll": "Alles vervangen",
-    "emptyState": "Open een PDF om de tekst, afbeeldingen en vormen te bewerken.",
-    "choosePdf": "Kies een PDF…",
-    "font": "Lettertype",
-    "systemFonts": "Systeemlettertypen",
-    "color": "Kleur",
-    "alignment": "Uitlijning",
-    "style": "Stijl",
-    "lists": "Lijsten",
-    "outline": "Omtrek",
-    "spacing": "Afstand",
-    "direction": "Richting",
-    "dirAuto": "Automatisch",
-    "pathStroke": "Padomtrek",
-    "tipBackToUpload": "Terug naar uploaden",
-    "tipOpenAnotherPdf": "Nog een PDF openen",
-    "tipExportS": "Exporteren (⌘S)",
-    "tipUndoZ": "Ongedaan maken (⌘Z)",
-    "tipRedoZ": "Opnieuw (⇧⌘Z)",
-    "tipFileDetails": "Bestandsgegevens",
-    "tipEditExistingContent": "Bestaande inhoud bewerken",
-    "tipWhatTheEditToolTouchesNarrowTheScopeOnBus": "Wat het hulpmiddel Bewerken raakt: beperk het bereik op drukke pagina's",
-    "tipClickThePageToAddATextBox": "Klik op de pagina om een tekstvak toe te voegen",
-    "tipSpellCheckLanguage": "Taal van de spellingcontrole",
-    "tipFindAndReplace": "Zoeken en vervangen",
-    "tipAddAnImage": "Een afbeelding toevoegen",
-    "tipCopyThisPageSTextInReadingOrder": "Tekst van deze pagina in leesvolgorde kopiëren",
-    "tipCheckTheSpellingOfThisPage": "Spelling van deze pagina controleren",
-    "tipShowOrHideTheFormatPanel": "Opmaakpaneel tonen of verbergen",
-    "phReplaceWith": "Vervangen door",
-    "tipAddToYourDictionary": "Aan woordenboek toevoegen",
-    "tipClose": "Sluiten",
-    "phFind": "Zoeken",
-    "tipPreviousMatch": "Vorige overeenkomst",
-    "tipNextMatch": "Volgende overeenkomst",
-    "tipRotateLeft90": "90° naar links draaien",
-    "tipRotateRight90": "90° naar rechts draaien",
-    "tipFlipHorizontal": "Horizontaal spiegelen",
-    "tipFlipVertical": "Verticaal spiegelen",
-    "tipReplaceThisImageKeepingItsPlacement": "Deze afbeelding vervangen met behoud van plaatsing",
-    "tipAlternateTextForAccessibilityTaggedPdfs": "Alternatieve tekst voor toegankelijkheid (getagde PDF's)",
-    "tipBringToFront": "Naar voorgrond",
-    "tipSendToBack": "Naar achtergrond",
-    "tipDuplicate": "Dupliceren",
-    "tipDelete": "Verwijderen",
-    "tipAlignLeftEdges": "Linkerranden uitlijnen",
-    "tipAlignHorizontalCenters": "Horizontaal centreren",
-    "tipAlignRightEdges": "Rechterranden uitlijnen",
-    "tipAlignTops": "Bovenranden uitlijnen",
-    "tipAlignVerticalCenters": "Verticaal centreren",
-    "tipAlignBottoms": "Onderranden uitlijnen",
-    "tipDistributeHorizontally": "Horizontaal verdelen",
-    "tipDistributeVertically": "Verticaal verdelen",
-    "tipFontSize": "Tekengrootte",
-    "tipListFontsInstalledOnThisDeviceChromium": "Lettertypen op dit apparaat weergeven (Chromium)",
-    "tipCustomTextColor": "Aangepaste tekstkleur",
-    "tipAlignLeft": "Links uitlijnen",
-    "tipAlignCenter": "Centreren",
-    "tipAlignRight": "Rechts uitlijnen",
-    "tipJustify": "Uitvullen",
-    "tipBold": "Vet",
-    "tipItalic": "Cursief",
-    "tipUnderline": "Onderstrepen",
-    "tipStrikethrough": "Doorhalen",
-    "tipSuperscript": "Superscript",
-    "tipSubscript": "Subscript",
-    "tipToggleBulletedItem": "Opsommingsteken in-/uitschakelen",
-    "tipToggleNumberedItem": "Genummerd item in-/uitschakelen",
-    "tipNumberedListMarkerStyle": "Markeringsstijl voor genummerde lijsten",
-    "tipDecreaseListIndentTab": "Inspringing verkleinen (⇧Tab)",
-    "tipIncreaseListIndentTab": "Inspringing vergroten (Tab)",
-    "tipTextOutlineColor": "Kleur tekstomtrek",
-    "tipOutlineWidth0None": "Omtrekbreedte (0 = geen)",
-    "tipFromContent": "Uit inhoud",
-    "tipLeftToRight": "Van links naar rechts",
-    "tipRightToLeft": "Van rechts naar links",
-    "tipStrokeColor": "Lijnkleur",
-    "tipStrokeWidth": "Lijndikte",
-    "tipZoomPresets": "Zoomvoorinstellingen",
-    "tipZoomOut": "Uitzoomen",
-    "tipZoomIn": "Inzoomen",
-    "tipFitPage": "Pagina passend maken",
-    "tipPreviousPage": "Vorige pagina",
-    "tipTypeAPageNumberAndPressEnter": "Typ een paginanummer en druk op Enter",
-    "tipNextPage": "Volgende pagina",
-    "tipDocumentProperties": "Documenteigenschappen",
-    "tipHideBar": "Balk verbergen",
-    "tipShowBar": "Balk tonen"
   },
   "jpgToPdf": {
     "name": "JPG naar PDF",
     "subtitle": "Een of meer JPG-afbeeldingen opslaan als PDF."
   },
   "signPdf": {
-    "name": "PDF ondertekenen",
+    "name": "PDF Ondertekenen",
     "subtitle": "Een handtekening tekenen, typen, of invoegen."
   },
   "cropPdf": {
-    "name": "PDF bijsnijden",
+    "name": "PDF Bijsnijden",
     "subtitle": "De marges aanpassen van alle pagina's in een PDF."
   },
   "extractPages": {
-    "name": "Pagina's extraheren",
+    "name": "Pagina's Extraheren",
     "subtitle": "Een selectie van pagina's opslaan als nieuw bestand."
   },
   "duplicateOrganize": {
-    "name": "Dupliceren en organiseren",
+    "name": "Dupliceren & Organiseren",
     "subtitle": "Pagina's dupliceren, ordenen en verwijderen.",
     "saveChanges": "Wijzigingen opslaan"
   },
   "deletePages": {
-    "name": "Pagina's verwijderen",
+    "name": "Pagina's Verwijderen",
     "subtitle": "Specifieke pagina's uit een dodocument verwijderen."
   },
   "editBookmarks": {
-    "name": "Bladwijzers bewerken",
+    "name": "Bladwijzers Bewerken",
     "subtitle": "PDF-bladwijzers toevoegen, bewerken, importeren, verwijderen and extraheren.",
     "autoExtractExisting": "Bestaande bladwijzers automatisch extraheren",
     "importSectionTitle": "Of bladwijzers importeren",
@@ -222,7 +103,7 @@
     "statusReadingFileMainThread": "Bestand lezen (Hoofdthread)...",
     "statusGenerating": "Inhoudsopgave genereren...",
     "errorReadingFileWithMessage": "Fout bij lezen bestand: {{message}}",
-    "successGeneratedDownloadStarted": "Inhoudsopgave met succes gegenereerd! Download gestart.",
+    "successGeneratedDownloadStarted": "Inhoudsopgave succesvol gegenereerd! Download gestart.",
     "workerErrorWithMessage": "Fout: {{message}}",
     "workerErrorOccurred": "Er is een worker-fout opgetreden. Controleer de console voor details."
   },
@@ -278,7 +159,7 @@
     "invalidRangeMessage": "Regel {{number}} heeft een ongeldig paginabereik: {{range}}",
     "allPages": "alle pagina's",
     "emptyOutputMessage": "CoherentPDF heeft een leeg bestand geproduceerd.",
-    "successMessage": "Paginalabels zijn met succes toegevoegd!",
+    "successMessage": "Paginalabels zijn succesvol toegevoegd!",
     "processErrorMessage": "Kon de paginalabels niet toevoegen.",
     "styleOptions": {
       "DecimalArabic": "Decimale cijfers",
@@ -299,11 +180,11 @@
     "applyToAllPages": "Op alle pagina's toepassen"
   },
   "headerFooter": {
-    "name": "Koptekst en voettekst",
+    "name": "Koptekst & Voettekst",
     "subtitle": "Tekst boven- of onderaan de pagina's toevoegen."
   },
   "invertColors": {
-    "name": "Kleuren omkeren",
+    "name": "Kleuren Omkeren",
     "subtitle": "Een \"donkere modus\"-versie van een PDF maken."
   },
   "scannerEffect": {
@@ -324,7 +205,7 @@
     "processButton": "Scannereffect toepassen"
   },
   "adjustColors": {
-    "name": "Kleuren aanpassen",
+    "name": "Kleuren Aanpassen",
     "subtitle": "Helderheid, contrast, verzadiging en meer aanpassen in een PDF.",
     "colorSettings": "Kleurinstellingen",
     "brightness": "Helderheid",
@@ -346,7 +227,7 @@
     "subtitle": "De tekstkleur van een PDF wijzigen."
   },
   "addStamps": {
-    "name": "Stempels toevoegen",
+    "name": "Stempels Toevoegen",
     "subtitle": "Afbeeldingsstempels toevoegen aan een PDF met de werkbalk Annotatie.",
     "usernameLabel": "Gebruikersnaam stempelen",
     "usernamePlaceholder": "Voer je naam in (voor stempels)",
@@ -354,24 +235,24 @@
     "saveButton": "Gestempelde PDF opslaan"
   },
   "removeAnnotations": {
-    "name": "Annotaties verwijderen",
+    "name": "Annotaties Verwijderen",
     "subtitle": "Commentaar, markeringen en links verwijderen."
   },
   "pdfFormFiller": {
-    "name": "PDF-formulier invullen",
+    "name": "PDF-formulier Invullen",
     "subtitle": "Formulieren invullen vanuit de browser, incl. ondersteuning voor XFA-formulieren.",
     "uploadHint": "Upload een PDF met formuliervelden. Vul ze direct in in de viewer hieronder en klik op de knop om het ingevulde formulier op te slaan en te downloaden. Ondersteunt ook XFA-formulieren.",
     "xfaNoteTitle": "Opmerking over XFA-formulieren:",
     "xfaNoteDescription": "XFA (XML Forms Architecture) is een verouderd formaat dat alleen door bepaalde PDF-viewers zoals BentoPDF en Firefox wordt ondersteund. Als je een XFA-PDF in andere software opent en lege pagina's of geen formuliervelden ziet, betekent dat dat die viewer XFA niet ondersteunt. Om XFA-formulieren correct te bekijken en in te vullen, gebruik je Firefox of de Form Filler van BentoPDF."
   },
   "createPdfForm": {
-    "name": "PDF-formulier aanmaken",
+    "name": "PDF-formulier Aanmaken",
     "subtitle": "Invulbare PDF-formulieren aanmaken met drag-and-drop tekstvelden.",
     "orSeparator": "OF",
     "createBlankPdf": "Lege PDF maken"
   },
   "removeBlankPages": {
-    "name": "Blanco pagina's verwijderen",
+    "name": "Blanco pagina's Verwijderen",
     "subtitle": "Blanco pagina's automatisch detecteren en verwijderen.",
     "sensitivityHint": "Hoger = strenger, alleen volledig lege pagina's. Lager = staat pagina's met enige inhoud toe."
   },
@@ -429,7 +310,7 @@
       "converting": "JSON-bestanden naar PDF converteren...",
       "readError": "Fout bij lezen bestanden: {{message}}",
       "creatingZip": "ZIP-bestand maken...",
-      "success": "JSON-bestanden met succes naar PDF geconverteerd! ZIP-download gestart.",
+      "success": "JSON-bestanden succesvol naar PDF geconverteerd! ZIP-download gestart.",
       "zipError": "Fout bij maken ZIP: {{message}}",
       "workerError": "Worker-fout: {{message}}",
       "getStarted": "Selecteer JSON-bestanden om te beginnen"
@@ -518,8 +399,7 @@
       "noFile": "Geen bestand",
       "noFileExplanation": "Laad eerst een PDF-bestand.",
       "conversionSuccess": "PDF met succes omgezet naar TIFF's!",
-      "conversionError": "Conversie van PDF naar TIFF is mislukt. Het bestand kan beschadigd zijn.",
-      "conversionOutOfMemory": "De browser had onvoldoende geheugen tijdens het converteren. Probeer een lagere DPI, of schakel de optie voor meerpagina-TIFF uit om pagina's een voor een te converteren."
+      "conversionError": "Conversie van PDF naar TIFF is mislukt. Het bestand kan beschadigd zijn."
     }
   },
   "pdfToCbz": {
@@ -548,12 +428,12 @@
       "invalidFileExplanation": "Upload een PDF-bestand.",
       "noFile": "Geen bestand",
       "noFileExplanation": "Upload eerst een PDF-bestand.",
-      "conversionSuccess": "PDF met succes geconverteerd naar CBZ!",
+      "conversionSuccess": "PDF succesvol geconverteerd naar CBZ!",
       "conversionError": "Kan PDF niet converteren naar CBZ. Het bestand is mogelijk beschadigd."
     }
   },
   "pdfToGreyscale": {
-    "name": "PDF naar grijswaarden",
+    "name": "PDF naar Grijswaarden",
     "subtitle": "Converteer alle kleuren naar zwart-wit."
   },
   "pdfToJson": {
@@ -568,14 +448,14 @@
       "converting": "PDF's naar JSON converteren...",
       "readError": "Fout bij lezen bestanden: {{message}}",
       "creatingZip": "ZIP-bestand maken...",
-      "success": "PDF's met succes naar JSON geconverteerd! ZIP-download gestart.",
+      "success": "PDF's succesvol naar JSON geconverteerd! ZIP-download gestart.",
       "zipError": "Fout bij maken ZIP: {{message}}",
       "workerError": "Worker-fout: {{message}}",
       "getStarted": "Selecteer PDF-bestanden om te beginnen"
     }
   },
   "ocrPdf": {
-    "name": "PDF OCR",
+    "name": "OCR PDF",
     "subtitle": "Maak een PDF doorzoekbaar en kopieerbaar.",
     "languagesInDocument": "Talen in document",
     "searchLanguagesPlaceholder": "Talen zoeken...",
@@ -629,82 +509,37 @@
     "multiLanguageSupportDescription": "Selecteer meerdere talen voor documenten met inhoud in gemengde talen."
   },
   "alternateMerge": {
-    "name": "Pagina's afwisselen en mixen",
+    "name": "Pagina's Afwisselen & Mixen",
     "subtitle": "PDF's samenvoegen met afwisselende pagina's vanuit elke PDF. Bladwijzers behouden.",
     "retainPageLabels": "Originele pagina-labels van elk bestand behouden",
     "retainPageLabelsHint": "Uit (standaard): de samengevoegde PDF gebruikt natuurlijke paginanummering 1–N. Aan: de originele pagina-labels van elk bestand blijven behouden (kan dubbele labels opleveren)."
   },
-  "duplexCollate": {
-    "name": "Dubbelzijdige scan sorteren",
-    "subtitle": "Een PDF die in twee blokken is gescand (eerst alle voorkanten, dan alle achterkanten) in de juiste voor-/achterkantvolgorde zetten.",
-    "totalPagesLabel": "Totaal aantal pagina's:",
-    "splitAfterPageLabel": "Splitsen na pagina",
-    "splitAfterPagePlaceholder": "bijv. 50",
-    "backBlockOrderLabel": "Volgorde van achterkantblok",
-    "backBlockReverseOption": "Achterkantblok omkeren (gebruikelijk bij een omgedraaide stapel)",
-    "backBlockKeepOption": "Achterkantblok ongewijzigd laten",
-    "autoSplitButton": "Splitsing automatisch bepalen (helft)",
-    "exportGroupedLabel": "Gegroepeerde bestanden exporteren op lengte van het originele document",
-    "pagesPerDocumentLabel": "Pagina's per origineel document",
-    "groupedHelp": "Indien ingeschakeld is de uitvoer een ZIP-bestand met één PDF per gegroepeerd document.",
-    "collateButton": "PDF sorteren",
-    "invalidFileTitle": "Ongeldig bestand",
-    "invalidFileMessage": "Selecteer een PDF-bestand.",
-    "loadingPdf": "PDF laden...",
-    "loadErrorMessage": "Kan het PDF-bestand niet laden.",
-    "fileMeta": "{{size}} - {{count}} pagina's",
-    "oddPageWarning": "Oneven aantal pagina's ({{count}}). Een dubbelzijdige scan hoort een even aantal pagina's te hebben; mogelijk ontbreekt er een pagina of is er een te veel.",
-    "previewSummary": "Voorkantblok: {{frontCount}} pagina's, achterkantblok: {{backCount}} pagina's. Uitvoer: {{outputCount}} pagina's, in voor-/achterkantvolgorde.",
-    "previewMismatchWarning": "De blokken met voor- en achterkanten verschillen in lengte ({{frontCount}} voorkanten tegenover {{backCount}} achterkanten). De {{extraCount}} extra pagina's van het langste blok worden zonder tegenhanger achteraan toegevoegd.",
-    "missingFileTitle": "Bestand ontbreekt",
-    "missingFileMessage": "Upload een PDF met minstens 2 pagina's voordat je verwerkt.",
-    "invalidSplitTitle": "Ongeldig splitspunt",
-    "invalidSplitMessage": "Het splitspunt moet tussen pagina 1 en pagina {{maxSplit}} liggen.",
-    "unevenConfirmTitle": "Ongelijke blokken",
-    "unevenConfirmMessage": "Het voorkantblok heeft {{frontCount}} pagina's en het achterkantblok {{backCount}} pagina's.\nMeestal betekent dit dat een pagina dubbel is gescand of ontbreekt.\n\nDe {{extraCount}} pagina's zonder tegenhanger worden achteraan toegevoegd.\n\nToch doorgaan?",
-    "invalidGroupTitle": "Ongeldige groepsgrootte",
-    "invalidGroupMessage": "Voer een geldig aantal pagina's per origineel document in.",
-    "collatingLoader": "Dubbelzijdige scan sorteren...",
-    "successMessage": "Gesorteerde PDF is aangemaakt.",
-    "successGroupedMessage": "Sorteren voltooid. {{fileCount}} gegroepeerde bestanden aangemaakt.",
-    "processErrorMessage": "Kan de PDF niet sorteren.",
-    "howItWorksStep1Title": "Upload de scan",
-    "howItWorksStep1": "Sleep de ene PDF met eerst alle voorkanten en daarna alle achterkanten naar binnen.",
-    "howItWorksStep2Title": "Stel het splitspunt in",
-    "howItWorksStep2": "Geef aan waar het voorkantblok eindigt en kies of het achterkantblok omgekeerd moet worden.",
-    "howItWorksStep3Title": "Sorteer en download",
-    "howItWorksStep3": "Je krijgt één PDF met afwisselende pagina's, of een ZIP met een apart bestand per origineel document.",
-    "faqOddPagesQuestion": "Wat als mijn scan een oneven aantal pagina's heeft?",
-    "faqOddPagesAnswer": "Een dubbelzijdige scan hoort een even aantal pagina's te hebben. Is dat niet zo, dan is er waarschijnlijk een pagina dubbel gescand of overgeslagen. De tool waarschuwt je voor het verwerken, en pagina's zonder tegenhanger worden achteraan toegevoegd zodat er niets verloren gaat.",
-    "faqBackOrderQuestion": "Waarom zou ik het achterkantblok ongewijzigd laten?",
-    "faqBackOrderAnswer": "Dat hangt af van hoe de stapel bij de tweede ronde is ingevoerd. De hele stapel omdraaien levert achterkanten in omgekeerde volgorde op; dat is de standaardinstelling. Gaf je scanner ze in dezelfde volgorde als de voorkanten terug, kies dan om het blok ongewijzigd te laten."
-  },
   "addAttachments": {
-    "name": "Bijlagen toevoegen",
+    "name": "Bijlagen Toevoegen",
     "subtitle": "Een of meer bestanden toevoegen aan een PDF."
   },
   "extractAttachments": {
-    "name": "Bijlagen extraheren",
+    "name": "Bijlagen Extraheren",
     "subtitle": "Extraheer alle ingevoegde bestanden als ZIP uit PDF('s)."
   },
   "editAttachments": {
-    "name": "Bijlagen bewerken",
+    "name": "Bijlagen Bewerken",
     "subtitle": "Bijlagen in een PDF weergeven of verwijderen."
   },
   "dividePages": {
-    "name": "Pagina's opdelen",
+    "name": "Paginas Opdelen",
     "subtitle": "Pagina's horizontaal of verticaal opdelen."
   },
   "addBlankPage": {
-    "name": "Blanco pagina toevoegen",
+    "name": "Blanco pagina Toevoegen",
     "subtitle": "Een blanco pagina ergens in een PDF invoegen."
   },
   "reversePages": {
-    "name": "Paginavolgorde omkeren",
+    "name": "Paginavolgorde Omkeren",
     "subtitle": "De volgorde omkeren van alle pagina's in een document."
   },
   "rotatePdf": {
-    "name": "PDF roteren",
+    "name": "PDF Roteren",
     "subtitle": "Pagina's roteren in stappen van 90 graden."
   },
   "rotateCustom": {
@@ -712,27 +547,27 @@
     "subtitle": "Pagina's roteren met elke gewenste hoek."
   },
   "nUpPdf": {
-    "name": "N-up PDF",
+    "name": "N+ PDF",
     "subtitle": "Meerdere pagina's op één vel arrangeren."
   },
   "combineToSinglePage": {
-    "name": "Combineren tot één pagina",
+    "name": "Combineren tot Enkele pagina",
     "subtitle": "Alle pagina's aan elkaar plakken tot een doorlopende rol."
   },
   "viewMetadata": {
-    "name": "Metadata weergeven",
+    "name": "Metadata Weergeven",
     "subtitle": "De verborgen eigenschappen van een PDF weergeven."
   },
   "editMetadata": {
-    "name": "Metadata bewerken",
+    "name": "Metadata Bewerken",
     "subtitle": "Auteur, titel en andere eigenschappen aanpassen."
   },
   "pdfsToZip": {
-    "name": "PDF's naar ZIP",
+    "name": "PDF naar ZIP",
     "subtitle": "Meerdere PDF's archiveren in een ZIP-bestand."
   },
   "comparePdfs": {
-    "name": "PDF's vergelijken",
+    "name": "PDF's Vergelijken",
     "subtitle": "Twee PDF's zij-aan-zij vergelijken.",
     "firstPdf": "Eerste PDF",
     "secondPdf": "Twede PDF",
@@ -776,51 +611,51 @@
     "loadError": "Kan PDF niet laden. Mogelijk is het beschadigd of beveiligd."
   },
   "posterizePdf": {
-    "name": "PDF-poster",
+    "name": "PDF-Poster",
     "subtitle": "Een grote pagina opdelen in meerdere kleinere pagina's."
   },
   "fixPageSize": {
-    "name": "Paginagrootte corrigeren",
+    "name": "Paginagrootte Fiksen",
     "subtitle": "Alle pagina's aanpassen tot een uniform formaat."
   },
   "linearizePdf": {
-    "name": "PDF lineariseren",
+    "name": "PDF Lineariseren",
     "subtitle": "Een PDF optimaliseren voor snelle webweergave."
   },
   "pageDimensions": {
-    "name": "Paginaafmetingen",
+    "name": "Pagina Afmetingen",
     "subtitle": "Paginagrootte, oriëntatie en eenheden analyseren."
   },
   "removeRestrictions": {
-    "name": "Beperkingen verwijderen",
+    "name": "Beperkingen Verwijderen",
     "subtitle": "Beveiligingswachtwoord en -beperkingen verwijderen van digitaal ondertekende PDF-bestanden."
   },
   "repairPdf": {
-    "name": "PDF repareren",
+    "name": "PDF Repareren",
     "subtitle": "Gegevens herstellen van beschadigde PDF-bestanden."
   },
   "encryptPdf": {
-    "name": "PDF versleutelen",
+    "name": "PDF Versleutelen",
     "subtitle": "Een PDF vergrendelen door toevoeging van een toegangswachtwoord."
   },
   "sanitizePdf": {
-    "name": "PDF opschonen",
+    "name": "PDF Opschonen",
     "subtitle": "Metadata, annotaties, scripts en meer verwijderen."
   },
   "decryptPdf": {
-    "name": "PDF ontsleutelen",
+    "name": "PDF Ontgrendelen",
     "subtitle": "Een PDF ontgrendelen door het verwijderen van de wachtwoordbeveiliging."
   },
   "flattenPdf": {
-    "name": "PDF platmaken",
+    "name": "PDF Platmaken",
     "subtitle": "Formuliervelden en annotaties onbewerkbaar maken."
   },
   "removeMetadata": {
-    "name": "Metadata verwijderen",
+    "name": "Metadata Verwijderen",
     "subtitle": "Verborgen gegevens verwijderen uit een PDF."
   },
   "changePermissions": {
-    "name": "Rechten aanpassen",
+    "name": "Rechten Aanpassen",
     "subtitle": "Gebruikersrechten van een PDF instellen of aanpasssen."
   },
   "odtToPdf": {
@@ -864,7 +699,7 @@
     "subtitle": "Schrijf of plak Markdown en zet het om in een opgemaakte PDF.",
     "paneMarkdown": "Markdown",
     "panePreview": "Voorbeeld",
-    "btnUpload": "Selecteren",
+    "btnUpload": "Laden",
     "btnSyncScroll": "Synchroon bladeren",
     "btnSettings": "Instellingen",
     "btnExportPdf": "PDF exporteren",
@@ -880,7 +715,7 @@
     "optTypographer": "Typograaf (slimme aanhalingstekens, etc.)"
   },
   "pdfBooklet": {
-    "name": "PDF-boekje",
+    "name": "PDF Boekje",
     "subtitle": "De pagina's opnieuw ordenen voor het afdrukken van een dubbelzijdig boekje. Vouw en niet ze om een boekje te maken.",
     "howItWorks": "Het werkt zo:",
     "step1": "Laad een PDF-bestand.",
@@ -990,7 +825,7 @@
     "subtitle": "Converteer elke pagina van een PDF-bestand naar een schaalbare vectorafbeelding (SVG) voor perfecte kwaliteit op elke grootte."
   },
   "extractTables": {
-    "name": "PDF-tabellen extraheren",
+    "name": "PDF-tabellen Extraheren",
     "subtitle": "Tabellen uit PDF-bestanden halen en exporteren als CSV, JSON of Markdown."
   },
   "pdfToCsv": {
@@ -1002,11 +837,12 @@
     "subtitle": "Tabellen uit een PDF halen en converten naar Excel (XLSX) formaat."
   },
   "pdfToText": {
-    "name": "PDF naar tekst",
+    "name": "PDF naar Text",
     "subtitle": "Tekst uit een PDF-bestanden halen en opslaan als gewone tekst (.txt). Ondersteunt meerdere bestanden.",
     "noteLabel": "Opmerking:",
     "noteText": "Deze tool werkt ALLEEN met digitaal aangemaakte PDF's. Voor gescande documenten of PDF's op basis van afbeeldingen gebruik je in plaats daarvan onze OCR PDF-tool.",
-    "convertButton": "Tekst extraheren"
+    "convertButton": "Tekst extraheren",
+    "note": "Dit hulpmiddel werkt ALLEEN met digitaal gemaakte PDF's. Gebruik voor gescande documenten of op afbeeldingen gebaseerde PDF's in plaats hiervan de OCR PDF-tool."
   },
   "digitalSignPdf": {
     "name": "Digitale handtekening",
@@ -1095,18 +931,18 @@
     "internetRequiredDescription": "Bij het ondertekenen kan certificaatkeeninformatie van de server van je certificaatuitgever worden opgehaald om de handtekening te valideren."
   },
   "validateSignaturePdf": {
-    "name": "PDF-handtekening valideren",
+    "name": "PDF-handtekening Valideren",
     "pageTitle": "PDF-handtekening valideren - Digitale handtekeningen verifiëren | BentoPDF",
     "subtitle": "Digitale handtekeningen in een PDF-bestanden verifiëren. Controleer de geldigheid van het certificaat, bekijk de gegevens van de ondertekenaar en bevestig de integriteit van het document. Alle verwerking gebeurt binnen jouw browser."
   },
   "timestampPdf": {
-    "name": "PDF tijdstempelen",
+    "name": "PDF Tijdstempelen",
     "pageTitle": "PDF tijdstempel gratis online - RFC 3161 documenttijdstempel | BentoPDF",
     "subtitle": "Voeg een RFC 3161 tijdstempel toe aan je PDF via een vertrouwde TSA-server. Dit bewijst dat jouw document op een specifiek moment bestond. Geen certificaat vereist.",
     "tsaSectionTitle": "Tijdstempelserver (TSA)",
     "selectTsa": "Selecteer een TSA-server",
     "applyTimestamp": "Tijdstempel toepassen",
-    "successMessage": "PDF met succes voorzien van tijdstempel! Het tijdstempel kan in elke PDF-lezer worden geverifieerd."
+    "successMessage": "PDF succesvol voorzien van tijdstempel! Het tijdstempel kan in elke PDF-lezer worden geverifieerd."
   },
   "emailToPdf": {
     "name": "E-mail naar PDF",
@@ -1115,11 +951,11 @@
     "convertButton": "Omzetten naar PDF"
   },
   "fontToOutline": {
-    "name": "Lettertype naar contouren",
+    "name": "Lettertype naar Contour",
     "subtitle": "Converteer alle lettertypen naar vector-contouren voor consistente weergave over alle apparaten."
   },
   "deskewPdf": {
-    "name": "PDF rechttrekken",
+    "name": "PDF Rechttrekken",
     "subtitle": "Scheef gescande pagina's automatisch rechttrekken met OpenCV."
   },
   "pdfToWord": {
@@ -1147,11 +983,11 @@
     "subtitle": "Converteer PDF naar PDF/A voor langetermijnarchivering."
   },
   "rasterizePdf": {
-    "name": "PDF rasteren",
+    "name": "PDF Rasteren",
     "subtitle": "Converteer PDF naar beeldgebaseerde PDF. Lagen afvlakken en selecteerbare tekst verwijderen."
   },
   "pdfWorkflow": {
-    "name": "PDF-workflowbouwer",
+    "name": "PDF Werkproces Samenstellen",
     "subtitle": "Bouw specifieke PDF-verwerkingsprocessen met een visuele knooppunten-bewerking.",
     "nodes": "Knooppunten",
     "searchNodes": "Knooppunten zoeken...",
@@ -1204,7 +1040,7 @@
       "workerError": "Worker-fout: {{message}}",
       "alternateMergeWorkerError": "Fout in afwisselende samenvoeg-worker: {{message}}",
       "noPdfFilesUploaded": "Geen PDF-bestanden geüpload in PDF-invoer",
-      "failedToLoadFile": "Kan \"{{file}}\" niet laden, bestand is mogelijk beschadigd",
+      "failedToLoadFile": "Kan \"{{file}}\" niet laden — bestand is mogelijk beschadigd",
       "noImagesUploaded": "Geen afbeeldingen geüpload in Afbeelding-invoer",
       "noWordDocsUploaded": "Geen documenten geüpload in Word-invoer",
       "noExcelUploaded": "Geen spreadsheets geüpload in Excel-invoer",
@@ -1273,7 +1109,7 @@
     "saveConfiguration": "Configuratie opslaan",
     "savingConfiguration": "Configuratie opslaan...",
     "savedTitle": "Opgeslagen",
-    "savedMessage": "Configuratie met succes opgeslagen!",
+    "savedMessage": "Configuratie succesvol opgeslagen!",
     "errorTitle": "Fout",
     "failedSave": "Kon configuratie niet opslaan: {{message}}",
     "emptyUrlTitle": "Lege URL",
@@ -1294,7 +1130,7 @@
     "subtitle": "Pagina's van een PDF boven of achter een andere PDF plaatsen.",
     "basePdfLabel": "Basis-PDF",
     "uploadBasePdf": "Basis-PDF laden",
-    "overlayPdfLabel": "Overlay-/underlay-PDF",
+    "overlayPdfLabel": "Overlay / Underlay PDF",
     "uploadOverlayPdf": "Overlay/underlay PDF laden",
     "modeLabel": "Modus",
     "overlayOption": "Overlay (boven de pagina's)",
@@ -1315,13 +1151,5 @@
     "faqSinglePageAnswer": "Ja! Schakel de optie \"Herhalen\" in en de overlay-pagina's worden herhaald over alle basispagina's. Een watermerk van één pagina wordt op elke pagina toegepast.",
     "faqPrivacyQuestion": "Zijn mijn bestanden privé en veilig?",
     "faqPrivacyAnswer": "Absoluut! Alle verwerking vindt plaats in jouw browser. Jouw bestanden verlaten nooit jouw apparaat, wat volledige privacy garandeert."
-  },
-  "unlockPdf": {
-    "name": "PDF ontgrendelen",
-    "subtitle": "Een PDF ontgrendelen door het verwijderen van de wachtwoordbeveiliging."
-  },
-  "protectPdf": {
-    "name": "PDF beveiligen",
-    "subtitle": "Een PDF vergrendelen door toevoeging van een toegangswachtwoord."
   }
 }

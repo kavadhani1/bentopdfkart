@@ -1,6 +1,6 @@
 import { createIcons, icons } from 'lucide';
 import { showAlert, showLoader, hideLoader } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   readFileAsArrayBuffer,
   formatBytes,
@@ -148,9 +148,7 @@ async function updatePdfDisplay(): Promise<void> {
 
   const metaSpan = document.createElement('div');
   metaSpan.className = 'text-xs text-gray-400';
-  metaSpan.textContent = trText('{{size}} • Loading pages...', {
-    size: formatBytes(state.pdfFile.size),
-  });
+  metaSpan.textContent = `${formatBytes(state.pdfFile.size)} • Loading pages...`;
 
   infoContainer.append(nameSpan, metaSpan);
 
@@ -174,16 +172,11 @@ async function updatePdfDisplay(): Promise<void> {
       const pdfDoc = await getPDFDocument({
         data: state.pdfBytes.slice(),
       }).promise;
-      metaSpan.textContent = trText('{{size}} • {{numPages}} pages', {
-        size: formatBytes(state.pdfFile.size),
-        numPages: pdfDoc.numPages,
-      });
+      metaSpan.textContent = `${formatBytes(state.pdfFile.size)} • ${pdfDoc.numPages} pages`;
     }
   } catch (error) {
     console.error('Error loading PDF:', error);
-    metaSpan.textContent = trText('{{size}}', {
-      size: formatBytes(state.pdfFile.size),
-    });
+    metaSpan.textContent = `${formatBytes(state.pdfFile.size)}`;
   }
 }
 
@@ -243,18 +236,14 @@ async function processTimestamp(): Promise<void> {
     resetState();
   } catch (error) {
     console.error('Timestamp error:', error);
-    const message =
-      error instanceof Error ? error.message : trText('Unknown error');
+    const message = error instanceof Error ? error.message : 'Unknown error';
     showAlert(
       'Timestamp Failed',
-      trText(
-        'Failed to timestamp PDF: {{message}}\n\nPlease try a different TSA server or check your internet connection.',
-        { message }
-      )
+      `Failed to timestamp PDF: ${message}\n\nPlease try a different TSA server or check your internet connection.`
     );
   } finally {
     hideLoader();
   }
 }
 
-onPageReady(initializePage);
+document.addEventListener('DOMContentLoaded', initializePage);

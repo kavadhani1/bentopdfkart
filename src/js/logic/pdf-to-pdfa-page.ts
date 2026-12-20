@@ -1,5 +1,5 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   downloadFile,
   readFileAsArrayBuffer,
@@ -15,7 +15,7 @@ import { showWasmRequiredDialog } from '../utils/wasm-provider.js';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -57,10 +57,7 @@ onPageReady(() => {
 
         const metaSpan = document.createElement('div');
         metaSpan.className = 'text-xs text-gray-400';
-        metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-          size: formatBytes(file.size),
-          loadingPageCount: t('common.loadingPageCount'),
-        });
+        metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
         infoContainer.append(nameSpan, metaSpan);
 
@@ -79,16 +76,10 @@ onPageReady(() => {
         try {
           const arrayBuffer = await readFileAsArrayBuffer(file);
           const pdfDoc = await getPDFDocument({ data: arrayBuffer }).promise;
-          metaSpan.textContent = trText('{{size}} • {{numPages}} pages', {
-            size: formatBytes(file.size),
-            numPages: pdfDoc.numPages,
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdfDoc.numPages} pages`;
         } catch (error) {
           console.error('Error loading PDF:', error);
-          metaSpan.textContent = trText(
-            '{{size}} • Could not load page count',
-            { size: formatBytes(file.size) }
-          );
+          metaSpan.textContent = `${formatBytes(file.size)} • Could not load page count`;
         }
       }
 
@@ -173,10 +164,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to {{level}}.', {
-            name: originalFile.name,
-            level,
-          }),
+          `Successfully converted ${originalFile.name} to ${level}.`,
           'success',
           () => resetState()
         );
@@ -189,11 +177,7 @@ onPageReady(() => {
         for (let i = 0; i < state.files.length; i++) {
           const file = state.files[i];
           showLoader(
-            trText('Converting {{n}}/{{length}}: {{name}}...', {
-              n: i + 1,
-              length: state.files.length,
-              name: file.name,
-            })
+            `Converting ${i + 1}/${state.files.length}: ${file.name}...`
           );
 
           const convertedBlob = await convertFileToPdfA(file, level, (msg) =>
@@ -217,10 +201,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{length}} PDF(s) to {{level}}.', {
-            length: state.files.length,
-            level,
-          }),
+          `Successfully converted ${state.files.length} PDF(s) to ${level}.`,
           'success',
           () => resetState()
         );
@@ -229,9 +210,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during conversion. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

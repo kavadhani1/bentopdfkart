@@ -1,18 +1,6 @@
 import type { AppConfig } from '@/types';
 
-const RENAMED_TOOL_IDS: Record<string, string> = {
-  'decrypt-pdf': 'unlock-pdf',
-  'encrypt-pdf': 'protect-pdf',
-  'pdf-to-docx': 'pdf-to-word',
-};
-
-function normalizeToolId(toolId: string): string {
-  return RENAMED_TOOL_IDS[toolId] ?? toolId;
-}
-
-const disabledToolsSet = new Set<string>(
-  __DISABLED_TOOLS__.map(normalizeToolId)
-);
+const disabledToolsSet = new Set<string>(__DISABLED_TOOLS__);
 let runtimeConfigLoaded = false;
 let editorDisabledCategories: string[] = [];
 
@@ -35,7 +23,7 @@ export async function loadRuntimeConfig(): Promise<void> {
     if (Array.isArray(config.disabledTools)) {
       for (const toolId of config.disabledTools) {
         if (typeof toolId === 'string') {
-          disabledToolsSet.add(normalizeToolId(toolId));
+          disabledToolsSet.add(toolId);
         }
       }
     }

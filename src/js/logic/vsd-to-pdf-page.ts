@@ -8,12 +8,10 @@ import {
 } from '../utils/libreoffice-loader.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 const ACCEPTED_EXTENSIONS = ['.vsd', '.vsdx'];
 const FILETYPE_NAME = 'VSD';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   state.files = [];
 
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
@@ -84,9 +82,7 @@ onPageReady(() => {
     if (state.files.length === 0) {
       showAlert(
         'No Files',
-        trText('Please select at least one {{FILETYPE_NAME}} file.', {
-          FILETYPE_NAME,
-        })
+        `Please select at least one ${FILETYPE_NAME} file.`
       );
       return;
     }
@@ -98,16 +94,14 @@ onPageReady(() => {
       });
       if (state.files.length === 1) {
         const file = state.files[0];
-        showLoader(trText('Converting {{name}}...', { name: file.name }));
+        showLoader(`Converting ${file.name}...`);
         const pdfBlob = await converter.convertToPdf(file);
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         downloadFile(pdfBlob, `${baseName}.pdf`);
         hideLoader();
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to PDF.', {
-            name: file.name,
-          }),
+          `Successfully converted ${file.name} to PDF.`,
           'success',
           () => resetState()
         );
@@ -119,11 +113,7 @@ onPageReady(() => {
         for (let i = 0; i < state.files.length; i++) {
           const file = state.files[i];
           showLoader(
-            trText('Converting {{n}}/{{length}}: {{name}}...', {
-              n: i + 1,
-              length: state.files.length,
-              name: file.name,
-            })
+            `Converting ${i + 1}/${state.files.length}: ${file.name}...`
           );
           const pdfBlob = await converter.convertToPdf(file);
           const baseName = file.name.replace(/\.[^/.]+$/, '');
@@ -138,23 +128,18 @@ onPageReady(() => {
         hideLoader();
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{length}} files to PDF.', {
-            length: state.files.length,
-          }),
+          `Successfully converted ${state.files.length} files to PDF.`,
           'success',
           () => resetState()
         );
       }
     } catch (err) {
       hideLoader();
-      const message =
-        err instanceof Error ? err.message : trText('Unknown error');
+      const message = err instanceof Error ? err.message : 'Unknown error';
       console.error(`[${FILETYPE_NAME}ToPDF] Error:`, err);
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{message}}', {
-          message,
-        })
+        `An error occurred during conversion. Error: ${message}`
       );
     }
   };

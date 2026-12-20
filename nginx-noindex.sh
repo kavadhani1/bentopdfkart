@@ -8,13 +8,34 @@ entrypoint_log() {
     fi
 }
 
-NOINDEX_CONF=/etc/nginx/tmp/noindex.conf
-
 if [ "${ROBOTS_NOINDEX:-false}" != "true" ]; then
-    rm -f "$NOINDEX_CONF"
     exit 0
 fi
 
-printf '%s\n' 'add_header X-Robots-Tag "noindex, follow" always;' > "$NOINDEX_CONF"
+ROOT="${NOINDEX_HTML_ROOT:-/usr/share/nginx/html}"
+MARKER='<!-- bentopdf-noindex-injected -->'
+META_TAG='<meta name="robots" content="noindex, follow">'
 
-entrypoint_log "ROBOTS_NOINDEX=true: sending X-Robots-Tag: noindex, follow"
+entrypoint_log "ROBOTS_NOINDEX=true: injecting noindex meta into HTML under $ROOT"
+
+if [ ! -d "$ROOT" ]; then
+    entrypoint_log "WARNING: $ROOT not found; skipping noindex injection"
+    exit 0
+fi
+
+find "$ROOT" -type f -name '*.html' | while read -r file; do
+    if grep -q "$MARKER" "$file"; then
+        continue
+    fi
+    if grep -q '<meta name="robots" content="noindex' "$file"; then
+        sed -i "1a\\
+$MARKER
+" "$file"
+        continue
+    fi
+    sed -i "s|</head>|    $META_TAG\\
+    $MARKER\\
+  </head>|" "$file"
+done
+
+entrypoint_log "ROBOTS_NOINDEX: injected meta into HTML files"

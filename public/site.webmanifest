@@ -1,10 +1,10 @@
 {
-    "name": "BentoPDF",
-    "short_name": "BentoPDF",
+  "name": "BentoPDFKart",
+  "short_name": "BentoPDFKart",
     "description": "Free online PDF tools - Privacy-first PDF toolkit that works 100% in your browser",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#222222",
+    "background_color": "#262d3b",
     "theme_color": "#4f46e5",
     "orientation": "portrait-primary",
     "icons": [

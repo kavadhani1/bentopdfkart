@@ -162,6 +162,7 @@ export function formatIsoDate(isoDateString: string) {
 }
 
 let qpdfInstance: QpdfInstanceExtended | null = null;
+let qpdfInitPromise: Promise<QpdfInstanceExtended> | null = null;
 
 /**
  * Initialize qpdf-wasm singleton.
@@ -169,24 +170,32 @@ let qpdfInstance: QpdfInstanceExtended | null = null;
  */
 export async function initializeQpdf(): Promise<QpdfInstanceExtended> {
   if (qpdfInstance) return qpdfInstance;
+  if (qpdfInitPromise) return qpdfInitPromise;
 
-  showLoader('Initializing PDF engine...');
-  try {
-    qpdfInstance = (await createModule({
-      locateFile: () => import.meta.env.BASE_URL + 'qpdf.wasm',
-    })) as unknown as QpdfInstanceExtended;
-  } catch (error) {
-    console.error('Failed to initialize qpdf-wasm:', error);
-    showAlert(
-      'Initialization Error',
-      'Could not load the PDF engine. Please refresh the page and try again.'
-    );
-    throw error;
-  } finally {
-    hideLoader();
-  }
+  const loaderModal = document.getElementById('loader-modal');
+  const ownLoader = Boolean(loaderModal?.classList.contains('hidden'));
+  if (ownLoader) showLoader('Initializing PDF engine...');
 
-  return qpdfInstance;
+  qpdfInitPromise = (async () => {
+    try {
+      qpdfInstance = (await createModule({
+        locateFile: () => import.meta.env.BASE_URL + 'qpdf.wasm',
+      })) as unknown as QpdfInstanceExtended;
+      return qpdfInstance;
+    } catch (error) {
+      console.error('Failed to initialize qpdf-wasm:', error);
+      showAlert(
+        'Initialization Error',
+        'Could not load the PDF engine. Please refresh the page and try again.'
+      );
+      throw error;
+    } finally {
+      qpdfInitPromise = null;
+      if (ownLoader) hideLoader();
+    }
+  })();
+
+  return qpdfInitPromise;
 }
 
 export function initializeIcons(): void {
@@ -331,16 +340,10 @@ export function sanitizeEmailHtml(html: string): string {
     (match, encodedUrl) => {
       try {
         const decodedUrl = decodeURIComponent(encodedUrl);
-        let parsed: URL;
-        try {
-          parsed = new URL(decodedUrl);
-        } catch {
-          return match;
+        if (/^https?:\/\//i.test(decodedUrl)) {
+          return `href="${escapeHtml(decodedUrl)}"`;
         }
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          return match;
-        }
-        return `href="${escapeHtml(decodedUrl)}"`;
+        return match;
       } catch {
         return match;
       }
@@ -351,9 +354,9 @@ export function sanitizeEmailHtml(html: string): string {
     (_match, url: string) => {
       const baseUrl = url.split('?')[0];
       if (baseUrl && baseUrl.length < 200) {
-        return `href="${baseUrl}"`;
+        return `href="${escapeHtml(baseUrl)}"`;
       }
-      return `href="${url.substring(0, 200)}"`;
+      return `href="${escapeHtml(url.substring(0, 200))}"`;
     }
   );
   sanitized = sanitized.replace(
@@ -377,13 +380,21 @@ export function sanitizeEmailHtml(html: string): string {
   if (sanitized.length > MAX_HTML_SIZE) {
     const truncateAt = sanitized.lastIndexOf('</div>', MAX_HTML_SIZE);
     if (truncateAt > MAX_HTML_SIZE / 2) {
-      sanitized = sanitized.substring(0, truncateAt) + '</div></body></html>';
+      sanitized = sanitized.substring(0, truncateAt) + '</div>';
     } else {
-      sanitized = sanitized.substring(0, MAX_HTML_SIZE) + '...</body></html>';
+      const safeTagEnd = sanitized.lastIndexOf('>', MAX_HTML_SIZE);
+      sanitized =
+        safeTagEnd > 0
+          ? sanitized.substring(0, safeTagEnd + 1)
+          : sanitized.substring(0, MAX_HTML_SIZE);
     }
   }
 
-  return sanitized;
+  return DOMPurify.sanitize(sanitized, {
+    FORBID_TAGS: ['style', 'link', 'script', 'iframe', 'object', 'embed'],
+    FORBID_ATTR: ['style'],
+    ALLOW_DATA_ATTR: false,
+  });
 }
 
 /**

@@ -5,12 +5,10 @@ import { createIcons, icons } from 'lucide';
 import { convertXmlToPdf } from '../utils/xml-to-pdf.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 const ACCEPTED_EXTENSIONS = ['.xml'];
 const FILETYPE_NAME = 'XML';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -83,9 +81,7 @@ onPageReady(() => {
     if (state.files.length === 0) {
       showAlert(
         'No Files',
-        trText('Please select at least one {{FILETYPE_NAME}} file.', {
-          FILETYPE_NAME,
-        })
+        `Please select at least one ${FILETYPE_NAME} file.`
       );
       return;
     }
@@ -105,9 +101,7 @@ onPageReady(() => {
         hideLoader();
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to PDF.', {
-            name: file.name,
-          }),
+          `Successfully converted ${file.name} to PDF.`,
           'success',
           () => resetState()
         );
@@ -122,11 +116,7 @@ onPageReady(() => {
           const pdfBlob = await convertXmlToPdf(file, {
             onProgress: (percent, message) => {
               showLoader(
-                trText('File {{n}}/{{length}}: {{message}}', {
-                  n: i + 1,
-                  length: state.files.length,
-                  message,
-                }),
+                `File ${i + 1}/${state.files.length}: ${message}`,
                 percent
               );
             },
@@ -146,23 +136,18 @@ onPageReady(() => {
         hideLoader();
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{length}} files to PDF.', {
-            length: state.files.length,
-          }),
+          `Successfully converted ${state.files.length} files to PDF.`,
           'success',
           () => resetState()
         );
       }
     } catch (err) {
       hideLoader();
-      const message =
-        err instanceof Error ? err.message : trText('Unknown error');
+      const message = err instanceof Error ? err.message : 'Unknown error';
       console.error(`[${FILETYPE_NAME}ToPDF] Error:`, err);
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{message}}', {
-          message,
-        })
+        `An error occurred during conversion. Error: ${message}`
       );
     }
   };

@@ -74,6 +74,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+
   const url = new URL(event.request.url);
 
   const isCDN = trustedCdnOrigins.has(url.origin);
@@ -211,9 +215,8 @@ async function findCachedFile(requestUrl) {
 
   const exactMatch = await cache.match(requestUrl);
   if (exactMatch) {
-    const clone = exactMatch.clone();
-    const buffer = await clone.arrayBuffer();
-    if (buffer.byteLength > 0) {
+    const contentLength = exactMatch.headers.get('content-length');
+    if (contentLength === null || Number(contentLength) > 0) {
       return exactMatch;
     }
     await cache.delete(requestUrl);
@@ -252,14 +255,16 @@ async function networkFirstStrategy(request) {
       const buffer = await clone.arrayBuffer();
       if (buffer.byteLength > 0) {
         const cache = await caches.open(CACHE_NAME);
-        cache.put(
-          request,
-          new Response(buffer, {
-            status: networkResponse.status,
-            statusText: networkResponse.statusText,
-            headers: networkResponse.headers,
-          })
-        );
+        await cache
+          .put(
+            request,
+            new Response(buffer, {
+              status: networkResponse.status,
+              statusText: networkResponse.statusText,
+              headers: networkResponse.headers,
+            })
+          )
+          .catch(() => {});
       }
     }
 

@@ -1,5 +1,6 @@
 import type { WorkflowControlOption, WorkflowControlSpec } from '@/types';
 import { getAvailableTesseractLanguageEntries } from '../../utils/tesseract-language-availability.js';
+import { TIMESTAMP_TSA_PRESETS } from '../../config/timestamp-tsa.js';
 
 export const MAX_TEXT_CONTROL_LENGTH = 1000;
 
@@ -54,6 +55,16 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
   },
   AlternateMergeNode: {
     retainPageLabels: BOOLEAN,
+  },
+  AutoRedactNode: {
+    redactEmails: BOOLEAN,
+    redactPhones: BOOLEAN,
+    redactSsn: BOOLEAN,
+    redactApplyMode: selectSpec(
+      ['permanent-raster', 'Permanent Burn (Rasterize Matched Pages)'],
+      ['vector-overlay', 'Vector Overlay Box (Keeps Text Layer)']
+    ),
+    fillColor: COLOR,
   },
   BackgroundColorNode: {
     color: COLOR,
@@ -145,6 +156,7 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
       ['A3', 'A3'],
       ['A5', 'A5'],
       ['Tabloid', 'Tabloid'],
+      ['Scale', 'Scale by Factor (%)'],
       ['Custom', 'Custom']
     ),
     orientation: PAGE_ORIENTATION,
@@ -156,6 +168,8 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
     customWidth: numberSpec(1, 5080),
     customHeight: numberSpec(1, 5080),
     customUnits: selectSpec(['mm', 'Millimeters (mm)'], ['in', 'Inches (in)']),
+    pageScalePercent: numberSpec(10, 400, 1),
+    contentScalePercent: numberSpec(10, 100, 1),
   },
   HeaderFooterNode: {
     fontSize: numberSpec(4, 72, 1),
@@ -250,6 +264,10 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
   RemoveBlankPagesNode: {
     threshold: numberSpec(0.1, 5, 0.1),
   },
+  RemoveImagesNode: {
+    removeFormXObjects: BOOLEAN,
+    removeThumbnails: BOOLEAN,
+  },
   RotateNode: {
     angle: selectSpec(
       ['90', '90° Clockwise'],
@@ -297,6 +315,7 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
       ['10', 'Courier Oblique'],
       ['11', 'Courier Bold Oblique']
     ),
+    addBookmark: BOOLEAN,
   },
   TextToPdfNode: {
     fontSize: numberSpec(6, 72, 1),
@@ -307,6 +326,13 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
       ['tiro', 'Times Italic']
     ),
     fontColor: COLOR,
+  },
+  TimestampNode: {
+    tsaUrl: selectSpec(
+      ...TIMESTAMP_TSA_PRESETS.map(
+        (preset): [string, string] => [preset.url, `${preset.label} (${preset.url})`]
+      )
+    ),
   },
   WatermarkNode: {
     fontSize: numberSpec(10, 200, 1),
@@ -324,8 +350,10 @@ const CONTROL_SPECS: Record<string, Record<string, WorkflowControlSpec>> = {
       ['bottom', 'Bottom'],
       ['bottom-right', 'Bottom Right']
     ),
+    tile: selectSpec(['no', 'No'], ['yes', 'Yes']),
     tileGapX: numberSpec(0, 200, 1),
     tileGapY: numberSpec(0, 200, 1),
+    flatten: selectSpec(['no', 'No'], ['yes', 'Yes']),
   },
 };
 

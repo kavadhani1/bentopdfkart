@@ -19,8 +19,6 @@ import { recognizePageCanvas } from '../compare/engine/ocr-page.ts';
 import { isLowQualityExtractedText } from '../compare/engine/text-normalization.ts';
 import { COMPARE_RENDER, COMPARE_GEOMETRY } from '../compare/config.ts';
 
-import { trText } from '../i18n/i18n.js';
-
 export function getElement<T extends HTMLElement>(id: string) {
   return document.getElementById(id) as T | null;
 }
@@ -230,7 +228,7 @@ export async function renderPage(
     renderMissingPage(
       canvas,
       placeholderId,
-      trText('Page {{pageNum}} does not exist in this PDF.', { pageNum })
+      `Page ${pageNum} does not exist in this PDF.`
     );
     return { model: null, exists: false };
   }
@@ -282,12 +280,12 @@ export async function renderPage(
       );
       finalModel.pageNumber = pageNum;
     } else {
-      ctx.showLoader(trText('Running OCR on page {{pageNum}}...', { pageNum }));
+      ctx.showLoader(`Running OCR on page ${pageNum}...`);
       const ocrModel = await recognizePageCanvas(
         canvas,
         ctx.ocrLanguage,
         function (status, progress) {
-          ctx.showLoader(trText('OCR: {{status}}', { status }), progress * 100);
+          ctx.showLoader(`OCR: ${status}`, progress * 100);
         }
       );
       finalModel = {
@@ -326,7 +324,7 @@ export async function loadComparisonPage(
       renderMissingPage(
         renderTarget.canvas,
         renderTarget.placeholderId,
-        trText('No paired page for this side.')
+        'No paired page for this side.'
       );
     }
     return { model: null, exists: false };
@@ -360,7 +358,7 @@ export async function loadComparisonPage(
   const context = canvas.getContext('2d');
 
   if (!context) {
-    throw new Error(trText('Could not create offscreen comparison canvas.'));
+    throw new Error('Could not create offscreen comparison canvas.');
   }
 
   const extractedModel = await extractPageModel(page, viewport);

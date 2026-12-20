@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import {
   downloadFile,
@@ -10,12 +11,12 @@ import { createIcons, icons } from 'lucide';
 import JSZip from 'jszip';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFPageProxy } from 'pdfjs-dist';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import type Vips from 'wasm-vips';
 import wasmUrl from 'wasm-vips/vips.wasm?url';
 import type { TiffOptions } from '@/types';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
-import '../utils/setup-pdf-worker.js';
+
 
 let files: File[] = [];
 let vipsInstance: typeof Vips | null = null;
@@ -32,7 +33,6 @@ async function getVips(): Promise<typeof Vips> {
       return fileName;
     },
   });
-  vipsInstance.Cache.max(0);
   return vipsInstance;
 }
 
@@ -82,10 +82,7 @@ const updateUI = () => {
 
       const metaSpan = document.createElement('div');
       metaSpan.className = 'text-xs text-gray-400';
-      metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-        size: formatBytes(file.size),
-        loadingPageCount: t('common.loadingPageCount'),
-      });
+      metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
       infoContainer.append(nameSpan, metaSpan);
 
@@ -106,11 +103,7 @@ const updateUI = () => {
           return getPDFDocument(buffer).promise;
         })
         .then((pdf) => {
-          metaSpan.textContent = trText('{{size}} • {{numPages}} {{value}}', {
-            size: formatBytes(file.size),
-            numPages: pdf.numPages,
-            value: pdf.numPages !== 1 ? t('common.pages') : t('common.page'),
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdf.numPages} ${pdf.numPages !== 1 ? t('common.pages') : t('common.page')}`;
         })
         .catch((e) => {
           console.warn('Error loading PDF page count:', e);
@@ -149,11 +142,7 @@ async function renderPageToRgba(
   }).promise;
 
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-  const { width, height } = canvas;
-  page.cleanup();
-  canvas.width = 0;
-  canvas.height = 0;
-  return { rgba: imageData.data, width, height };
+  return { rgba: imageData.data, width: canvas.width, height: canvas.height };
 }
 
 function encodePageToTiff(
@@ -163,60 +152,52 @@ function encodePageToTiff(
   height: number,
   options: TiffOptions
 ): Uint8Array {
-  const intermediates: Vips.Image[] = [];
-  const track = (img: Vips.Image): Vips.Image => {
-    intermediates.push(img);
-    return img;
-  };
+  let image = vips.Image.newFromMemory(
+    new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength),
+    width,
+    height,
+    4,
+    vips.BandFormat.uchar
+  );
 
-  try {
-    let image = track(
-      vips.Image.newFromMemory(
-        new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength),
-        width,
-        height,
-        4,
-        vips.BandFormat.uchar
-      )
-    );
+  image = image.copy();
+  const pixelsPerMm = options.dpi / 25.4;
+  image.setDouble('xres', pixelsPerMm);
+  image.setDouble('yres', pixelsPerMm);
 
-    image = track(image.copy());
-    const pixelsPerMm = options.dpi / 25.4;
-    image.setDouble('xres', pixelsPerMm);
-    image.setDouble('yres', pixelsPerMm);
-
+  if (options.colorMode === 'greyscale' || options.colorMode === 'bw') {
     if (image.bands === 4) {
-      image = track(image.flatten({ background: [255, 255, 255] }));
+      image = image.flatten({ background: [255, 255, 255] });
     }
-    if (options.colorMode === 'greyscale' || options.colorMode === 'bw') {
-      image = track(image.colourspace(vips.Interpretation.b_w));
-    }
-
-    const tiffOptions: Parameters<typeof image.tiffsaveBuffer>[0] = {
-      compression: options.compression as Vips.Enum,
-      resunit: vips.ForeignTiffResunit.inch,
-      xres: options.dpi / 25.4,
-      yres: options.dpi / 25.4,
-      predictor:
-        options.compression === 'lzw' || options.compression === 'deflate'
-          ? vips.ForeignTiffPredictor.horizontal
-          : vips.ForeignTiffPredictor.none,
-    };
-
-    if (options.colorMode === 'bw') {
-      tiffOptions.bitdepth = 1;
-    }
-
-    if (options.compression === 'jpeg') {
-      tiffOptions.Q = 85;
-    }
-
-    return image.tiffsaveBuffer(tiffOptions);
-  } finally {
-    for (const img of intermediates) {
-      if (!img.isDeleted()) img.delete();
+    image = image.colourspace(vips.Interpretation.b_w);
+  } else {
+    if (image.bands === 4) {
+      image = image.flatten({ background: [255, 255, 255] });
     }
   }
+
+  const tiffOptions: Parameters<typeof image.tiffsaveBuffer>[0] = {
+    compression: options.compression as Vips.Enum,
+    resunit: vips.ForeignTiffResunit.inch,
+    xres: options.dpi / 25.4,
+    yres: options.dpi / 25.4,
+    predictor:
+      options.compression === 'lzw' || options.compression === 'deflate'
+        ? vips.ForeignTiffPredictor.horizontal
+        : vips.ForeignTiffPredictor.none,
+  };
+
+  if (options.colorMode === 'bw') {
+    tiffOptions.bitdepth = 1;
+  }
+
+  if (options.compression === 'jpeg') {
+    tiffOptions.Q = 85;
+  }
+
+  const buffer = image.tiffsaveBuffer(tiffOptions);
+  image.delete();
+  return buffer;
 }
 
 async function convert() {
@@ -255,88 +236,68 @@ async function convert() {
     if (options.multiPage && pdf.numPages > 1) {
       const pages: Vips.Image[] = [];
 
-      try {
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const { rgba, width, height } = await renderPageToRgba(
-            page,
-            options.dpi
-          );
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const { rgba, width, height } = await renderPageToRgba(
+          page,
+          options.dpi
+        );
 
-          const intermediates: Vips.Image[] = [];
-          const track = (image: Vips.Image): Vips.Image => {
-            intermediates.push(image);
-            return image;
-          };
+        let img = vips.Image.newFromMemory(
+          new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength),
+          width,
+          height,
+          4,
+          vips.BandFormat.uchar
+        );
 
-          try {
-            let img = track(
-              vips.Image.newFromMemory(
-                new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength),
-                width,
-                height,
-                4,
-                vips.BandFormat.uchar
-              )
-            );
-
-            if (img.bands === 4) {
-              img = track(img.flatten({ background: [255, 255, 255] }));
-            }
-            if (
-              options.colorMode === 'greyscale' ||
-              options.colorMode === 'bw'
-            ) {
-              img = track(img.colourspace(vips.Interpretation.b_w));
-            }
-
-            pages.push(img.copyMemory());
-          } finally {
-            for (const img of intermediates) {
-              if (!img.isDeleted()) img.delete();
-            }
+        if (options.colorMode === 'greyscale' || options.colorMode === 'bw') {
+          if (img.bands === 4) {
+            img = img.flatten({ background: [255, 255, 255] });
+          }
+          img = img.colourspace(vips.Interpretation.b_w);
+        } else {
+          if (img.bands === 4) {
+            img = img.flatten({ background: [255, 255, 255] });
           }
         }
 
-        const firstPage = pages[0];
-        let joined = firstPage;
-        if (pages.length > 1) {
-          joined = vips.Image.arrayjoin(pages, { across: 1 });
-        }
+        pages.push(img);
+      }
 
-        try {
-          const tiffOptions: Parameters<typeof joined.tiffsaveBuffer>[0] = {
-            compression: options.compression as Vips.Enum,
-            resunit: vips.ForeignTiffResunit.inch,
-            xres: options.dpi / 25.4,
-            yres: options.dpi / 25.4,
-            page_height: firstPage.height,
-            predictor:
-              options.compression === 'lzw' || options.compression === 'deflate'
-                ? vips.ForeignTiffPredictor.horizontal
-                : vips.ForeignTiffPredictor.none,
-          };
+      const firstPage = pages[0];
+      let joined = firstPage;
+      if (pages.length > 1) {
+        joined = vips.Image.arrayjoin(pages, { across: 1 });
+      }
 
-          if (options.colorMode === 'bw') {
-            tiffOptions.bitdepth = 1;
-          }
+      const tiffOptions: Parameters<typeof joined.tiffsaveBuffer>[0] = {
+        compression: options.compression as Vips.Enum,
+        resunit: vips.ForeignTiffResunit.inch,
+        xres: options.dpi / 25.4,
+        yres: options.dpi / 25.4,
+        page_height: firstPage.height,
+        predictor:
+          options.compression === 'lzw' || options.compression === 'deflate'
+            ? vips.ForeignTiffPredictor.horizontal
+            : vips.ForeignTiffPredictor.none,
+      };
 
-          if (options.compression === 'jpeg') {
-            tiffOptions.Q = 85;
-          }
+      if (options.colorMode === 'bw') {
+        tiffOptions.bitdepth = 1;
+      }
 
-          const buffer = joined.tiffsaveBuffer(tiffOptions);
-          const blob = new Blob([new Uint8Array(buffer)], {
-            type: 'image/tiff',
-          });
-          downloadFile(blob, getCleanPdfFilename(files[0].name) + '.tiff');
-        } finally {
-          if (joined !== firstPage && !joined.isDeleted()) joined.delete();
-        }
-      } finally {
-        for (const p of pages) {
-          if (!p.isDeleted()) p.delete();
-        }
+      if (options.compression === 'jpeg') {
+        tiffOptions.Q = 85;
+      }
+
+      const buffer = joined.tiffsaveBuffer(tiffOptions);
+      const blob = new Blob([new Uint8Array(buffer)], { type: 'image/tiff' });
+      downloadFile(blob, getCleanPdfFilename(files[0].name) + '.tiff');
+
+      joined.delete();
+      for (const p of pages) {
+        if (!p.isDeleted()) p.delete();
       }
     } else if (pdf.numPages === 1) {
       const page = await pdf.getPage(1);
@@ -370,21 +331,13 @@ async function convert() {
     );
   } catch (e) {
     console.error(e);
-    const message = e instanceof Error ? e.message : String(e);
-    if (/memory/i.test(message)) {
-      showAlert(
-        t('common.error'),
-        t('tools:pdfToTiff.alert.conversionOutOfMemory')
-      );
-    } else {
-      showAlert(t('common.error'), t('tools:pdfToTiff.alert.conversionError'));
-    }
+    showAlert(t('common.error'), t('tools:pdfToTiff.alert.conversionError'));
   } finally {
     hideLoader();
   }
 }
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');

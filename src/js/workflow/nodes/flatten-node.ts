@@ -48,7 +48,7 @@ export class FlattenNode extends BaseWorkflowNode {
         return {
           type: 'pdf',
           document: pdfDoc,
-          bytes: pdfBytes,
+          bytes: new Uint8Array(pdfBytes),
           filename: input.filename.replace(/\.pdf$/i, '_flattened.pdf'),
         };
       }),

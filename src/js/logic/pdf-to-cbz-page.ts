@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import {
   downloadFile,
@@ -10,7 +11,7 @@ import { createIcons, icons } from 'lucide';
 import JSZip from 'jszip';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFPageProxy } from 'pdfjs-dist';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   generateComicInfoXml,
   generateMetadataOpf,
@@ -18,7 +19,7 @@ import {
 } from '../utils/comic-info.js';
 import type { CbzOptions, ComicMetadata } from '@/types';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
-import '../utils/setup-pdf-worker.js';
+
 
 let files: File[] = [];
 
@@ -112,10 +113,7 @@ const updateUI = () => {
 
       const metaSpan = document.createElement('div');
       metaSpan.className = 'text-xs text-gray-400';
-      metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-        size: formatBytes(file.size),
-        loadingPageCount: t('common.loadingPageCount'),
-      });
+      metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
       infoContainer.append(nameSpan, metaSpan);
 
@@ -134,11 +132,7 @@ const updateUI = () => {
       readFileAsArrayBuffer(file)
         .then((buffer) => getPDFDocument(buffer).promise)
         .then((pdf) => {
-          metaSpan.textContent = trText('{{size}} • {{numPages}} {{value}}', {
-            size: formatBytes(file.size),
-            numPages: pdf.numPages,
-            value: pdf.numPages !== 1 ? t('common.pages') : t('common.page'),
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdf.numPages} ${pdf.numPages !== 1 ? t('common.pages') : t('common.page')}`;
         })
         .catch(() => {
           metaSpan.textContent = formatBytes(file.size);
@@ -187,7 +181,7 @@ async function renderPage(
   const viewport = page.getViewport({ scale: options.scale });
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
-  if (!context) throw new Error(trText('Failed to acquire 2D canvas context'));
+  if (!context) throw new Error('Failed to acquire 2D canvas context');
   canvas.height = viewport.height;
   canvas.width = viewport.width;
 
@@ -240,7 +234,7 @@ async function convert() {
     const { pdf } = result;
 
     if (pdf.numPages === 0) {
-      throw new Error(trText('PDF has no pages'));
+      throw new Error('PDF has no pages');
     }
 
     const zip = new JSZip();
@@ -299,7 +293,7 @@ async function convert() {
   }
 }
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -327,17 +321,13 @@ onPageReady(() => {
 
   if (qualitySlider && qualityValue) {
     qualitySlider.addEventListener('input', () => {
-      qualityValue.textContent = trText('{{value}}%', {
-        value: qualitySlider.value,
-      });
+      qualityValue.textContent = `${qualitySlider.value}%`;
     });
   }
 
   if (scaleSlider && scaleValue) {
     scaleSlider.addEventListener('input', () => {
-      scaleValue.textContent = trText('{{value}}x', {
-        value: parseFloat(scaleSlider.value).toFixed(1),
-      });
+      scaleValue.textContent = `${parseFloat(scaleSlider.value).toFixed(1)}x`;
     });
   }
 
@@ -409,7 +399,7 @@ onPageReady(() => {
       setInputValidity(
         yearInput,
         !isNaN(year) && year >= 1900 && year <= 2100,
-        trText('Year must be between 1900 and 2100')
+        'Year must be between 1900 and 2100'
       );
     });
   }
@@ -425,7 +415,7 @@ onPageReady(() => {
       setInputValidity(
         ratingInput,
         !isNaN(rating) && rating >= 0 && rating <= 5,
-        trText('Rating must be between 0 and 5')
+        'Rating must be between 0 and 5'
       );
     });
   }
@@ -440,7 +430,7 @@ onPageReady(() => {
       setInputValidity(
         numberInput,
         !isNaN(parseFloat(val)) && parseFloat(val) >= 0,
-        trText('Must be a positive number')
+        'Must be a positive number'
       );
     });
   }
@@ -456,7 +446,7 @@ onPageReady(() => {
       setInputValidity(
         volumeInput,
         !isNaN(vol) && vol >= 1,
-        trText('Must be a positive integer')
+        'Must be a positive integer'
       );
     });
   }

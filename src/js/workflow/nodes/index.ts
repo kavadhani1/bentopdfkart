@@ -59,6 +59,8 @@ export * from './pub-to-pdf-node';
 export * from './rasterize-node';
 export * from './redact-node';
 export * from './remove-annotations-node';
+export * from './auto-redact-node';
+export * from './remove-images-node';
 export * from './remove-blank-pages-node';
 export * from './repair-node';
 export * from './reverse-pages-node';

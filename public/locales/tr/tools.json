@@ -1,6 +1,5 @@
 {
   "categories": {
-    "favorites": "Favoriler",
     "popularTools": "Popüler Araçlar",
     "editAnnotate": "Düzenle & Açıklama Ekle",
     "convertToPdf": "PDF'ye Dönüştür",
@@ -11,13 +10,6 @@
     "input": "Giriş",
     "output": "Çıkış"
   },
-  "favorites": {
-    "add": "Favorilere ekle",
-    "remove": "Favorilerden kaldır",
-    "hintLabel": "İpucu",
-    "hint": "Bir aracı favorilerinize eklemek için basılı tutun.",
-    "hideHint": "İpucunu gizle"
-  },
   "convertToPdf": "PDF'ye Dönüştür",
   "pdfMultiTool": {
     "name": "PDF Çoklu Araç",
@@ -27,22 +19,7 @@
     "name": "PDF Birleştir",
     "subtitle": "Birden fazla PDF'yi tek bir dosyada birleştirin. Yer imlerini korur.",
     "retainPageLabels": "Her dosyanın orijinal sayfa etiketlerini koru",
-    "retainPageLabelsHint": "Kapalı (varsayılan): birleştirilmiş PDF doğal 1–N sayfa numaralandırmasını kullanır. Açık: her dosyanın orijinal sayfa etiketleri korunur (yinelenen etiketler oluşabilir).",
-    "removeDuplicateFonts": "Yinelenen yazı tiplerini kaldır",
-    "alert": {
-      "thumbnailError": "Sayfa küçük resimleri oluşturulamadı",
-      "noSelection": "Birleştirmek için dosya veya sayfa seçilmedi.",
-      "mergeSuccess": "PDF'ler başarıyla birleştirildi!",
-      "mergeFailed": "PDF'ler birleştirilemedi.",
-      "mergeError": "PDF'ler birleştirilemedi. Lütfen tüm dosyaların geçerli olduğunu ve parola korumalı olmadığını kontrol edin.",
-      "workerError": "Birleştirme işleminde beklenmeyen bir hata oluştu.",
-      "loadError": "Bir veya daha fazla PDF dosyası yüklenemedi"
-    },
-    "loader": {
-      "renderingPreviews": "Sayfa önizlemeleri oluşturuluyor...",
-      "merging": "PDF'ler birleştiriliyor...",
-      "loadingDocuments": "PDF belgeleri yükleniyor..."
-    }
+    "retainPageLabelsHint": "Kapalı (varsayılan): birleştirilmiş PDF doğal 1–N sayfa numaralandırmasını kullanır. Açık: her dosyanın orijinal sayfa etiketleri korunur (yinelenen etiketler oluşabilir)."
   },
   "splitPdf": {
     "name": "PDF Böl",
@@ -50,129 +27,33 @@
   },
   "compressPdf": {
     "name": "PDF Sıkıştır",
-    "subtitle": "PDF dosya boyutunu küçültün."
+    "subtitle": "PDF dosya boyutunu küçültün.",
+    "algorithmLabel": "Sıkıştırma Algoritması",
+    "condense": "Condense (Önerilen)",
+    "photon": "Photon (Fotoğraf Ağırlıklı PDF'ler İçin)",
+    "condenseInfo": "Condense gelişmiş sıkıştırma kullanır: gereksiz verileri kaldırır, görselleri optimize eder, fontları küçültür. Çoğu PDF için idealdir.",
+    "photonInfo": "Photon sayfaları görsellere dönüştürür. Fotoğraf ağırlıklı/taranmış PDF'ler için kullanın.",
+    "photonWarning": "Uyarı: Metin seçilemez hale gelecek ve bağlantılar çalışmayacak.",
+    "levelLabel": "Sıkıştırma Seviyesi",
+    "light": "Hafif (Kaliteyi Koru)",
+    "balanced": "Dengeli (Önerilen)",
+    "aggressive": "Agresif (Daha Küçük Dosyalar)",
+    "extreme": "Aşırı (Maksimum Sıkıştırma)",
+    "grayscale": "Gri Tonlamaya Dönüştür",
+    "grayscaleHint": "Renk bilgisini kaldırarak dosya boyutunu küçültür",
+    "customSettings": "Özel Ayarlar",
+    "customSettingsHint": "Sıkıştırma parametrelerini ince ayarlayın:",
+    "outputQuality": "Çıktı Kalitesi",
+    "resizeImagesTo": "Görselleri Şu Boyuta Dönüştür",
+    "onlyProcessAbove": "Yalnızca Şunun Üzerini İşle",
+    "removeMetadata": "Meta verileri kaldır",
+    "subsetFonts": "Font alt kümesi oluştur (kullanılmayan glifleri kaldır)",
+    "removeThumbnails": "Gömülü küçük resimleri kaldır",
+    "compressButton": "PDF'yi Sıkıştır"
   },
   "pdfEditor": {
     "name": "PDF Düzenleyici",
     "subtitle": "Açıklama ekleyin, vurgulayın, düzenleyin, yorum yapın, şekil/resim ekleyin, arama yapın ve PDF'leri görüntüleyin."
-  },
-  "editPdfText": {
-    "name": "PDF Metni Düzenle",
-    "subtitle": "Herhangi bir paragrafa tıklayın ve canlı yeniden akış, yazı tipleri ve stillerle yerinde düzenleyin.",
-    "saved": "PDF başarıyla kaydedildi! ({{size}} KB)",
-    "failedToLoad": "PDF Metin Düzenleyici yüklenemedi.",
-    "loadingFonts": "Yazı tipleri yükleniyor...",
-    "fontsUnavailable": "Bazı karakterler için gereken bir yazı tipi indirilemedi. Bağlantınızı kontrol edip tekrar deneyin, aksi takdirde bu karakterler kaydedilen PDF'de doğru görünmeyebilir.",
-    "howToUpload": "PDF yükle",
-    "howToClick": "Bir paragrafa tıklayın",
-    "howToRestyle": "Her şeyi yeniden biçimlendirin",
-    "relatedPdfEditor": "PDF'lere not ekleyin ve işaretleyin",
-    "relatedSignPdf": "İmza çizin, yazın veya yükleyin",
-    "relatedWatermark": "Metin veya görsel damgalayın",
-    "relatedStamps": "Sayfalara damga yerleştirin",
-    "relatedCompress": "Dosya boyutunu küçültün",
-    "relatedOrganizeName": "PDF düzenle",
-    "relatedOrganize": "Sayfaları yeniden sıralayın ve yönetin",
-    "open": "Aç",
-    "export": "Dışa aktar",
-    "filterAll": "Tümü",
-    "filterText": "Metin",
-    "filterImages": "Görseller",
-    "filterShapes": "Şekiller",
-    "addText": "Metin ekle",
-    "langAuto": "Otomatik",
-    "change": "Değiştir",
-    "ignore": "Yoksay",
-    "next": "İleri",
-    "replace": "Değiştir",
-    "replaceAll": "Tümünü değiştir",
-    "emptyState": "Metnini, görsellerini ve şekillerini düzenlemek için bir PDF açın.",
-    "choosePdf": "Bir PDF seçin…",
-    "font": "Yazı tipi",
-    "systemFonts": "Sistem yazı tipleri",
-    "color": "Renk",
-    "alignment": "Hizalama",
-    "style": "Stil",
-    "lists": "Listeler",
-    "outline": "Dış çizgi",
-    "spacing": "Aralık",
-    "direction": "Yön",
-    "dirAuto": "Otomatik",
-    "pathStroke": "Yol konturu",
-    "tipBackToUpload": "Yüklemeye dön",
-    "tipOpenAnotherPdf": "Başka bir PDF aç",
-    "tipExportS": "Dışa aktar (⌘S)",
-    "tipUndoZ": "Geri al (⌘Z)",
-    "tipRedoZ": "Yinele (⇧⌘Z)",
-    "tipFileDetails": "Dosya ayrıntıları",
-    "tipEditExistingContent": "Mevcut içeriği düzenle",
-    "tipWhatTheEditToolTouchesNarrowTheScopeOnBus": "Düzenle aracının etkilediği öğeler: yoğun sayfalarda kapsamı daraltın",
-    "tipClickThePageToAddATextBox": "Metin kutusu eklemek için sayfaya tıklayın",
-    "tipSpellCheckLanguage": "Yazım denetimi dili",
-    "tipFindAndReplace": "Bul ve değiştir",
-    "tipAddAnImage": "Görsel ekle",
-    "tipCopyThisPageSTextInReadingOrder": "Bu sayfanın metnini okuma sırasına göre kopyala",
-    "tipCheckTheSpellingOfThisPage": "Bu sayfanın yazımını denetle",
-    "tipShowOrHideTheFormatPanel": "Biçim panelini göster veya gizle",
-    "phReplaceWith": "Şununla değiştir",
-    "tipAddToYourDictionary": "Sözlüğe ekle",
-    "tipClose": "Kapat",
-    "phFind": "Bul",
-    "tipPreviousMatch": "Önceki eşleşme",
-    "tipNextMatch": "Sonraki eşleşme",
-    "tipRotateLeft90": "90° sola döndür",
-    "tipRotateRight90": "90° sağa döndür",
-    "tipFlipHorizontal": "Yatay çevir",
-    "tipFlipVertical": "Dikey çevir",
-    "tipReplaceThisImageKeepingItsPlacement": "Bu görseli, yerleşimini koruyarak değiştir",
-    "tipAlternateTextForAccessibilityTaggedPdfs": "Erişilebilirlik için alternatif metin (etiketli PDF'ler)",
-    "tipBringToFront": "Öne getir",
-    "tipSendToBack": "Arkaya gönder",
-    "tipDuplicate": "Çoğalt",
-    "tipDelete": "Sil",
-    "tipAlignLeftEdges": "Sol kenarları hizala",
-    "tipAlignHorizontalCenters": "Yatayda ortala",
-    "tipAlignRightEdges": "Sağ kenarları hizala",
-    "tipAlignTops": "Üst kenarları hizala",
-    "tipAlignVerticalCenters": "Dikeyde ortala",
-    "tipAlignBottoms": "Alt kenarları hizala",
-    "tipDistributeHorizontally": "Yatayda dağıt",
-    "tipDistributeVertically": "Dikeyde dağıt",
-    "tipFontSize": "Yazı tipi boyutu",
-    "tipListFontsInstalledOnThisDeviceChromium": "Bu cihazda yüklü yazı tiplerini listele (Chromium)",
-    "tipCustomTextColor": "Özel metin rengi",
-    "tipAlignLeft": "Sola hizala",
-    "tipAlignCenter": "Ortala",
-    "tipAlignRight": "Sağa hizala",
-    "tipJustify": "İki yana yasla",
-    "tipBold": "Kalın",
-    "tipItalic": "İtalik",
-    "tipUnderline": "Altı çizili",
-    "tipStrikethrough": "Üstü çizili",
-    "tipSuperscript": "Üst simge",
-    "tipSubscript": "Alt simge",
-    "tipToggleBulletedItem": "Madde işaretini aç/kapat",
-    "tipToggleNumberedItem": "Numaralı öğeyi aç/kapat",
-    "tipNumberedListMarkerStyle": "Numaralı liste işareti stili",
-    "tipDecreaseListIndentTab": "Girintiyi azalt (⇧Tab)",
-    "tipIncreaseListIndentTab": "Girintiyi artır (Tab)",
-    "tipTextOutlineColor": "Metin dış çizgi rengi",
-    "tipOutlineWidth0None": "Dış çizgi kalınlığı (0 = yok)",
-    "tipFromContent": "İçerikten",
-    "tipLeftToRight": "Soldan sağa",
-    "tipRightToLeft": "Sağdan sola",
-    "tipStrokeColor": "Kontur rengi",
-    "tipStrokeWidth": "Kontur kalınlığı",
-    "tipZoomPresets": "Yakınlaştırma ön ayarları",
-    "tipZoomOut": "Uzaklaştır",
-    "tipZoomIn": "Yakınlaştır",
-    "tipFitPage": "Sayfaya sığdır",
-    "tipPreviousPage": "Önceki sayfa",
-    "tipTypeAPageNumberAndPressEnter": "Sayfa numarası yazıp Enter'a basın",
-    "tipNextPage": "Sonraki sayfa",
-    "tipDocumentProperties": "Belge özellikleri",
-    "tipHideBar": "Çubuğu gizle",
-    "tipShowBar": "Çubuğu göster"
   },
   "jpgToPdf": {
     "name": "JPG'den PDF'ye",
@@ -231,7 +112,7 @@
     "subtitle": "Belgenize sayfa numaraları ekleyin."
   },
   "addPageLabels": {
-    "name": "Sayfa Etiketleri Ekle",
+    "name": "Sayfa etiketleri ekle",
     "subtitle": "Roma rakamları, önekler ve özel başlangıç değerleriyle PDF sayfa etiketleri uygulayın.",
     "uploadHint": "PDF dosyası",
     "howLabelsWorkTitle": "Etiketler nasıl çalışır",
@@ -518,8 +399,7 @@
       "noFile": "Dosya Yok",
       "noFileExplanation": "Lütfen önce bir PDF dosyası yükleyin.",
       "conversionSuccess": "PDF başarıyla TIFF'e dönüştürüldü!",
-      "conversionError": "PDF TIFF'e dönüştürülemedi. Dosya bozulmuş olabilir.",
-      "conversionOutOfMemory": "Dönüştürme sırasında tarayıcının belleği tükendi. Daha düşük bir DPI deneyin veya sayfaları tek tek dönüştürmek için çok sayfalı TIFF seçeneğinin işaretini kaldırın."
+      "conversionError": "PDF TIFF'e dönüştürülemedi. Dosya bozulmuş olabilir."
     }
   },
   "pdfToCbz": {
@@ -634,51 +514,6 @@
     "retainPageLabels": "Her dosyanın orijinal sayfa etiketlerini koru",
     "retainPageLabelsHint": "Kapalı (varsayılan): birleştirilmiş PDF doğal 1–N sayfa numaralandırmasını kullanır. Açık: her dosyanın orijinal sayfa etiketleri korunur (yinelenen etiketler oluşabilir)."
   },
-  "duplexCollate": {
-    "name": "Çift Taraflı Harmanla",
-    "subtitle": "İki blok hâlinde taranmış bir PDF'i (önce tüm ön yüzler, sonra tüm arka yüzler) doğru ön/arka sırasına göre yeniden düzenleyin.",
-    "totalPagesLabel": "Toplam sayfa:",
-    "splitAfterPageLabel": "Şu sayfadan sonra böl",
-    "splitAfterPagePlaceholder": "örn. 50",
-    "backBlockOrderLabel": "Arka yüz bloğu sırası",
-    "backBlockReverseOption": "Arka yüz bloğunu ters çevir (deste ters konduğunda yaygındır)",
-    "backBlockKeepOption": "Arka yüz bloğunu olduğu gibi bırak",
-    "autoSplitButton": "Bölme noktasını otomatik bul (yarısı)",
-    "exportGroupedLabel": "Dosyaları özgün belge uzunluğuna göre gruplayarak dışa aktar",
-    "pagesPerDocumentLabel": "Özgün belge başına sayfa",
-    "groupedHelp": "Etkinleştirilirse çıktı, her gruplanmış belge için bir PDF içeren bir ZIP dosyası olur.",
-    "collateButton": "PDF'i harmanla",
-    "invalidFileTitle": "Geçersiz dosya",
-    "invalidFileMessage": "Lütfen bir PDF dosyası seçin.",
-    "loadingPdf": "PDF yükleniyor...",
-    "loadErrorMessage": "PDF dosyası yüklenemedi.",
-    "fileMeta": "{{size}} - {{count}} sayfa",
-    "oddPageWarning": "Sayfa sayısı tek ({{count}}). Çift taraflı taramanın sayfa sayısı çift olmalıdır; eksik ya da fazla bir sayfa olabilir.",
-    "previewSummary": "Ön yüz bloğu: {{frontCount}} sayfa, arka yüz bloğu: {{backCount}} sayfa. Çıktı: ön/arka sırasında {{outputCount}} sayfa.",
-    "previewMismatchWarning": "Ön ve arka blok uzunlukları farklı ({{frontCount}} ön, {{backCount}} arka). Uzun taraftaki {{extraCount}} fazla sayfa eşleşmeden sona eklenecek.",
-    "missingFileTitle": "Dosya eksik",
-    "missingFileMessage": "İşlemden önce en az 2 sayfalık bir PDF yükleyin.",
-    "invalidSplitTitle": "Geçersiz bölme noktası",
-    "invalidSplitMessage": "Bölme noktası 1. sayfa ile {{maxSplit}}. sayfa arasında olmalıdır.",
-    "unevenConfirmTitle": "Eşit olmayan bloklar",
-    "unevenConfirmMessage": "Ön yüz bloğunda {{frontCount}} sayfa, arka yüz bloğunda {{backCount}} sayfa var.\nBu genellikle bir sayfanın iki kez tarandığı ya da eksik olduğu anlamına gelir.\n\nEşleşmeyen {{extraCount}} sayfa sona eklenecek.\n\nYine de devam edilsin mi?",
-    "invalidGroupTitle": "Geçersiz grup boyutu",
-    "invalidGroupMessage": "Özgün belge başına geçerli bir sayfa sayısı girin.",
-    "collatingLoader": "Çift taraflı tarama harmanlanıyor...",
-    "successMessage": "Harmanlanmış PDF başarıyla oluşturuldu.",
-    "successGroupedMessage": "Harmanlama tamamlandı. {{fileCount}} gruplanmış dosya oluşturuldu.",
-    "processErrorMessage": "PDF harmanlanamadı.",
-    "howItWorksStep1Title": "Taramayı yükleyin",
-    "howItWorksStep1": "Önce tüm ön yüzleri, ardından tüm arka yüzleri içeren tek PDF'i bırakın.",
-    "howItWorksStep2Title": "Bölme noktasını belirleyin",
-    "howItWorksStep2": "Ön yüz bloğunun nerede bittiğini işaretleyin, sonra arka yüz bloğunun ters çevrilmesi gerekip gerekmediğini seçin.",
-    "howItWorksStep3Title": "Harmanlayın ve indirin",
-    "howItWorksStep3": "Sayfaları sırayla yerleştirilmiş tek bir PDF ya da her özgün belge için ayrı dosya içeren bir ZIP alın.",
-    "faqOddPagesQuestion": "Taramamda tek sayıda sayfa varsa ne olur?",
-    "faqOddPagesAnswer": "Çift taraflı taramanın sayfa sayısı çift olmalıdır. Değilse, bir sayfa muhtemelen iki kez tarandı ya da atlandı. Araç işlemden önce sizi uyarır ve eşleşmeyen sayfalar sona eklenir; böylece hiçbir şey kaybolmaz.",
-    "faqBackOrderQuestion": "Arka yüz bloğunu neden olduğu gibi bırakayım?",
-    "faqBackOrderAnswer": "Bu, ikinci geçişte destenin nasıl yerleştirildiğine bağlıdır. Tüm desteyi ters çevirmek arka yüzleri ters sırada verir; varsayılan ayar budur. Tarayıcınız bunları ön yüzlerle aynı sırada verdiyse bloğu olduğu gibi bırakmayı seçin."
-  },
   "addAttachments": {
     "name": "Ek Dosya Ekle",
     "subtitle": "PDF'nize bir veya daha fazla dosya ekleyin."
@@ -708,8 +543,8 @@
     "subtitle": "Sayfaları 90 derecelik artışlarla döndürün."
   },
   "rotateCustom": {
-    "name": "Özel Açıyla Döndür",
-    "subtitle": "Sayfaları istediğiniz herhangi bir açıyla döndürün."
+    "name": "Rotate by Custom Degrees",
+    "subtitle": "Rotate pages by any custom angle."
   },
   "nUpPdf": {
     "name": "N'li PDF",
@@ -776,7 +611,7 @@
     "loadError": "PDF yüklenemedi. Bozuk olabilir veya parola korumalı olabilir."
   },
   "posterizePdf": {
-    "name": "PDF'yi Posterleştir",
+    "name": "PDF'yi Posta Boyutuna Böl",
     "subtitle": "Büyük bir sayfayı birden fazla küçük sayfaya bölün."
   },
   "fixPageSize": {
@@ -800,7 +635,7 @@
     "subtitle": "Bozulmuş veya hasarlı PDF dosyalarından veri kurtarın."
   },
   "encryptPdf": {
-    "name": "PDF'yi Parolayla Koru",
+    "name": "PDF'yi Şifrele",
     "subtitle": "PDF'nizi şifre ekleyerek koruyun."
   },
   "sanitizePdf": {
@@ -808,7 +643,7 @@
     "subtitle": "Üst verileri, açıklamaları, betikleri ve daha fazlasını kaldırın."
   },
   "decryptPdf": {
-    "name": "PDF Kilidini Aç",
+    "name": "PDF'nin Şifresini Çöz",
     "subtitle": "Şifre korumasını kaldırarak PDF'nin kilidini açın."
   },
   "flattenPdf": {
@@ -824,210 +659,211 @@
     "subtitle": "Bir PDF üzerindeki kullanıcı izinlerini ayarlayın veya değiştirin."
   },
   "odtToPdf": {
-    "name": "ODT'den PDF'ye",
-    "subtitle": "OpenDocument Metin dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "ODT dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "ODT to PDF",
+    "subtitle": "Convert OpenDocument Text files to PDF format. Supports multiple files.",
+    "acceptedFormats": "ODT files",
+    "convertButton": "Convert to PDF"
   },
   "csvToPdf": {
-    "name": "CSV'den PDF'ye",
-    "subtitle": "CSV elektronik tablo dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "CSV dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "CSV to PDF",
+    "subtitle": "Convert CSV spreadsheet files to PDF format. Supports multiple files.",
+    "acceptedFormats": "CSV files",
+    "convertButton": "Convert to PDF"
   },
   "rtfToPdf": {
-    "name": "RTF'den PDF'ye",
-    "subtitle": "Zengin Metin Biçimi (RTF) belgelerini PDF'ye dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "RTF dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "RTF to PDF",
+    "subtitle": "Convert Rich Text Format documents to PDF. Supports multiple files.",
+    "acceptedFormats": "RTF files",
+    "convertButton": "Convert to PDF"
   },
   "wordToPdf": {
-    "name": "Word'den PDF'ye",
-    "subtitle": "Word belgelerini (DOCX, DOC, ODT, RTF) PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "DOCX, DOC, ODT, RTF dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "Word to PDF",
+    "subtitle": "Convert Word documents (DOCX, DOC, ODT, RTF) to PDF format. Supports multiple files.",
+    "acceptedFormats": "DOCX, DOC, ODT, RTF files",
+    "convertButton": "Convert to PDF"
   },
   "excelToPdf": {
-    "name": "Excel'den PDF'ye",
-    "subtitle": "Excel elektronik tablolarını (XLSX, XLS, ODS, CSV) PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "XLSX, XLS, ODS, CSV dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "Excel to PDF",
+    "subtitle": "Convert Excel spreadsheets (XLSX, XLS, ODS, CSV) to PDF format. Supports multiple files.",
+    "acceptedFormats": "XLSX, XLS, ODS, CSV files",
+    "convertButton": "Convert to PDF"
   },
   "powerpointToPdf": {
-    "name": "PowerPoint'ten PDF'ye",
-    "subtitle": "PowerPoint sunumlarını (PPTX, PPT, ODP) PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "PPTX, PPT, ODP dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "PowerPoint to PDF",
+    "subtitle": "Convert PowerPoint presentations (PPTX, PPT, ODP) to PDF format. Supports multiple files.",
+    "acceptedFormats": "PPTX, PPT, ODP files",
+    "convertButton": "Convert to PDF"
   },
   "markdownToPdf": {
-    "name": "Markdown'dan PDF'ye",
-    "subtitle": "Markdown yazın veya yapıştırın ve güzel biçimlendirilmiş bir PDF olarak dışa aktarın.",
+    "name": "Markdown to PDF",
+    "subtitle": "Write or paste Markdown and export it as a beautifully formatted PDF.",
     "paneMarkdown": "Markdown",
-    "panePreview": "Önizleme",
-    "btnUpload": "Seç",
-    "btnSyncScroll": "Kaydırmayı Eşitle",
-    "btnSettings": "Ayarlar",
-    "btnExportPdf": "PDF Olarak Dışa Aktar",
-    "settingsTitle": "Markdown Ayarları",
-    "settingsPreset": "Ön Ayar",
-    "presetDefault": "Varsayılan (GFM benzeri)",
-    "presetCommonmark": "CommonMark (katı)",
-    "presetZero": "Minimal (özellik yok)",
-    "settingsOptions": "Markdown Seçenekleri",
-    "optAllowHtml": "HTML etiketlerine izin ver",
-    "optBreaks": "Satır sonlarını <br> etiketine dönüştür",
-    "optLinkify": "URL'leri otomatik olarak bağlantıya dönüştür",
-    "optTypographer": "Tipografi (akıllı tırnaklar vb.)"
+    "panePreview": "Preview",
+    "btnUpload": "Upload",
+    "btnSyncScroll": "Sync Scroll",
+    "btnSettings": "Settings",
+    "btnExportPdf": "Export PDF",
+    "settingsTitle": "Markdown Settings",
+    "settingsPreset": "Preset",
+    "presetDefault": "Default (GFM-like)",
+    "presetCommonmark": "CommonMark (strict)",
+    "presetZero": "Minimal (no features)",
+    "settingsOptions": "Markdown Options",
+    "optAllowHtml": "Allow HTML tags",
+    "optBreaks": "Convert newlines to <br>",
+    "optLinkify": "Auto-convert URLs to links",
+    "optTypographer": "Typographer (smart quotes, etc.)"
   },
   "pdfBooklet": {
-    "name": "PDF Kitapçık",
-    "subtitle": "Sayfaları çift taraflı kitapçık baskısı için yeniden düzenleyin. Kitapçık oluşturmak için katlayıp zımbalayın.",
-    "howItWorks": "Nasıl çalışır:",
-    "step1": "Bir PDF dosyası yükleyin.",
-    "step2": "Sayfalar kitapçık sırasına göre yeniden düzenlenir.",
-    "step3": "Çift taraflı yazdırın, kısa kenardan çevirin, katlayın ve zımbalayın.",
-    "paperSize": "Kağıt Boyutu",
-    "orientation": "Yönlendirme",
-    "portrait": "Dikey",
-    "landscape": "Yatay",
-    "pagesPerSheet": "Yaprak Başına Sayfa",
-    "createBooklet": "Kitapçık Oluştur",
-    "processing": "İşleniyor...",
-    "pageCount": "Gerekirse sayfa sayısı 4'ün katına tamamlanır."
+    "name": "PDF Booklet",
+    "subtitle": "Rearrange pages for double-sided booklet printing. Fold and staple to create a booklet.",
+    "howItWorks": "How it works:",
+    "step1": "Upload a PDF file.",
+    "step2": "Pages will be rearranged in booklet order.",
+    "step3": "Print double-sided, flip on short edge, fold and staple.",
+    "paperSize": "Paper Size",
+    "orientation": "Orientation",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "pagesPerSheet": "Pages per Sheet",
+    "createBooklet": "Create Booklet",
+    "processing": "Processing...",
+    "pageCount": "Page count will be padded to multiple of 4 if needed."
   },
   "xpsToPdf": {
-    "name": "XPS'ten PDF'ye",
-    "subtitle": "XPS/OXPS belgelerini PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "XPS, OXPS dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "XPS to PDF",
+    "subtitle": "Convert XPS/OXPS documents to PDF format. Supports multiple files.",
+    "acceptedFormats": "XPS, OXPS files",
+    "convertButton": "Convert to PDF"
   },
   "mobiToPdf": {
-    "name": "MOBI'den PDF'ye",
-    "subtitle": "MOBI e-kitaplarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "MOBI dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "MOBI to PDF",
+    "subtitle": "Convert MOBI e-books to PDF format. Supports multiple files.",
+    "acceptedFormats": "MOBI files",
+    "convertButton": "Convert to PDF"
   },
   "epubToPdf": {
-    "name": "EPUB'dan PDF'ye",
-    "subtitle": "EPUB e-kitaplarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "EPUB dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "EPUB to PDF",
+    "subtitle": "Convert EPUB e-books to PDF format. Supports multiple files.",
+    "acceptedFormats": "EPUB files",
+    "convertButton": "Convert to PDF"
   },
   "fb2ToPdf": {
-    "name": "FB2'den PDF'ye",
-    "subtitle": "FictionBook (FB2) e-kitaplarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "FB2 dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "FB2 to PDF",
+    "subtitle": "Convert FictionBook (FB2) e-books to PDF format. Supports multiple files.",
+    "acceptedFormats": "FB2 files",
+    "convertButton": "Convert to PDF"
   },
   "cbzToPdf": {
-    "name": "CBZ'den PDF'ye",
-    "subtitle": "Çizgi roman arşivlerini (CBZ/CBR) PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "CBZ, CBR dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "CBZ to PDF",
+    "subtitle": "Convert comic book archives (CBZ/CBR) to PDF format. Supports multiple files.",
+    "acceptedFormats": "CBZ, CBR files",
+    "convertButton": "Convert to PDF"
   },
   "wpdToPdf": {
-    "name": "WPD'den PDF'ye",
-    "subtitle": "WordPerfect belgelerini (WPD) PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "WPD dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "WPD to PDF",
+    "subtitle": "Convert WordPerfect documents (WPD) to PDF format. Supports multiple files.",
+    "acceptedFormats": "WPD files",
+    "convertButton": "Convert to PDF"
   },
   "wpsToPdf": {
-    "name": "WPS'ten PDF'ye",
-    "subtitle": "WPS Office belgelerini PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "WPS dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "WPS to PDF",
+    "subtitle": "Convert WPS Office documents to PDF format. Supports multiple files.",
+    "acceptedFormats": "WPS files",
+    "convertButton": "Convert to PDF"
   },
   "xmlToPdf": {
-    "name": "XML'den PDF'ye",
-    "subtitle": "XML belgelerini PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "XML dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "XML to PDF",
+    "subtitle": "Convert XML documents to PDF format. Supports multiple files.",
+    "acceptedFormats": "XML files",
+    "convertButton": "Convert to PDF"
   },
   "pagesToPdf": {
-    "name": "Pages'ten PDF'ye",
-    "subtitle": "Apple Pages belgelerini PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "Pages dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "Pages to PDF",
+    "subtitle": "Convert Apple Pages documents to PDF format. Supports multiple files.",
+    "acceptedFormats": "Pages files",
+    "convertButton": "Convert to PDF"
   },
   "odgToPdf": {
-    "name": "ODG'den PDF'ye",
-    "subtitle": "OpenDocument Çizim (ODG) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "ODG dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "ODG to PDF",
+    "subtitle": "Convert OpenDocument Graphics (ODG) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "ODG files",
+    "convertButton": "Convert to PDF"
   },
   "odsToPdf": {
-    "name": "ODS'ten PDF'ye",
-    "subtitle": "OpenDocument Elektronik Tablo (ODS) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "ODS dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "ODS to PDF",
+    "subtitle": "Convert OpenDocument Spreadsheet (ODS) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "ODS files",
+    "convertButton": "Convert to PDF"
   },
   "odpToPdf": {
-    "name": "ODP'den PDF'ye",
-    "subtitle": "OpenDocument Sunum (ODP) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "ODP dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "ODP to PDF",
+    "subtitle": "Convert OpenDocument Presentation (ODP) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "ODP files",
+    "convertButton": "Convert to PDF"
   },
   "pubToPdf": {
-    "name": "PUB'dan PDF'ye",
-    "subtitle": "Microsoft Publisher (PUB) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "PUB dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "PUB to PDF",
+    "subtitle": "Convert Microsoft Publisher (PUB) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "PUB files",
+    "convertButton": "Convert to PDF"
   },
   "vsdToPdf": {
-    "name": "VSD'den PDF'ye",
-    "subtitle": "Microsoft Visio (VSD, VSDX) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "VSD, VSDX dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "VSD to PDF",
+    "subtitle": "Convert Microsoft Visio (VSD, VSDX) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "VSD, VSDX files",
+    "convertButton": "Convert to PDF"
   },
   "psdToPdf": {
-    "name": "PSD'den PDF'ye",
-    "subtitle": "Adobe Photoshop (PSD) dosyalarını PDF formatına dönüştürün. Birden fazla dosyayı destekler.",
-    "acceptedFormats": "PSD dosyaları",
-    "convertButton": "PDF'ye Dönüştür"
+    "name": "PSD to PDF",
+    "subtitle": "Convert Adobe Photoshop (PSD) files to PDF format. Supports multiple files.",
+    "acceptedFormats": "PSD files",
+    "convertButton": "Convert to PDF"
   },
   "pdfToSvg": {
-    "name": "PDF'den SVG'ye",
-    "subtitle": "Her boyutta kusursuz kalite için PDF dosyasının her sayfasını ölçeklenebilir vektör grafiğe (SVG) dönüştürün."
+    "name": "PDF to SVG",
+    "subtitle": "Convert each page of a PDF file into a scalable vector graphic (SVG) for perfect quality at any size."
   },
   "extractTables": {
-    "name": "PDF Tablolarını Çıkar",
-    "subtitle": "PDF dosyalarındaki tabloları çıkarın ve CSV, JSON veya Markdown olarak dışa aktarın."
+    "name": "Extract PDF Tables",
+    "subtitle": "Extract tables from PDF files and export as CSV, JSON, or Markdown."
   },
   "pdfToCsv": {
-    "name": "PDF'den CSV'ye",
-    "subtitle": "PDF'deki tabloları çıkarın ve CSV formatına dönüştürün."
+    "name": "PDF to CSV",
+    "subtitle": "Extract tables from PDF and convert to CSV format."
   },
   "pdfToExcel": {
-    "name": "PDF'den Excel'e",
-    "subtitle": "PDF'deki tabloları çıkarın ve Excel (XLSX) formatına dönüştürün."
+    "name": "PDF to Excel",
+    "subtitle": "Extract tables from PDF and convert to Excel (XLSX) format."
   },
   "pdfToText": {
-    "name": "PDF'den Metne",
-    "subtitle": "PDF dosyalarından metin çıkarın ve düz metin (.txt) olarak kaydedin. Birden fazla dosyayı destekler.",
+    "name": "PDF to Text",
+    "subtitle": "Extract text from PDF files and save as plain text (.txt). Supports multiple files.",
     "noteLabel": "Not:",
     "noteText": "Bu araç YALNIZCA dijital olarak oluşturulmuş PDF'lerle çalışır. Taranmış belgeler veya görüntü tabanlı PDF'ler için bunun yerine OCR PDF aracımızı kullanın.",
-    "convertButton": "Metni Çıkar"
+    "convertButton": "Extract Text",
+    "note": "This tool works ONLY with digitally created PDFs. For scanned documents or image-based PDFs, use our OCR PDF tool instead."
   },
   "digitalSignPdf": {
-    "name": "PDF Dijital İmza",
-    "pageTitle": "PDF Dijital İmza - Kriptografik İmza Ekleyin | BentoPDF",
-    "subtitle": "X.509 sertifikalarıyla PDF'nize kriptografik bir dijital imza ekleyin. PKCS#12 (.pfx, .p12) ve PEM formatlarını destekler. Özel anahtarınız tarayıcınızdan asla çıkmaz.",
-    "certificateSection": "Sertifika",
-    "uploadCert": "Sertifika yükle (.pfx, .p12, .pem)",
-    "certPassword": "Sertifika Parolası",
+    "name": "Digital Signature PDF",
+    "pageTitle": "Digital Signature PDF - Add Cryptographic Signature | BentoPDF",
+    "subtitle": "Add a cryptographic digital signature to your PDF using X.509 certificates. Supports PKCS#12 (.pfx, .p12) and PEM formats. Your private key never leaves your browser.",
+    "certificateSection": "Certificate",
+    "uploadCert": "Upload certificate (.pfx, .p12, .pem)",
+    "certPassword": "Certificate Password",
     "privateKeyPassword": "Özel Anahtar Parolası",
-    "certPasswordPlaceholder": "Sertifika parolasını girin",
-    "certInfo": "Sertifika Bilgileri",
-    "certSubject": "Konu",
-    "certIssuer": "Veren",
-    "certValidity": "Geçerlilik",
-    "signatureDetails": "İmza Ayrıntıları (İsteğe Bağlı)",
-    "reason": "Neden",
-    "reasonPlaceholder": "ör. Bu belgeyi onaylıyorum",
-    "location": "Konum",
-    "locationPlaceholder": "ör. İstanbul, Türkiye",
-    "contactInfo": "İletişim Bilgileri",
-    "contactPlaceholder": "ör. eposta@example.com",
+    "certPasswordPlaceholder": "Enter certificate password",
+    "certInfo": "Certificate Information",
+    "certSubject": "Subject",
+    "certIssuer": "Issuer",
+    "certValidity": "Valid",
+    "signatureDetails": "Signature Details (Optional)",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g., I approve this document",
+    "location": "Location",
+    "locationPlaceholder": "e.g., New York, USA",
+    "contactInfo": "Contact Info",
+    "contactPlaceholder": "e.g., email@example.com",
     "visibleSignature": "Görünür İmza",
     "visibleSignatureDescription": "Etkinleştirildiğinde, PDF'de görünür bir imza kutusu görünür. Bir görüntü/logo yükleyebilir veya metin ekleyebilirsiniz. Hiçbiri sağlanmazsa, sertifikadaki imzalayanın adı otomatik olarak gösterilir.",
     "signatureImage": "İmza Görüntüsü/Logosu (İsteğe Bağlı)",
@@ -1089,15 +925,15 @@
     "faqPrivateKeyAnswer": "Evet! Tüm işlemler tamamen tarayıcınızda gerçekleşir. Sertifikanız, özel anahtarınız ve PDF dosyalarınız asla cihazınızdan ayrılmaz veya herhangi bir sunucuya yüklenmez.",
     "faqValidReadersQuestion": "İmza PDF okuyucularda geçerli olacak mı?",
     "faqValidReadersAnswer": "Evet, araç tüm büyük PDF okuyucuları tarafından tanınan standart PKCS#7 ayrılmış imzalar oluşturur. Tam doğrulama için güvenilir bir Sertifika Otoritesi'nden bir sertifika kullanın.",
-    "applySignature": "Dijital İmzayı Uygula",
-    "successMessage": "PDF başarıyla imzalandı! İmza herhangi bir PDF okuyucuda doğrulanabilir.",
+    "applySignature": "Apply Digital Signature",
+    "successMessage": "PDF signed successfully! The signature can be verified in any PDF reader.",
     "internetRequiredTitle": "İnternet bağlantısı gerekli",
     "internetRequiredDescription": "İmzalama, imzayı doğrulamak için sertifika düzenleyicinizin sunucusundan sertifika zinciri bilgilerini almayı gerektirebilir."
   },
   "validateSignaturePdf": {
-    "name": "PDF İmzasını Doğrula",
-    "pageTitle": "PDF İmzasını Doğrula - Dijital İmzaları Doğrulayın | BentoPDF",
-    "subtitle": "PDF dosyalarınızdaki dijital imzaları doğrulayın. Sertifika geçerliliğini kontrol edin, imzalayan ayrıntılarını görüntüleyin ve belge bütünlüğünü teyit edin. Tüm işlemler tarayıcınızda gerçekleşir."
+    "name": "Validate PDF Signature",
+    "pageTitle": "Validate PDF Signature - Verify Digital Signatures | BentoPDF",
+    "subtitle": "Verify digital signatures in your PDF files. Check certificate validity, view signer details, and confirm document integrity. All processing happens in your browser."
   },
   "timestampPdf": {
     "name": "PDF Zaman Damgası",
@@ -1109,13 +945,13 @@
     "successMessage": "PDF başarıyla zaman damgalandı! Zaman damgası herhangi bir PDF okuyucuda doğrulanabilir."
   },
   "emailToPdf": {
-    "name": "E-postadan PDF'ye",
+    "name": "E-posta'dan PDF'ye",
     "subtitle": "E-posta dosyalarını (EML, MSG) PDF formatına dönüştürün. Outlook dışa aktarmalarını ve standart e-posta formatlarını destekler.",
     "acceptedFormats": "EML, MSG Dosyaları",
     "convertButton": "PDF'ye Dönüştür"
   },
   "fontToOutline": {
-    "name": "Yazı Tipini Ana Hatlara Dönüştür",
+    "name": "Yazı Tipi Çerçeveye Dönüştür",
     "subtitle": "Tüm yazı tiplerini vektör çerçevelere dönüştürün, tüm cihazlarda tutarlı görüntü için."
   },
   "deskewPdf": {
@@ -1204,7 +1040,7 @@
       "workerError": "Worker hatası: {{message}}",
       "alternateMergeWorkerError": "Alternatif birleştirme worker hatası: {{message}}",
       "noPdfFilesUploaded": "PDF Input düğümüne PDF dosyası yüklenmedi",
-      "failedToLoadFile": "\"{{file}}\" yüklenemedi, dosya bozuk olabilir",
+      "failedToLoadFile": "\"{{file}}\" yüklenemedi — dosya bozuk olabilir",
       "noImagesUploaded": "Image Input düğümüne resim yüklenmedi",
       "noWordDocsUploaded": "Word Input düğümüne belge yüklenmedi",
       "noExcelUploaded": "Excel Input düğümüne hesap tablosu yüklenmedi",
@@ -1315,13 +1151,5 @@
     "faqSinglePageAnswer": "Evet! \"Tekrarla\" seçeneğini etkinleştirin ve üst katman sayfalarınız tüm temel sayfalarda tekrarlanır. Tek sayfalık bir filigran her sayfaya uygulanır.",
     "faqPrivacyQuestion": "Dosyalarım gizli ve güvende mi?",
     "faqPrivacyAnswer": "Kesinlikle! Tüm işleme tarayıcınızda gerçekleşir. Dosyalarınız cihazınızı asla terk etmez, tam gizlilik sağlanır."
-  },
-  "unlockPdf": {
-    "name": "PDF'nin Şifresini Çöz",
-    "subtitle": "Şifre korumasını kaldırarak PDF'nin kilidini açın."
-  },
-  "protectPdf": {
-    "name": "PDF'yi Şifrele",
-    "subtitle": "PDF'nizi şifre ekleyerek koruyun."
   }
 }

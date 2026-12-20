@@ -4,8 +4,6 @@ import { createIcons, icons } from 'lucide';
 import { PasswordResponses } from 'pdfjs-dist';
 import type { LoadedPdf } from '@/types';
 
-import { trText, trHtml } from '../i18n/i18n.js';
-
 let cachedPassword: string | null = null;
 let activeModalPromise: Promise<unknown> | null = null;
 
@@ -37,7 +35,7 @@ function ensureSingleModal(): HTMLDivElement {
             <i data-lucide="lock" class="w-6 h-6 text-indigo-400"></i>
           </div>
           <div class="flex-1">
-            <h3 id="password-modal-title" class="text-xl font-bold text-white mb-1">${trHtml('Password Required')}</h3>
+            <h3 id="password-modal-title" class="text-xl font-bold text-white mb-1">Password Required</h3>
             <p id="password-modal-subtitle" class="text-gray-400 text-sm truncate"></p>
           </div>
         </div>
@@ -45,7 +43,7 @@ function ensureSingleModal(): HTMLDivElement {
           <div class="relative">
             <input type="password" id="password-modal-input"
               class="w-full bg-gray-700 border border-gray-600 text-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="${trHtml('Enter password')}" autocomplete="off" />
+              placeholder="Enter password" autocomplete="off" />
             <button id="password-modal-toggle" type="button"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200">
               <i data-lucide="eye" class="w-4 h-4"></i>
@@ -58,11 +56,11 @@ function ensureSingleModal(): HTMLDivElement {
       <div class="flex gap-3 p-4 border-t border-gray-700">
         <button id="password-modal-cancel"
           class="flex-1 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
-          ${trHtml('Skip')}
+          Skip
         </button>
         <button id="password-modal-submit"
           class="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors">
-          ${trHtml('Unlock')}
+          Unlock
         </button>
       </div>
     </div>`;
@@ -87,19 +85,19 @@ function ensureBatchModal(): HTMLDivElement {
           </div>
           <div class="flex-1">
             <h3 id="batch-modal-title" class="text-xl font-bold text-white mb-1"></h3>
-            <p class="text-gray-400 text-sm">${trHtml('Enter passwords for each encrypted file')}</p>
+            <p class="text-gray-400 text-sm">Enter passwords for each encrypted file</p>
           </div>
         </div>
         <div class="flex items-center gap-2 mt-3 mb-3">
           <input type="checkbox" id="batch-modal-same-pw" checked
             class="w-4 h-4 rounded bg-gray-700 border-gray-600 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer" />
-          <label for="batch-modal-same-pw" class="text-sm text-gray-300 cursor-pointer select-none">${trHtml('Use same password for all files')}</label>
+          <label for="batch-modal-same-pw" class="text-sm text-gray-300 cursor-pointer select-none">Use same password for all files</label>
         </div>
         <div id="batch-modal-shared" class="mb-3">
           <div class="relative">
             <input type="password" id="batch-modal-shared-input"
               class="w-full bg-gray-700 border border-gray-600 text-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="${trHtml('Password for all files')}" autocomplete="off" />
+              placeholder="Password for all files" autocomplete="off" />
             <button id="batch-modal-shared-toggle" type="button"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200">
               <i data-lucide="eye" class="w-4 h-4"></i>
@@ -113,11 +111,11 @@ function ensureBatchModal(): HTMLDivElement {
       <div class="flex gap-3 p-4 border-t border-gray-700 flex-shrink-0">
         <button id="batch-modal-cancel"
           class="flex-1 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
-          ${trHtml('Skip All')}
+          Skip All
         </button>
         <button id="batch-modal-submit"
           class="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors">
-          ${trHtml('Unlock All')}
+          Unlock All
         </button>
       </div>
     </div>`;
@@ -239,7 +237,7 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
 
   if (!input || !submitBtn || !cancelBtn) return null;
 
-  if (titleEl) titleEl.textContent = trText('Password Required');
+  if (titleEl) titleEl.textContent = 'Password Required';
   if (subtitleEl) subtitleEl.textContent = file.name;
   if (errorEl) {
     errorEl.textContent = '';
@@ -252,10 +250,10 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
   input.value = '';
   input.type = 'password';
   submitBtn.disabled = false;
-  submitBtn.textContent = trText('Unlock');
-  submitBtn.dataset.originalText = trText('Unlock');
+  submitBtn.textContent = 'Unlock';
+  submitBtn.dataset.originalText = 'Unlock';
   cancelBtn.disabled = false;
-  cancelBtn.textContent = trText('Skip');
+  cancelBtn.textContent = 'Skip';
 
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -287,7 +285,7 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
       const password = input.value;
       if (!password) {
         if (errorEl) {
-          errorEl.textContent = trText('Please enter a password');
+          errorEl.textContent = 'Please enter a password';
           errorEl.classList.remove('hidden');
         }
         return;
@@ -298,7 +296,7 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
       submitBtn.disabled = true;
       cancelBtn.disabled = true;
       if (progressEl) {
-        progressEl.textContent = trText('Validating...');
+        progressEl.textContent = 'Validating...';
         progressEl.classList.remove('hidden');
       }
 
@@ -312,13 +310,13 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
         input.value = '';
         input.focus();
         if (errorEl) {
-          errorEl.textContent = trText('Incorrect password. Please try again.');
+          errorEl.textContent = 'Incorrect password. Please try again.';
           errorEl.classList.remove('hidden');
         }
         return;
       }
 
-      if (progressEl) progressEl.textContent = trText('Decrypting...');
+      if (progressEl) progressEl.textContent = 'Decrypting...';
 
       try {
         const decrypted = await decryptFileWithPassword(file, password);
@@ -331,9 +329,8 @@ export async function promptAndDecryptFile(file: File): Promise<File | null> {
         cancelBtn.disabled = false;
         if (progressEl) progressEl.classList.add('hidden');
         if (errorEl) {
-          errorEl.textContent = trText(
-            'Failed to decrypt. Try the Decrypt tool instead.'
-          );
+          errorEl.textContent =
+            'Failed to decrypt. Try the Decrypt tool instead.';
           errorEl.classList.remove('hidden');
         }
       }
@@ -453,9 +450,7 @@ export async function promptAndDecryptBatch(
   }
 
   if (titleEl)
-    titleEl.textContent = trText('{{length}} Files Need a Password', {
-      length: fileNames.length,
-    });
+    titleEl.textContent = `${fileNames.length} Files Need a Password`;
 
   samePwCheckbox.checked = true;
   sharedInput.value = '';
@@ -470,9 +465,9 @@ export async function promptAndDecryptBatch(
           <i data-lucide="file-lock" class="w-4 h-4 text-indigo-400 flex-shrink-0" data-icon-idx="${i}"></i>
           <span class="text-sm text-gray-300 truncate flex-1" title="${esc(name)}">${esc(name)}</span>
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <input type="password" data-pw-idx="${i}" placeholder="${trHtml('Password')}"
+            <input type="password" data-pw-idx="${i}" placeholder="Password"
               class="w-32 bg-gray-600 border border-gray-500 text-gray-200 rounded px-2 py-1 text-xs focus:ring-1 focus:ring-indigo-500 focus:border-transparent" autocomplete="off" />
-            <button type="button" data-skip-idx="${i}" title="${trHtml('Skip this file')}"
+            <button type="button" data-skip-idx="${i}" title="Skip this file"
               class="p-1 rounded text-gray-400 hover:text-red-400 hover:bg-gray-600 transition-colors">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
@@ -490,8 +485,8 @@ export async function promptAndDecryptBatch(
     progressEl.classList.add('hidden');
   }
   submitBtn.disabled = false;
-  submitBtn.textContent = trText('Unlock All');
-  submitBtn.dataset.originalText = trText('Unlock All');
+  submitBtn.textContent = 'Unlock All';
+  submitBtn.dataset.originalText = 'Unlock All';
   cancelBtn.disabled = false;
 
   modal.classList.remove('hidden');
@@ -515,9 +510,7 @@ export async function promptAndDecryptBatch(
 
     function updateButtons(autoClose = false) {
       const hasSucceeded = succeededSet.size > 0;
-      cancelBtn.textContent = hasSucceeded
-        ? trText('Skip Remaining')
-        : trText('Skip All');
+      cancelBtn.textContent = hasSucceeded ? 'Skip Remaining' : 'Skip All';
 
       const remaining = getRemainingCount();
       if (autoClose && remaining === 0) {
@@ -526,9 +519,7 @@ export async function promptAndDecryptBatch(
       }
 
       if (hasSucceeded) {
-        submitBtn.textContent = trText('Unlock Remaining ({{remaining}})', {
-          remaining,
-        });
+        submitBtn.textContent = `Unlock Remaining (${remaining})`;
         submitBtn.dataset.originalText = submitBtn.textContent;
       }
     }
@@ -605,7 +596,7 @@ export async function promptAndDecryptBatch(
         const pwInput =
           row.querySelector<HTMLInputElement>('input[data-pw-idx]');
         if (pwInput) pwInput.disabled = false;
-        btn.title = trText('Skip this file');
+        btn.title = 'Skip this file';
       } else {
         skippedSet.add(idx);
         row.classList.add('opacity-40');
@@ -613,7 +604,7 @@ export async function promptAndDecryptBatch(
         const pwInput =
           row.querySelector<HTMLInputElement>('input[data-pw-idx]');
         if (pwInput) pwInput.disabled = true;
-        btn.title = trText('Include this file');
+        btn.title = 'Include this file';
       }
       updateButtons(true);
     }
@@ -659,10 +650,8 @@ export async function promptAndDecryptBatch(
         if (!password) {
           if (errorEl) {
             const msg = useSame
-              ? trText('Please enter a password')
-              : trText('Please enter a password for {{i}} or skip it', {
-                  i: fileNames[i],
-                });
+              ? 'Please enter a password'
+              : `Please enter a password for ${fileNames[i]} or skip it`;
             errorEl.textContent = msg;
             errorEl.classList.remove('hidden');
           }
@@ -689,10 +678,7 @@ export async function promptAndDecryptBatch(
         const realIdx = encryptedIndices[localIdx];
 
         if (progressEl) {
-          progressEl.textContent = trText(
-            'Validating {{n}} of {{length}}: {{name}}',
-            { n: i + 1, length: toProcess.length, name: files[realIdx].name }
-          );
+          progressEl.textContent = `Validating ${i + 1} of ${toProcess.length}: ${files[realIdx].name}`;
           progressEl.classList.remove('hidden');
         }
 
@@ -708,10 +694,7 @@ export async function promptAndDecryptBatch(
         }
 
         if (progressEl) {
-          progressEl.textContent = trText(
-            'Decrypting {{n}} of {{length}}: {{name}}',
-            { n: i + 1, length: toProcess.length, name: files[realIdx].name }
-          );
+          progressEl.textContent = `Decrypting ${i + 1} of ${toProcess.length}: ${files[realIdx].name}`;
         }
 
         try {
@@ -734,9 +717,7 @@ export async function promptAndDecryptBatch(
 
       if (failedNames.length > 0) {
         if (errorEl) {
-          errorEl.textContent = trText('Wrong password for: {{join}}', {
-            join: failedNames.join(', '),
-          });
+          errorEl.textContent = `Wrong password for: ${failedNames.join(', ')}`;
           errorEl.classList.remove('hidden');
         }
         if (!samePwCheckbox.checked) {
@@ -749,7 +730,7 @@ export async function promptAndDecryptBatch(
           sharedInput.focus();
         }
         updateButtons();
-        submitBtn.textContent = trText('Retry Failed');
+        submitBtn.textContent = 'Retry Failed';
         return;
       }
 

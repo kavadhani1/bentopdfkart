@@ -5,6 +5,11 @@ export interface DocManagerPlugin {
   onDocumentOpened: (
     callback: (data: { id?: string; name?: string }) => void
   ) => void;
+  onActiveDocumentChanged?: (
+    callback: (data: { currentDocumentId?: string }) => void
+  ) => void;
+  getActiveDocumentId?: () => string | null;
+  getDocumentOrder?: () => string[];
   openDocumentBuffer: (opts: {
     buffer: ArrayBuffer;
     name?: string;

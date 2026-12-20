@@ -1,6 +1,5 @@
 {
   "categories": {
-    "favorites": "Favoritos",
     "popularTools": "Herramientas Populares",
     "editAnnotate": "Editar y Anotar",
     "convertToPdf": "Convertir a PDF",
@@ -11,13 +10,6 @@
     "input": "Entrada",
     "output": "Salida"
   },
-  "favorites": {
-    "add": "Añadir a favoritos",
-    "remove": "Quitar de favoritos",
-    "hintLabel": "Consejo",
-    "hint": "Mantén pulsada una herramienta para añadirla a tus favoritos.",
-    "hideHint": "Ocultar consejo"
-  },
   "convertToPdf": "Convertir a PDF",
   "pdfMultiTool": {
     "name": "Multiherramienta PDF",
@@ -27,22 +19,7 @@
     "name": "Fusionar PDF",
     "subtitle": "Combina múltiples PDFs en un solo archivo. Preserva Marcadores.",
     "retainPageLabels": "Conservar las etiquetas de página originales de cada archivo",
-    "retainPageLabelsHint": "Desactivado (predeterminado): el PDF combinado usa numeración natural 1–N. Activado: se conservan las etiquetas de página originales de cada archivo (puede producir etiquetas duplicadas).",
-    "removeDuplicateFonts": "Eliminar fuentes duplicadas",
-    "alert": {
-      "thumbnailError": "No se pudieron generar las miniaturas de las páginas",
-      "noSelection": "No hay archivos ni páginas seleccionados para combinar.",
-      "mergeSuccess": "¡PDFs combinados correctamente!",
-      "mergeFailed": "Error al combinar los PDFs.",
-      "mergeError": "Error al combinar los PDFs. Comprueba que todos los archivos sean válidos y no estén protegidos con contraseña.",
-      "workerError": "Se produjo un error inesperado durante la combinación.",
-      "loadError": "No se pudieron cargar uno o más archivos PDF"
-    },
-    "loader": {
-      "renderingPreviews": "Generando vistas previas de las páginas...",
-      "merging": "Combinando PDFs...",
-      "loadingDocuments": "Cargando documentos PDF..."
-    }
+    "retainPageLabelsHint": "Desactivado (predeterminado): el PDF combinado usa numeración natural 1–N. Activado: se conservan las etiquetas de página originales de cada archivo (puede producir etiquetas duplicadas)."
   },
   "splitPdf": {
     "name": "Dividir PDF",
@@ -50,129 +27,33 @@
   },
   "compressPdf": {
     "name": "Comprimir PDF",
-    "subtitle": "Reduce el tamaño de archivo de tu PDF."
+    "subtitle": "Reduce el tamaño de archivo de tu PDF.",
+    "algorithmLabel": "Algoritmo de Compresión",
+    "condense": "Condensar (Recomendado)",
+    "photon": "Photon (Para PDFs con Muchas Fotos)",
+    "condenseInfo": "Condensar usa compresión avanzada: elimina peso muerto, optimiza imágenes, reduce fuentes. Mejor para la mayoría de PDFs.",
+    "photonInfo": "Photon convierte páginas en imágenes. Úsalo para PDFs con muchas fotos/escaneados.",
+    "photonWarning": "Advertencia: El texto dejará de ser seleccionable y los enlaces dejarán de funcionar.",
+    "levelLabel": "Nivel de Compresión",
+    "light": "Ligero (Preservar Calidad)",
+    "balanced": "Equilibrado (Recomendado)",
+    "aggressive": "Agresivo (Archivos Más Pequeños)",
+    "extreme": "Extremo (Compresión Máxima)",
+    "grayscale": "Convertir a Escala de Grises",
+    "grayscaleHint": "Reduce el tamaño del archivo eliminando información de color",
+    "customSettings": "Configuración Personalizada",
+    "customSettingsHint": "Ajusta los parámetros de compresión:",
+    "outputQuality": "Calidad de Salida",
+    "resizeImagesTo": "Redimensionar Imágenes a",
+    "onlyProcessAbove": "Solo Procesar Arriba de",
+    "removeMetadata": "Eliminar metadatos",
+    "subsetFonts": "Reducir fuentes (eliminar glifos no usados)",
+    "removeThumbnails": "Eliminar miniaturas incrustadas",
+    "compressButton": "Comprimir PDF"
   },
   "pdfEditor": {
     "name": "Editor PDF",
     "subtitle": "Anotar, resaltar, redactar, comentar, agregar formas/imágenes, buscar y ver PDFs."
-  },
-  "editPdfText": {
-    "name": "Editar texto PDF",
-    "subtitle": "Haz clic en cualquier párrafo y edítalo directamente con reajuste de texto en vivo, fuentes y estilos.",
-    "saved": "¡PDF guardado correctamente! ({{size}} KB)",
-    "failedToLoad": "No se pudo cargar el editor de texto PDF.",
-    "loadingFonts": "Cargando fuentes...",
-    "fontsUnavailable": "No se pudo descargar una fuente necesaria para algunos caracteres. Comprueba tu conexión e inténtalo de nuevo; de lo contrario, es posible que esos caracteres no se vean correctamente en el PDF guardado.",
-    "howToUpload": "Subir PDF",
-    "howToClick": "Haz clic en un párrafo",
-    "howToRestyle": "Cambia el estilo de todo",
-    "relatedPdfEditor": "Anota y resalta PDF",
-    "relatedSignPdf": "Dibuja, escribe o sube una firma",
-    "relatedWatermark": "Estampa texto o imágenes",
-    "relatedStamps": "Coloca sellos en las páginas",
-    "relatedCompress": "Reduce el tamaño del archivo",
-    "relatedOrganizeName": "Organizar PDF",
-    "relatedOrganize": "Reordena y gestiona páginas",
-    "open": "Abrir",
-    "export": "Exportar",
-    "filterAll": "Todo",
-    "filterText": "Texto",
-    "filterImages": "Imágenes",
-    "filterShapes": "Formas",
-    "addText": "Añadir texto",
-    "langAuto": "Automático",
-    "change": "Cambiar",
-    "ignore": "Ignorar",
-    "next": "Siguiente",
-    "replace": "Reemplazar",
-    "replaceAll": "Reemplazar todo",
-    "emptyState": "Abre un PDF para editar su texto, imágenes y formas.",
-    "choosePdf": "Elegir un PDF…",
-    "font": "Fuente",
-    "systemFonts": "Fuentes del sistema",
-    "color": "Color",
-    "alignment": "Alineación",
-    "style": "Estilo",
-    "lists": "Listas",
-    "outline": "Contorno",
-    "spacing": "Espaciado",
-    "direction": "Dirección",
-    "dirAuto": "Automático",
-    "pathStroke": "Contorno del trazado",
-    "tipBackToUpload": "Volver a la subida",
-    "tipOpenAnotherPdf": "Abrir otro PDF",
-    "tipExportS": "Exportar (⌘S)",
-    "tipUndoZ": "Deshacer (⌘Z)",
-    "tipRedoZ": "Rehacer (⇧⌘Z)",
-    "tipFileDetails": "Detalles del archivo",
-    "tipEditExistingContent": "Editar contenido existente",
-    "tipWhatTheEditToolTouchesNarrowTheScopeOnBus": "Qué modifica la herramienta Editar: limita el alcance en páginas con mucho contenido",
-    "tipClickThePageToAddATextBox": "Haz clic en la página para añadir un cuadro de texto",
-    "tipSpellCheckLanguage": "Idioma del corrector ortográfico",
-    "tipFindAndReplace": "Buscar y reemplazar",
-    "tipAddAnImage": "Añadir una imagen",
-    "tipCopyThisPageSTextInReadingOrder": "Copiar el texto de esta página en orden de lectura",
-    "tipCheckTheSpellingOfThisPage": "Revisar la ortografía de esta página",
-    "tipShowOrHideTheFormatPanel": "Mostrar u ocultar el panel de formato",
-    "phReplaceWith": "Reemplazar con",
-    "tipAddToYourDictionary": "Añadir al diccionario",
-    "tipClose": "Cerrar",
-    "phFind": "Buscar",
-    "tipPreviousMatch": "Coincidencia anterior",
-    "tipNextMatch": "Coincidencia siguiente",
-    "tipRotateLeft90": "Girar 90° a la izquierda",
-    "tipRotateRight90": "Girar 90° a la derecha",
-    "tipFlipHorizontal": "Voltear horizontalmente",
-    "tipFlipVertical": "Voltear verticalmente",
-    "tipReplaceThisImageKeepingItsPlacement": "Reemplazar esta imagen conservando su posición",
-    "tipAlternateTextForAccessibilityTaggedPdfs": "Texto alternativo para accesibilidad (PDF etiquetados)",
-    "tipBringToFront": "Traer al frente",
-    "tipSendToBack": "Enviar al fondo",
-    "tipDuplicate": "Duplicar",
-    "tipDelete": "Eliminar",
-    "tipAlignLeftEdges": "Alinear bordes izquierdos",
-    "tipAlignHorizontalCenters": "Centrar horizontalmente",
-    "tipAlignRightEdges": "Alinear bordes derechos",
-    "tipAlignTops": "Alinear bordes superiores",
-    "tipAlignVerticalCenters": "Centrar verticalmente",
-    "tipAlignBottoms": "Alinear bordes inferiores",
-    "tipDistributeHorizontally": "Distribuir horizontalmente",
-    "tipDistributeVertically": "Distribuir verticalmente",
-    "tipFontSize": "Tamaño de fuente",
-    "tipListFontsInstalledOnThisDeviceChromium": "Listar las fuentes instaladas en este dispositivo (Chromium)",
-    "tipCustomTextColor": "Color de texto personalizado",
-    "tipAlignLeft": "Alinear a la izquierda",
-    "tipAlignCenter": "Centrar",
-    "tipAlignRight": "Alinear a la derecha",
-    "tipJustify": "Justificar",
-    "tipBold": "Negrita",
-    "tipItalic": "Cursiva",
-    "tipUnderline": "Subrayado",
-    "tipStrikethrough": "Tachado",
-    "tipSuperscript": "Superíndice",
-    "tipSubscript": "Subíndice",
-    "tipToggleBulletedItem": "Alternar viñeta",
-    "tipToggleNumberedItem": "Alternar elemento numerado",
-    "tipNumberedListMarkerStyle": "Estilo de marcador de listas numeradas",
-    "tipDecreaseListIndentTab": "Reducir sangría (⇧Tab)",
-    "tipIncreaseListIndentTab": "Aumentar sangría (Tab)",
-    "tipTextOutlineColor": "Color del contorno del texto",
-    "tipOutlineWidth0None": "Grosor del contorno (0 = ninguno)",
-    "tipFromContent": "Del contenido",
-    "tipLeftToRight": "De izquierda a derecha",
-    "tipRightToLeft": "De derecha a izquierda",
-    "tipStrokeColor": "Color del trazo",
-    "tipStrokeWidth": "Grosor del trazo",
-    "tipZoomPresets": "Ajustes de zoom",
-    "tipZoomOut": "Alejar",
-    "tipZoomIn": "Acercar",
-    "tipFitPage": "Ajustar página",
-    "tipPreviousPage": "Página anterior",
-    "tipTypeAPageNumberAndPressEnter": "Escribe un número de página y pulsa Intro",
-    "tipNextPage": "Página siguiente",
-    "tipDocumentProperties": "Propiedades del documento",
-    "tipHideBar": "Ocultar barra",
-    "tipShowBar": "Mostrar barra"
   },
   "jpgToPdf": {
     "name": "JPG a PDF",
@@ -187,20 +68,20 @@
     "subtitle": "Recorta los márgenes de cada página en tu PDF."
   },
   "extractPages": {
-    "name": "Extraer páginas",
+    "name": "Extraer Páginas",
     "subtitle": "Guarda una selección de páginas como nuevos archivos."
   },
   "duplicateOrganize": {
-    "name": "Duplicar y organizar",
+    "name": "Duplicar y Organizar",
     "subtitle": "Duplica, reordena y elimina páginas.",
     "saveChanges": "Guardar cambios"
   },
   "deletePages": {
-    "name": "Eliminar páginas",
+    "name": "Eliminar Páginas",
     "subtitle": "Elimina páginas específicas de tu documento."
   },
   "editBookmarks": {
-    "name": "Editar marcadores",
+    "name": "Editar Marcadores",
     "subtitle": "Agrega, edita, importa, elimina y extrae marcadores PDF.",
     "autoExtractExisting": "Extraer automáticamente marcadores existentes",
     "importSectionTitle": "O importar marcadores",
@@ -211,7 +92,7 @@
     "orDragHere": "o arrastra aquí"
   },
   "tableOfContents": {
-    "name": "Índice",
+    "name": "Tabla de Contenidos",
     "subtitle": "Genera una página de tabla de contenidos desde los marcadores PDF.",
     "titleLabel": "Título de TDC",
     "fontSize": "Tamaño de fuente",
@@ -227,7 +108,7 @@
     "workerErrorOccurred": "Ocurrió un error en el worker. Consulta la consola para más detalles."
   },
   "pageNumbers": {
-    "name": "Números de página",
+    "name": "Números de Página",
     "subtitle": "Inserta números de página en tu documento."
   },
   "addPageLabels": {
@@ -294,16 +175,16 @@
     "subtitle": "Añadir números Bates secuenciales en uno o más archivos PDF."
   },
   "addWatermark": {
-    "name": "Agregar marca de agua",
+    "name": "Agregar Marca de Agua",
     "subtitle": "Estampa texto o una imagen sobre tus páginas PDF.",
     "applyToAllPages": "Aplicar a todas las páginas"
   },
   "headerFooter": {
-    "name": "Encabezado y pie de página",
+    "name": "Encabezado y Pie de Página",
     "subtitle": "Agrega texto en la parte superior e inferior de las páginas."
   },
   "invertColors": {
-    "name": "Invertir colores",
+    "name": "Invertir Colores",
     "subtitle": "Crea una versión en \"modo oscuro\" de tu PDF."
   },
   "scannerEffect": {
@@ -338,15 +219,15 @@
     "processButton": "Aplicar ajustes de color"
   },
   "backgroundColor": {
-    "name": "Color de fondo",
+    "name": "Color de Fondo",
     "subtitle": "Cambia el color de fondo de tu PDF."
   },
   "changeTextColor": {
-    "name": "Cambiar color de texto",
+    "name": "Cambiar Color de Texto",
     "subtitle": "Cambia el color del texto en tu PDF."
   },
   "addStamps": {
-    "name": "Agregar sellos",
+    "name": "Agregar Sellos",
     "subtitle": "Agrega sellos de imagen a tu PDF usando la barra de herramientas de anotación.",
     "usernameLabel": "Nombre de Usuario del Sello",
     "usernamePlaceholder": "Ingresa tu nombre (para sellos)",
@@ -354,24 +235,24 @@
     "saveButton": "Guardar PDF sellado"
   },
   "removeAnnotations": {
-    "name": "Eliminar anotaciones",
+    "name": "Eliminar Anotaciones",
     "subtitle": "Elimina comentarios, resaltados y enlaces."
   },
   "pdfFormFiller": {
-    "name": "Rellenar formularios PDF",
+    "name": "Rellenar Formularios PDF",
     "subtitle": "Rellena formularios directamente en el navegador. También soporta formularios XFA.",
     "uploadHint": "Sube un PDF con campos de formulario. Rellénalos directamente en el visor de abajo, luego haz clic en el botón para guardar y descargar el formulario completado. También admite formularios XFA.",
     "xfaNoteTitle": "Nota sobre formularios XFA:",
     "xfaNoteDescription": "XFA (XML Forms Architecture) es un formato heredado solo compatible con ciertos visores de PDF como BentoPDF y Firefox. Si abres un PDF XFA en otro software y ves páginas en blanco o ningún campo de formulario, significa que ese visor no admite XFA. Para ver y rellenar correctamente formularios XFA, usa Firefox o el llenador de formularios de BentoPDF."
   },
   "createPdfForm": {
-    "name": "Crear formulario PDF",
+    "name": "Crear Formulario PDF",
     "subtitle": "Crea formularios PDF rellenables con campos de texto arrastrables.",
     "orSeparator": "O",
     "createBlankPdf": "Crear PDF en blanco"
   },
   "removeBlankPages": {
-    "name": "Eliminar páginas en blanco",
+    "name": "Eliminar Páginas en Blanco",
     "subtitle": "Detecta y elimina automáticamente páginas en blanco.",
     "sensitivityHint": "Mayor = más estricto, solo páginas completamente en blanco. Menor = permite páginas con algo de contenido."
   },
@@ -518,8 +399,7 @@
       "noFile": "Sin archivo",
       "noFileExplanation": "Por favor sube primero un archivo PDF.",
       "conversionSuccess": "¡PDF convertido a TIFF correctamente!",
-      "conversionError": "Error al convertir PDF a TIFF. El archivo podría estar dañado.",
-      "conversionOutOfMemory": "El navegador se quedó sin memoria durante la conversión. Prueba con un PPP más bajo o desmarca la opción de TIFF multipágina para convertir las páginas una a una."
+      "conversionError": "Error al convertir PDF a TIFF. El archivo podría estar dañado."
     }
   },
   "pdfToCbz": {
@@ -553,7 +433,7 @@
     }
   },
   "pdfToGreyscale": {
-    "name": "PDF a escala de grises",
+    "name": "PDF a Escala de Grises",
     "subtitle": "Convierte todos los colores a blanco y negro."
   },
   "pdfToJson": {
@@ -629,78 +509,33 @@
     "multiLanguageSupportDescription": "Selecciona varios idiomas para documentos que contengan contenido en idiomas mixtos."
   },
   "alternateMerge": {
-    "name": "Alternar y mezclar páginas",
+    "name": "Alternar y Mezclar Páginas",
     "subtitle": "Fusiona PDFs alternando páginas de cada PDF. Preserva Marcadores.",
     "retainPageLabels": "Conservar las etiquetas de página originales de cada archivo",
     "retainPageLabelsHint": "Desactivado (predeterminado): el PDF combinado usa numeración natural 1–N. Activado: se conservan las etiquetas de página originales de cada archivo (puede producir etiquetas duplicadas)."
   },
-  "duplexCollate": {
-    "name": "Intercalar escaneo a doble cara",
-    "subtitle": "Reordena un PDF escaneado en dos bloques (primero todos los anversos, luego todos los reversos) en el orden anverso/reverso correcto.",
-    "totalPagesLabel": "Páginas totales:",
-    "splitAfterPageLabel": "Dividir después de la página",
-    "splitAfterPagePlaceholder": "p. ej. 50",
-    "backBlockOrderLabel": "Orden del bloque de reversos",
-    "backBlockReverseOption": "Invertir el bloque de reversos (habitual si se giró la pila)",
-    "backBlockKeepOption": "Mantener el bloque de reversos tal cual",
-    "autoSplitButton": "Detectar división automáticamente (mitad)",
-    "exportGroupedLabel": "Exportar archivos agrupados según la longitud del documento original",
-    "pagesPerDocumentLabel": "Páginas por documento original",
-    "groupedHelp": "Si se activa, el resultado es un ZIP con un PDF por cada documento agrupado.",
-    "collateButton": "Intercalar PDF",
-    "invalidFileTitle": "Archivo no válido",
-    "invalidFileMessage": "Selecciona un archivo PDF.",
-    "loadingPdf": "Cargando PDF...",
-    "loadErrorMessage": "No se pudo cargar el archivo PDF.",
-    "fileMeta": "{{size}} - {{count}} páginas",
-    "oddPageWarning": "Número de páginas impar ({{count}}). Un escaneo a doble cara debería tener un número par de páginas; puede que falte una página o sobre una.",
-    "previewSummary": "Bloque de anversos: {{frontCount}} página(s), bloque de reversos: {{backCount}} página(s). Resultado: {{outputCount}} página(s), en secuencia anverso/reverso.",
-    "previewMismatchWarning": "Los bloques de anversos y reversos tienen longitudes distintas ({{frontCount}} anversos frente a {{backCount}} reversos). Las {{extraCount}} página(s) sobrantes del bloque más largo se añadirán sin pareja al final.",
-    "missingFileTitle": "Falta el archivo",
-    "missingFileMessage": "Sube un PDF con al menos 2 páginas antes de procesarlo.",
-    "invalidSplitTitle": "Punto de división no válido",
-    "invalidSplitMessage": "El punto de división debe estar entre la página 1 y la página {{maxSplit}}.",
-    "unevenConfirmTitle": "Bloques desiguales",
-    "unevenConfirmMessage": "El bloque de anversos tiene {{frontCount}} página(s) y el de reversos {{backCount}} página(s).\nNormalmente esto significa que una página se escaneó dos veces o que falta alguna.\n\nLas {{extraCount}} página(s) sin pareja se añadirán al final.\n\n¿Continuar de todos modos?",
-    "invalidGroupTitle": "Tamaño de grupo no válido",
-    "invalidGroupMessage": "Introduce un número válido de páginas por documento original.",
-    "collatingLoader": "Intercalando el escaneo a doble cara...",
-    "successMessage": "PDF intercalado generado correctamente.",
-    "successGroupedMessage": "Intercalado completado. Se han generado {{fileCount}} archivo(s) agrupado(s).",
-    "processErrorMessage": "No se pudo intercalar el PDF.",
-    "howItWorksStep1Title": "Sube el escaneo",
-    "howItWorksStep1": "Suelta el PDF único que contiene todos los anversos seguidos de todos los reversos.",
-    "howItWorksStep2Title": "Define el punto de división",
-    "howItWorksStep2": "Indica dónde termina el bloque de anversos y elige si el bloque de reversos debe invertirse.",
-    "howItWorksStep3Title": "Intercala y descarga",
-    "howItWorksStep3": "Obtén un PDF intercalado o un ZIP con un archivo independiente por cada documento original.",
-    "faqOddPagesQuestion": "¿Y si mi escaneo tiene un número impar de páginas?",
-    "faqOddPagesAnswer": "Un escaneo a doble cara debería tener un número par de páginas. Si no es así, probablemente se escaneó una página dos veces o se omitió alguna. La herramienta te avisa antes de procesar y las páginas sin pareja se añaden al final para que no se pierda nada.",
-    "faqBackOrderQuestion": "¿Por qué querría mantener el bloque de reversos tal cual?",
-    "faqBackOrderAnswer": "Depende de cómo se colocó la pila en la segunda pasada. Girar la pila entera produce reversos en orden inverso, que es la opción predeterminada. Si tu escáner los devolvió en el mismo orden que los anversos, elige mantener el bloque tal cual."
-  },
   "addAttachments": {
-    "name": "Agregar adjuntos",
+    "name": "Agregar Adjuntos",
     "subtitle": "Incrusta uno o más archivos en tu PDF."
   },
   "extractAttachments": {
-    "name": "Extraer adjuntos",
+    "name": "Extraer Adjuntos",
     "subtitle": "Extrae todos los archivos incrustados de PDF(s) como un ZIP."
   },
   "editAttachments": {
-    "name": "Editar adjuntos",
+    "name": "Editar Adjuntos",
     "subtitle": "Ve o elimina adjuntos en tu PDF."
   },
   "dividePages": {
-    "name": "Dividir páginas",
+    "name": "Dividir Páginas",
     "subtitle": "Divide páginas horizontal o verticalmente."
   },
   "addBlankPage": {
-    "name": "Agregar página en blanco",
+    "name": "Agregar Página en Blanco",
     "subtitle": "Inserta una página vacía en cualquier lugar de tu PDF."
   },
   "reversePages": {
-    "name": "Invertir páginas",
+    "name": "Invertir Páginas",
     "subtitle": "Invierte el orden de todas las páginas en tu documento."
   },
   "rotatePdf": {
@@ -708,7 +543,7 @@
     "subtitle": "Gira páginas en incrementos de 90 grados."
   },
   "rotateCustom": {
-    "name": "Rotar por grados personalizados",
+    "name": "Rotar por Grados Personalizados",
     "subtitle": "Rota páginas por cualquier ángulo personalizado."
   },
   "nUpPdf": {
@@ -716,15 +551,15 @@
     "subtitle": "Organiza múltiples páginas en una sola hoja."
   },
   "combineToSinglePage": {
-    "name": "Combinar en una sola página",
+    "name": "Combinar en Una Sola Página",
     "subtitle": "Une todas las páginas en un desplazamiento continuo."
   },
   "viewMetadata": {
-    "name": "Ver metadatos",
+    "name": "Ver Metadatos",
     "subtitle": "Inspecciona las propiedades ocultas de tu PDF."
   },
   "editMetadata": {
-    "name": "Editar metadatos",
+    "name": "Editar Metadatos",
     "subtitle": "Cambia el autor, título y otras propiedades."
   },
   "pdfsToZip": {
@@ -780,7 +615,7 @@
     "subtitle": "Divide una página grande en múltiples páginas más pequeñas."
   },
   "fixPageSize": {
-    "name": "Ajustar tamaño de página",
+    "name": "Fijar Tamaño de Página",
     "subtitle": "Estandariza todas las páginas a un tamaño uniforme."
   },
   "linearizePdf": {
@@ -788,11 +623,11 @@
     "subtitle": "Optimiza el PDF para visualización web rápida."
   },
   "pageDimensions": {
-    "name": "Dimensiones de página",
+    "name": "Dimensiones de Página",
     "subtitle": "Analiza el tamaño, orientación y unidades de página."
   },
   "removeRestrictions": {
-    "name": "Eliminar restricciones",
+    "name": "Eliminar Restricciones",
     "subtitle": "Elimina la protección por contraseña y las restricciones de seguridad asociadas con archivos PDF firmados digitalmente."
   },
   "repairPdf": {
@@ -816,11 +651,11 @@
     "subtitle": "Hace que los campos de formulario y las anotaciones no sean editables."
   },
   "removeMetadata": {
-    "name": "Eliminar metadatos",
+    "name": "Eliminar Metadatos",
     "subtitle": "Elimina datos ocultos de tu PDF."
   },
   "changePermissions": {
-    "name": "Cambiar permisos",
+    "name": "Cambiar Permisos",
     "subtitle": "Establece o cambia los permisos de usuario en un PDF."
   },
   "odtToPdf": {
@@ -864,7 +699,7 @@
     "subtitle": "Escribe o pega Markdown y expórtalo como un PDF bellamente formateado.",
     "paneMarkdown": "Markdown",
     "panePreview": "Vista Previa",
-    "btnUpload": "Seleccionar",
+    "btnUpload": "Cargar",
     "btnSyncScroll": "Sincronizar Desplazamiento",
     "btnSettings": "Configuración",
     "btnExportPdf": "Exportar PDF",
@@ -990,7 +825,7 @@
     "subtitle": "Convierte cada página de un archivo PDF en un gráfico vectorial escalable (SVG) para calidad perfecta a cualquier tamaño."
   },
   "extractTables": {
-    "name": "Extraer tablas de PDF",
+    "name": "Extraer Tablas de PDF",
     "subtitle": "Extrae tablas de archivos PDF y exporta como CSV, JSON o Markdown."
   },
   "pdfToCsv": {
@@ -1002,14 +837,15 @@
     "subtitle": "Extrae tablas de PDF y convierte a formato Excel (XLSX)."
   },
   "pdfToText": {
-    "name": "PDF a texto",
+    "name": "PDF a Texto",
     "subtitle": "Extrae texto de archivos PDF y guarda como texto plano (.txt). Soporta múltiples archivos.",
     "noteLabel": "Nota:",
     "noteText": "Esta herramienta funciona SOLO con PDF creados digitalmente. Para documentos escaneados o PDF basados en imágenes, usa nuestra herramienta OCR PDF.",
-    "convertButton": "Extraer Texto"
+    "convertButton": "Extraer Texto",
+    "note": "Esta herramienta funciona SOLO con PDFs creados digitalmente. Para documentos escaneados o PDFs basados en imágenes, usa nuestra herramienta OCR PDF en su lugar."
   },
   "digitalSignPdf": {
-    "name": "Firma digital PDF",
+    "name": "Firma Digital PDF",
     "pageTitle": "Firma Digital PDF - Agregar Firma Criptográfica | BentoPDF",
     "subtitle": "Agrega una firma digital criptográfica a tu PDF usando certificados X.509. Soporta formatos PKCS#12 (.pfx, .p12) y PEM. Tu clave privada nunca sale de tu navegador.",
     "certificateSection": "Certificado",
@@ -1027,7 +863,7 @@
     "location": "Ubicación",
     "locationPlaceholder": "ej., Madrid, España",
     "contactInfo": "Información de Contacto",
-    "contactPlaceholder": "ej., email@example.com",
+    "contactPlaceholder": "ej., email@ejemplo.com",
     "visibleSignature": "Firma visible",
     "visibleSignatureDescription": "Cuando está habilitado, aparece un cuadro de firma visible en el PDF. Puedes subir una imagen/logo o añadir texto. Si no se proporciona ninguno, se mostrará automáticamente el nombre del firmante del certificado.",
     "signatureImage": "Imagen/Logo de firma (opcional)",
@@ -1095,7 +931,7 @@
     "internetRequiredDescription": "La firma puede necesitar obtener información de la cadena de certificados del servidor de tu emisor para validar la firma."
   },
   "validateSignaturePdf": {
-    "name": "Validar firma PDF",
+    "name": "Validar Firma PDF",
     "pageTitle": "Validar Firma PDF - Verificar Firmas Digitales | BentoPDF",
     "subtitle": "Verifica firmas digitales en tus archivos PDF. Comprueba la validez del certificado, ve los detalles del firmante y confirma la integridad del documento."
   },
@@ -1115,7 +951,7 @@
     "convertButton": "Convertir a PDF"
   },
   "fontToOutline": {
-    "name": "Fuente a contorno",
+    "name": "Fuente a Contorno",
     "subtitle": "Convierte todas las fuentes a contornos vectoriales para una renderización consistente en todos los dispositivos."
   },
   "deskewPdf": {
@@ -1315,13 +1151,5 @@
     "faqSinglePageAnswer": "¡Sí! Active la opción \"Repetir\" y las páginas de superposición se repetirán en todas las páginas base. Una marca de agua de una página se aplicará a cada página.",
     "faqPrivacyQuestion": "¿Mis archivos son privados y seguros?",
     "faqPrivacyAnswer": "¡Por supuesto! Todo el procesamiento ocurre en su navegador. Sus archivos nunca abandonan su dispositivo, garantizando total privacidad."
-  },
-  "unlockPdf": {
-    "name": "Desbloquear PDF",
-    "subtitle": "Desbloquea PDF eliminando la protección por contraseña."
-  },
-  "protectPdf": {
-    "name": "Proteger PDF",
-    "subtitle": "Bloquea tu PDF agregando una contraseña."
   }
 }

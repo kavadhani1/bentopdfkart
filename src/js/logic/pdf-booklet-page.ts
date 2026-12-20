@@ -3,11 +3,9 @@ import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
 import { PDFDocument as PDFLibDocument, degrees, PageSizes } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
+import '../utils/setup-pdf-worker.js';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { loadPdfDocument } from '../utils/load-pdf-document.js';
-import '../utils/setup-pdf-worker.js';
-
-import { trText, trHtml, onPageReady } from '../i18n/i18n.js';
 
 interface BookletState {
   file: File | null;
@@ -40,7 +38,8 @@ function resetState() {
 
   const previewArea = document.getElementById('booklet-preview');
   if (previewArea)
-    previewArea.innerHTML = `<p class="text-gray-400 text-center py-8">${trHtml('Upload a PDF and click "Generate Preview" to see the booklet layout')}</p>`;
+    previewArea.innerHTML =
+      '<p class="text-gray-400 text-center py-8">Upload a PDF and click "Generate Preview" to see the booklet layout</p>';
 
   const downloadBtn = document.getElementById(
     'download-btn'
@@ -70,9 +69,7 @@ async function updateUI() {
 
     const metaSpan = document.createElement('div');
     metaSpan.className = 'text-xs text-gray-400';
-    metaSpan.textContent = trText('{{size}} • Loading...', {
-      size: formatBytes(pageState.file.size),
-    });
+    metaSpan.textContent = `${formatBytes(pageState.file.size)} • Loading...`;
 
     infoContainer.append(nameSpan, metaSpan);
 
@@ -103,10 +100,7 @@ async function updateUI() {
       hideLoader();
 
       const pageCount = pageState.pdfDoc.getPageCount();
-      metaSpan.textContent = trText('{{size}} • {{pageCount}} pages', {
-        size: formatBytes(pageState.file.size),
-        pageCount,
-      });
+      metaSpan.textContent = `${formatBytes(pageState.file.size)} • ${pageCount} pages`;
 
       if (toolOptions) toolOptions.classList.remove('hidden');
 
@@ -203,7 +197,8 @@ async function generatePreview() {
   const canvasWidth = containerWidth;
   const canvasHeight = containerWidth / aspectRatio;
 
-  previewArea.innerHTML = `<p class="text-gray-400 text-center py-4">${trHtml('Generating preview...')}</p>`;
+  previewArea.innerHTML =
+    '<p class="text-gray-400 text-center py-4">Generating preview...</p>';
 
   const totalRounded = isBookletMode
     ? Math.ceil(totalPages / 4) * 4
@@ -239,7 +234,7 @@ async function generatePreview() {
     }
   }
 
-  previewArea.innerHTML = `<p class="text-indigo-400 text-sm mb-4 text-center">${trHtml('{{totalPages}} pages → {{numSheets}} output sheets', { totalPages, numSheets })}</p>`;
+  previewArea.innerHTML = `<p class="text-indigo-400 text-sm mb-4 text-center">${totalPages} pages → ${numSheets} output sheets</p>`;
 
   for (let sheetIndex = 0; sheetIndex < numSheets; sheetIndex++) {
     const canvas = document.createElement('canvas');
@@ -380,16 +375,9 @@ async function generatePreview() {
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    const sideLabel = isBookletMode
-      ? isFront
-        ? trText('Front')
-        : trText('Back')
-      : '';
+    const sideLabel = isBookletMode ? (isFront ? 'Front' : 'Back') : '';
     ctx.fillText(
-      trText('Sheet {{n}} {{sideLabel}}', {
-        n: Math.floor(sheetIndex / (isBookletMode ? 2 : 1)) + 1,
-        sideLabel,
-      }),
+      `Sheet ${Math.floor(sheetIndex / (isBookletMode ? 2 : 1)) + 1} ${sideLabel}`,
       canvasWidth - 6,
       4
     );
@@ -539,7 +527,7 @@ async function createBooklet() {
 
     showAlert(
       'Success',
-      trText('Booklet created with {{numSheets}} sheets!', { numSheets }),
+      `Booklet created with ${numSheets} sheets!`,
       'success',
       function () {
         resetState();
@@ -566,7 +554,7 @@ function handleFileSelect(files: FileList | null) {
   }
 }
 
-onPageReady(function () {
+document.addEventListener('DOMContentLoaded', function () {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const previewBtn = document.getElementById('preview-btn');

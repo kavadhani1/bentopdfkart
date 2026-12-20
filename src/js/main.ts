@@ -7,18 +7,14 @@ import { createIcons, icons } from 'lucide';
 import '@phosphor-icons/web/regular';
 import * as pdfjsLib from 'pdfjs-dist';
 import '../css/styles.css';
-import {
-  escapeHtml,
-  formatShortcutDisplay,
-  formatStars,
-} from './utils/helpers.js';
+import DOMPurify from 'dompurify';
+import { escapeHtml, formatShortcutDisplay } from './utils/helpers.js';
 import {
   initI18n,
   applyTranslations,
   rewriteLinks,
   injectLanguageSwitcher,
   t,
-  trText,
 } from './i18n/index.js';
 import {
   loadRuntimeConfig,
@@ -30,28 +26,82 @@ import {
   setStoredItem,
   removeStoredItem,
 } from './utils/safe-storage.js';
-import { sanitizeTranslationHtml } from './utils/translation-html.js';
-import type { ToolCategory } from '@/types';
-
-const FAVORITE_STAR_PATHS = [
-  [
-    'off',
-    'M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z',
-  ],
-  [
-    'on',
-    'M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z',
-  ],
-] as const;
 declare const __BRAND_NAME__: string;
 
-const adsSection = document.getElementById('ads-section');
-if (
-  adsSection &&
-  (['bentopdf.com', 'www.bentopdf.com'].includes(window.location.hostname) ||
-    import.meta.env.DEV)
-) {
-  adsSection.hidden = false;
+type ThemeMode = 'dark' | 'light';
+type CategoryAccent =
+  | 'indigo'
+  | 'sky'
+  | 'emerald'
+  | 'violet'
+  | 'amber'
+  | 'rose';
+
+interface ToolItem {
+  id: string;
+  href: string;
+  name: string;
+  icon: string;
+  subtitle: string;
+}
+
+interface CatalogTool {
+  tool: ToolItem;
+  categoryName: string;
+  accent: CategoryAccent;
+}
+
+const THEME_STORAGE_KEY = 'bentopdf_theme';
+const FAVORITES_STORAGE_KEY = 'bentopdf_favorites';
+const RECENT_STORAGE_KEY = 'bentopdf_recent';
+const MAX_RECENT_TOOLS = 8;
+
+const CATEGORY_ACCENTS: Record<string, CategoryAccent> = {
+  'Popular Tools': 'indigo',
+  'Edit & Annotate': 'indigo',
+  'Organize & Manage': 'sky',
+  'Convert to PDF': 'emerald',
+  'Convert from PDF': 'violet',
+  'Optimize & Repair': 'amber',
+  'Secure PDF': 'rose',
+};
+
+function getSavedTheme(): ThemeMode {
+  return getStoredItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+}
+
+function applyThemeToDocument(theme: ThemeMode): void {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.style.colorScheme = theme;
+}
+
+// Apply theme immediately to avoid flash on navigation
+applyThemeToDocument(getSavedTheme());
+
+function readStoredToolIds(key: string): string[] {
+  try {
+    const raw = getStoredItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string');
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredToolIds(key: string, ids: string[]): void {
+  setStoredItem(key, JSON.stringify(ids));
+}
+
+function recordRecentToolId(toolId: string): void {
+  if (!toolId || toolId === 'unknown') return;
+  const current = readStoredToolIds(RECENT_STORAGE_KEY);
+  const next = [toolId, ...current.filter((id) => id !== toolId)].slice(
+    0,
+    MAX_RECENT_TOOLS
+  );
+  writeStoredToolIds(RECENT_STORAGE_KEY, next);
 }
 
 const init = async () => {
@@ -61,26 +111,84 @@ const init = async () => {
   applyTranslations();
 
   if (isCurrentPageDisabled()) {
-    document.title = t('disabledTool.title') || trText('Tool Unavailable');
+    document.title = t('disabledTool.title') || 'Tool Unavailable';
     const main = document.querySelector('main') || document.body;
-    const heading =
-      t('disabledTool.heading') || trText('This tool has been disabled');
+    const heading = t('disabledTool.heading') || 'This tool has been disabled';
     const message =
       t('disabledTool.message') ||
-      trText(
-        'This tool is not available in your deployment. Contact your administrator for more information.'
-      );
-    const backHome = t('disabledTool.backHome') || trText('Back to Home');
-    main.innerHTML = `
-      <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <i class="ph ph-prohibit text-6xl text-gray-500 mb-4"></i>
-        <h1 class="text-2xl font-bold text-white mb-2">${sanitizeTranslationHtml(heading)}</h1>
-        <p class="text-gray-400 mb-6">${sanitizeTranslationHtml(message)}</p>
-        <a href="${import.meta.env.BASE_URL}" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">${sanitizeTranslationHtml(backHome)}</a>
-      </div>
-    `;
+      'This tool is not available in your deployment. Contact your administrator for more information.';
+    const backHome = t('disabledTool.backHome') || 'Back to Home';
+
+    main.textContent = '';
+    const wrapper = document.createElement('div');
+    wrapper.className =
+      'flex flex-col items-center justify-center min-h-[60vh] text-center px-4';
+
+    const icon = document.createElement('i');
+    icon.className = 'ph ph-prohibit text-6xl text-gray-500 mb-4';
+
+    const h1 = document.createElement('h1');
+    h1.className = 'text-2xl font-bold text-white mb-2';
+    h1.textContent = heading;
+
+    const p = document.createElement('p');
+    p.className = 'text-gray-400 mb-6';
+    p.textContent = message;
+
+    const link = document.createElement('a');
+    link.href = import.meta.env.BASE_URL;
+    link.className =
+      'px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition';
+    link.textContent = backHome;
+
+    wrapper.append(icon, h1, p, link);
+    main.appendChild(wrapper);
     return;
   }
+
+  // Theme Toggle Synchronization (Navbar + Settings Modal Preferences)
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
+  const themePrefDarkBtn = document.getElementById('theme-pref-dark');
+  const themePrefLightBtn = document.getElementById('theme-pref-light');
+
+  const syncThemeControls = (theme: ThemeMode): void => {
+    applyThemeToDocument(theme);
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(theme === 'light'));
+      themeToggleBtn.title =
+        theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+      const sunIcon = themeToggleBtn.querySelector('.theme-icon-sun');
+      const moonIcon = themeToggleBtn.querySelector('.theme-icon-moon');
+      sunIcon?.classList.toggle('hidden', theme === 'dark');
+      moonIcon?.classList.toggle('hidden', theme === 'light');
+    }
+
+    if (themePrefDarkBtn && themePrefLightBtn) {
+      themePrefDarkBtn.classList.toggle('active', theme === 'dark');
+      themePrefLightBtn.classList.toggle('active', theme === 'light');
+      themePrefDarkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+      themePrefLightBtn.setAttribute(
+        'aria-pressed',
+        String(theme === 'light')
+      );
+    }
+  };
+
+  const setTheme = (theme: ThemeMode): void => {
+    setStoredItem(THEME_STORAGE_KEY, theme);
+    syncThemeControls(theme);
+  };
+
+  syncThemeControls(getSavedTheme());
+
+  themeToggleBtn?.addEventListener('click', () => {
+    const next: ThemeMode = getSavedTheme() === 'light' ? 'dark' : 'light';
+    setTheme(next);
+  });
+
+  themePrefDarkBtn?.addEventListener('click', () => setTheme('dark'));
+  themePrefLightBtn?.addEventListener('click', () => setTheme('light'));
 
   if (__SIMPLE_MODE__) {
     const hideBrandingSections = () => {
@@ -125,10 +233,9 @@ const init = async () => {
         supportSection.style.display = 'none';
       }
 
-      // Hide "Used by companies" section
       const usedBySection = document.querySelector(
         '.hide-section'
-      ) as HTMLElement;
+      ) as HTMLElement | null;
       if (usedBySection) {
         usedBySection.style.display = 'none';
       }
@@ -138,11 +245,8 @@ const init = async () => {
         (divider as HTMLElement).style.display = 'none';
       });
 
-      const brandName = __BRAND_NAME__ || 'BentoPDF';
-      document.title = trText('{{brandName}} - {{title}}', {
-        brandName,
-        title: t('simpleMode.title'),
-      });
+      const brandName = __BRAND_NAME__ || 'BentoPDFKart';
+      document.title = `${brandName} - ${t('simpleMode.title')}`;
 
       const toolsHeader = document.getElementById('tools-header');
       if (toolsHeader) {
@@ -150,11 +254,11 @@ const init = async () => {
         const subtitle = toolsHeader.querySelector('p');
         if (title) {
           title.textContent = t('simpleMode.title');
-          title.className = 'text-4xl md:text-5xl font-bold text-white mb-3';
+          title.className = 'text-3xl md:text-4xl font-bold text-white mb-2';
         }
         if (subtitle) {
           subtitle.textContent = t('simpleMode.subtitle');
-          subtitle.className = 'text-lg text-gray-400';
+          subtitle.className = 'text-base text-gray-400';
         }
       }
 
@@ -181,13 +285,12 @@ const init = async () => {
       keyboardShortcutBtn.textContent = navigator.userAgent
         .toUpperCase()
         .includes('MAC')
-        ? '⌘ + K'
-        : 'Ctrl + K';
+        ? '⌘K'
+        : 'Ctrl+K';
     }
   }
 
   const categoryTranslationKeys: Record<string, string> = {
-    Favorites: 'tools:categories.favorites',
     'Popular Tools': 'tools:categories.popularTools',
     'Edit & Annotate': 'tools:categories.editAnnotate',
     'Convert to PDF': 'tools:categories.convertToPdf',
@@ -269,10 +372,10 @@ const init = async () => {
     'Remove Restrictions': 'tools:removeRestrictions',
     'Repair PDF': 'tools:repairPdf',
     'Encrypt PDF': 'tools:encryptPdf',
-    'Sanitize PDF': 'tools:sanitizePdf',
     'Protect PDF': 'tools:protectPdf',
-    'Unlock PDF': 'tools:unlockPdf',
+    'Sanitize PDF': 'tools:sanitizePdf',
     'Decrypt PDF': 'tools:decryptPdf',
+    'Unlock PDF': 'tools:unlockPdf',
     'Flatten PDF': 'tools:flattenPdf',
     'Remove Metadata': 'tools:removeMetadata',
     'Change Permissions': 'tools:changePermissions',
@@ -319,9 +422,35 @@ const init = async () => {
     'PDF OCG': 'tools:pdfOcg',
     'PDF to PDF/A': 'tools:pdfToPdfa',
     'Rasterize PDF': 'tools:rasterizePdf',
+    'Auto-Redact PDF': 'tools:autoRedact',
+    'Remove Embedded Images': 'tools:removeImages',
+    'Security & JS Inspector': 'tools:securityAudit',
+    'Auto-Rename PDF': 'tools:autoRename',
+    'Extract Scanned Photos': 'tools:extractScannedPhotos',
   };
 
+  function getToolId(tool: { id?: string; href?: string }): string {
+    if (tool.id) return tool.id;
+    if (tool.href) {
+      const match = tool.href.match(/\/([^/]+)\.html$/);
+      return match ? match[1] : tool.href;
+    }
+    return 'unknown';
+  }
+
+  // Track recent usage when quick-launch workbench pills are clicked
+  document
+    .querySelectorAll<HTMLAnchorElement>('#quick-launch-pills a[data-quick-tool]')
+    .forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const toolId = pill.dataset.quickTool;
+        if (toolId) recordRecentToolId(toolId);
+      });
+    });
+
   // Homepage-only tool grid rendering (not used on individual tool pages)
+  const pinnedRecentSection = document.getElementById('pinned-recent-section');
+
   if (dom.toolGrid) {
     dom.toolGrid.textContent = '';
 
@@ -333,9 +462,9 @@ const init = async () => {
       removeStoredItem('collapsedCategories');
     }
 
-    function saveCollapsedCategories() {
+    const saveCollapsedCategories = (): void => {
       setStoredItem('collapsedCategories', JSON.stringify(collapsedCategories));
-    }
+    };
 
     const filteredCategories = categories
       .map((category) => ({
@@ -344,302 +473,354 @@ const init = async () => {
       }))
       .filter((category) => category.tools.length > 0);
 
-    const availableTools = new Map<string, ToolCategory['tools'][number]>();
-    filteredCategories.forEach((category) =>
+    // Build deduplicated canonical catalog (prefer functional category accents over 'Popular Tools')
+    const toolCatalog = new Map<string, CatalogTool>();
+    filteredCategories.forEach((category) => {
+      const accent = CATEGORY_ACCENTS[category.name] ?? 'indigo';
       category.tools.forEach((tool) => {
-        if (!availableTools.has(tool.id)) availableTools.set(tool.id, tool);
-      })
-    );
-
-    let favoriteToolIds: string[] = [];
-    let unavailableFavoriteIds: string[] = [];
-
-    function loadFavorites() {
-      let stored: unknown = [];
-      try {
-        stored = JSON.parse(getStoredItem('favoriteTools') || '[]');
-      } catch {
-        removeStoredItem('favoriteTools');
-      }
-      const ids = Array.isArray(stored)
-        ? [
-            ...new Set(
-              stored.filter((id): id is string => typeof id === 'string')
-            ),
-          ]
-        : [];
-      favoriteToolIds = ids.filter((id) => availableTools.has(id));
-      unavailableFavoriteIds = ids.filter((id) => !availableTools.has(id));
-    }
-
-    loadFavorites();
-
-    function createFavoriteButton(toolId: string): HTMLButtonElement {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'tool-fav-btn';
-      button.dataset.favId = toolId;
-      button.appendChild(createStarIcon());
-      updateFavoriteButton(button);
-      return button;
-    }
-
-    function createStarIcon(): SVGSVGElement {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 256 256');
-      svg.setAttribute('aria-hidden', 'true');
-      for (const [kind, d] of FAVORITE_STAR_PATHS) {
-        const path = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'path'
-        );
-        path.setAttribute('class', `tool-fav-${kind}`);
-        path.setAttribute('d', d);
-        svg.appendChild(path);
-      }
-      return svg;
-    }
-
-    const favoritesHint = document.createElement('div');
-    favoritesHint.className = 'tool-fav-hint col-span-full';
-    const favoritesHintText = document.createElement('span');
-    const favoritesHintLabel = document.createElement('strong');
-    favoritesHintLabel.className = 'tool-fav-hint-label';
-    favoritesHintLabel.textContent = t('tools:favorites.hintLabel');
-    favoritesHintText.append(
-      favoritesHintLabel,
-      document.createTextNode(` ${t('tools:favorites.hint')}`)
-    );
-    const favoritesHintClose = document.createElement('button');
-    favoritesHintClose.type = 'button';
-    favoritesHintClose.className = 'tool-fav-hint-close';
-    favoritesHintClose.setAttribute(
-      'aria-label',
-      t('tools:favorites.hideHint')
-    );
-    const favoritesHintIcon = document.createElement('i');
-    favoritesHintIcon.className = 'ph ph-x';
-    favoritesHintIcon.setAttribute('aria-hidden', 'true');
-    favoritesHintClose.appendChild(favoritesHintIcon);
-    favoritesHint.append(favoritesHintText, favoritesHintClose);
-    favoritesHintClose.addEventListener('click', () => {
-      setStoredItem('favoritesHintHidden', 'true');
-      favoritesHint.remove();
-    });
-
-    function updateFavoritesHint() {
-      if (
-        favoriteToolIds.length > 0 ||
-        getStoredItem('favoritesHintHidden') === 'true'
-      ) {
-        favoritesHint.remove();
-        return;
-      }
-      if (favoritesHint.isConnected) return;
-      const results = document.getElementById('search-results');
-      dom.toolGrid.insertBefore(
-        favoritesHint,
-        results ? results.nextSibling : dom.toolGrid.firstChild
-      );
-    }
-
-    const favoriteMenu = document.createElement('div');
-    favoriteMenu.className = 'tool-fav-menu';
-    const favoriteMenuButton = document.createElement('button');
-    favoriteMenuButton.type = 'button';
-    favoriteMenuButton.className = 'tool-fav-menu-btn';
-    const favoriteMenuLabel = document.createElement('span');
-    favoriteMenuButton.append(createStarIcon(), favoriteMenuLabel);
-    favoriteMenu.appendChild(favoriteMenuButton);
-    let favoriteMenuStar: HTMLElement | null = null;
-
-    function openFavoriteMenu(tile: HTMLElement) {
-      const star = tile.querySelector<HTMLElement>('.tool-fav-btn');
-      if (!star) return;
-      favoriteMenuStar = star;
-      const active = favoriteToolIds.includes(star.dataset.favId || '');
-      favoriteMenuButton.classList.toggle('is-favorite', active);
-      favoriteMenuLabel.textContent = active
-        ? t('tools:favorites.remove')
-        : t('tools:favorites.add');
-      tile.appendChild(favoriteMenu);
-      if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(10);
-    }
-
-    function closeFavoriteMenu() {
-      favoriteMenu.remove();
-      favoriteMenuStar = null;
-    }
-
-    favoriteMenuButton.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const star = favoriteMenuStar;
-      closeFavoriteMenu();
-      if (star) toggleFavorite(star);
-    });
-
-    function updateFavoriteButton(button: HTMLElement) {
-      const active = favoriteToolIds.includes(button.dataset.favId || '');
-      button.classList.toggle('is-favorite', active);
-      button.setAttribute('aria-pressed', String(active));
-      const label = active
-        ? t('tools:favorites.remove')
-        : t('tools:favorites.add');
-      button.setAttribute('aria-label', label);
-      button.title = label;
-    }
-
-    function renderFavorites() {
-      const tools = favoriteToolIds.flatMap((id) => {
-        const tool = availableTools.get(id);
-        return tool ? [tool] : [];
-      });
-      if (tools.length === 0) return;
-      const group = createCategoryGroup({ name: 'Favorites', tools });
-      const searchBox = document.getElementById(
-        'search-bar'
-      ) as HTMLInputElement | null;
-      if (searchBox?.value.trim()) group.style.display = 'none';
-      const results = document.getElementById('search-results');
-      dom.toolGrid.insertBefore(
-        group,
-        results ? results.nextSibling : dom.toolGrid.firstChild
-      );
-      createIcons({ icons });
-    }
-
-    function toggleFavorite(button: HTMLElement) {
-      const toolId = button.dataset.favId;
-      const tool = toolId ? availableTools.get(toolId) : undefined;
-      if (!toolId || !tool) return;
-      const adding = !favoriteToolIds.includes(toolId);
-      favoriteToolIds = adding
-        ? [...favoriteToolIds, toolId]
-        : favoriteToolIds.filter((id) => id !== toolId);
-      setStoredItem(
-        'favoriteTools',
-        JSON.stringify([...favoriteToolIds, ...unavailableFavoriteIds])
-      );
-
-      const anchorTop = button.getBoundingClientRect().top;
-      const keyboardFocus = button.matches(':focus-visible');
-      const group = dom.toolGrid.querySelector<HTMLElement>(
-        ':scope > .is-cat-favorites'
-      );
-      let nextFocus: HTMLElement | null = null;
-
-      if (adding && group) {
-        group
-          .querySelector('.category-tools')
-          ?.appendChild(createToolTile(tool));
-        createIcons({ icons });
-      } else if (adding) {
-        renderFavorites();
-      } else if (group) {
-        const tile = group
-          .querySelector(`.tool-fav-btn[data-fav-id="${CSS.escape(toolId)}"]`)
-          ?.closest('.tool-tile');
-        if (tile?.contains(button)) {
-          const neighbor =
-            tile.nextElementSibling ?? tile.previousElementSibling;
-          nextFocus =
-            neighbor?.querySelector<HTMLElement>('.tool-fav-btn') ??
-            group.nextElementSibling?.querySelector<HTMLElement>(
-              '.category-header'
-            ) ??
-            null;
+        const toolId = getToolId(tool);
+        const existing = toolCatalog.get(toolId);
+        if (!existing || existing.categoryName === 'Popular Tools') {
+          toolCatalog.set(toolId, {
+            tool,
+            categoryName: category.name,
+            accent,
+          });
         }
-        tile?.remove();
-        if (favoriteToolIds.length === 0) group.remove();
+      });
+    });
+
+    const getTranslatedToolName = (tool: ToolItem): string => {
+      const toolKey = toolTranslationKeys[tool.name];
+      if (!toolKey) return tool.name;
+      const translated = t(`${toolKey}.name`);
+      return translated && translated !== `${toolKey}.name`
+        ? translated
+        : tool.name;
+    };
+
+    const getTranslatedToolSubtitle = (tool: ToolItem): string => {
+      if (!tool.subtitle) return '';
+      const toolKey = toolTranslationKeys[tool.name];
+      if (!toolKey) return tool.subtitle;
+      const translated = t(`${toolKey}.subtitle`);
+      return translated && translated !== `${toolKey}.subtitle`
+        ? translated
+        : tool.subtitle;
+    };
+
+    const getTranslatedCategoryName = (categoryName: string): string => {
+      const categoryKey = categoryTranslationKeys[categoryName];
+      if (!categoryKey) return categoryName;
+      const translated = t(categoryKey);
+      return translated && translated !== categoryKey ? translated : categoryName;
+    };
+
+    let favorites = readStoredToolIds(FAVORITES_STORAGE_KEY).filter((id) =>
+      toolCatalog.has(id)
+    );
+    let recentTools = readStoredToolIds(RECENT_STORAGE_KEY).filter((id) =>
+      toolCatalog.has(id)
+    );
+    let activeFilter = 'all';
+
+    const searchBar = document.getElementById(
+      'search-bar'
+    ) as HTMLInputElement | null;
+    const searchClearBtn = document.getElementById(
+      'search-clear-btn'
+    ) as HTMLButtonElement | null;
+    const searchCountBadge = document.getElementById('search-count');
+    const categoryFiltersContainer =
+      document.getElementById('category-filters');
+
+    const syncFavoriteCardsInDom = (): void => {
+      const favSet = new Set(favorites);
+      document.querySelectorAll<HTMLElement>('.tool-card').forEach((card) => {
+        const id = card.dataset.toolId;
+        if (!id) return;
+        const isFav = favSet.has(id);
+        card.classList.toggle('is-favorite', isFav);
+        const btn = card.querySelector<HTMLButtonElement>('.tool-favorite-btn');
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(isFav));
+          btn.title = isFav ? 'Remove from favorites' : 'Pin to favorites';
+          btn.setAttribute(
+            'aria-label',
+            isFav ? 'Remove from favorites' : 'Pin to favorites'
+          );
+        }
+      });
+
+      const favCountEl = document.getElementById('fav-pill-count');
+      if (favCountEl) {
+        favCountEl.textContent = String(favorites.length);
+        favCountEl.classList.toggle('hidden', favorites.length === 0);
       }
 
-      dom.toolGrid
-        .querySelectorAll<HTMLElement>('.tool-fav-btn')
-        .forEach((other) => {
-          if (other.dataset.favId === toolId) updateFavoriteButton(other);
-        });
-      updateFavoritesHint();
-
-      if (button.isConnected) {
-        const shift = button.getBoundingClientRect().top - anchorTop;
-        if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
-      } else if (keyboardFocus) {
-        nextFocus?.focus({ preventScroll: true });
+      const recentCountEl = document.getElementById('recent-pill-count');
+      if (recentCountEl) {
+        recentCountEl.textContent = String(recentTools.length);
+        recentCountEl.classList.toggle('hidden', recentTools.length === 0);
       }
-    }
+    };
 
-    function createToolTile(tool: ToolCategory['tools'][number]) {
-      const tile = document.createElement('div');
-      tile.className = 'tool-tile';
-      let toolCard: HTMLDivElement | HTMLAnchorElement;
+    const createToolCard = (
+      tool: ToolItem,
+      accentOverride?: CategoryAccent
+    ): HTMLElement => {
+      const toolId = getToolId(tool);
+      const canonical = toolCatalog.get(toolId);
+      const accent = accentOverride ?? canonical?.accent ?? 'indigo';
+      const isFav = favorites.includes(toolId);
 
-      if (tool.href) {
-        toolCard = document.createElement('a');
-        toolCard.href = tool.href;
-        toolCard.className =
-          'tool-card block bg-gray-800 rounded-xl p-4 cursor-pointer flex flex-col items-center justify-center text-center no-underline hover:shadow-lg transition duration-200';
-      } else {
-        toolCard = document.createElement('div');
-        toolCard.className =
-          'tool-card bg-gray-800 rounded-xl p-4 cursor-pointer flex flex-col items-center justify-center text-center hover:shadow-lg transition duration-200';
-        toolCard.dataset.toolId = getToolId(tool);
-      }
+      const card = document.createElement('div');
+      card.className = `tool-card${isFav ? ' is-favorite' : ''}`;
+      card.dataset.toolId = toolId;
+      card.dataset.accent = accent;
+
+      const link = document.createElement('a');
+      link.href = tool.href || '#';
+      link.className = 'tool-card-link';
+      link.addEventListener('click', () => {
+        recordRecentToolId(toolId);
+      });
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'tool-card-icon-wrap';
+      iconWrap.dataset.accent = accent;
 
       const icon = document.createElement('i');
-      icon.className = 'w-10 h-10 mb-3 text-indigo-400';
-
       if (tool.icon.startsWith('ph-')) {
-        icon.className = `ph ${tool.icon} text-4xl mb-3 text-indigo-400`;
+        icon.className = `ph ${tool.icon} tool-card-icon`;
       } else {
+        icon.className = 'tool-card-icon';
         icon.setAttribute('data-lucide', tool.icon);
       }
+      iconWrap.appendChild(icon);
+
+      const body = document.createElement('div');
+      body.className = 'tool-card-body';
 
       const toolName = document.createElement('h3');
-      toolName.className = 'font-semibold text-white';
-      const toolKey = toolTranslationKeys[tool.name];
-      toolName.textContent = toolKey ? t(`${toolKey}.name`) : tool.name;
+      toolName.className = 'tool-card-title';
+      toolName.textContent = getTranslatedToolName(tool);
+      body.appendChild(toolName);
 
-      toolCard.append(icon, toolName);
-
-      if (tool.subtitle) {
+      const subtitleText = getTranslatedToolSubtitle(tool);
+      if (subtitleText) {
         const toolSubtitle = document.createElement('p');
-        toolSubtitle.className = 'text-xs text-gray-400 mt-1 px-2';
-        toolSubtitle.textContent = toolKey
-          ? t(`${toolKey}.subtitle`)
-          : tool.subtitle;
-        toolCard.appendChild(toolSubtitle);
+        toolSubtitle.className = 'tool-card-desc';
+        toolSubtitle.textContent = subtitleText;
+        body.appendChild(toolSubtitle);
       }
 
-      tile.append(toolCard, createFavoriteButton(tool.id));
-      return tile;
-    }
+      link.append(iconWrap, body);
 
-    function createCategoryGroup(category: ToolCategory): HTMLDivElement {
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'tool-favorite-btn';
+      favBtn.setAttribute('aria-pressed', String(isFav));
+      favBtn.title = isFav ? 'Remove from favorites' : 'Pin to favorites';
+      favBtn.setAttribute(
+        'aria-label',
+        isFav ? 'Remove from favorites' : 'Pin to favorites'
+      );
+
+      const starIcon = document.createElement('i');
+      starIcon.setAttribute('data-lucide', 'star');
+      starIcon.className = 'w-3.5 h-3.5';
+      favBtn.appendChild(starIcon);
+
+      favBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFavorite(toolId);
+      });
+
+      card.append(link, favBtn);
+      return card;
+    };
+
+    const createEmptyState = (
+      iconName: string,
+      title: string,
+      subtitle: string,
+      actionLabel?: string,
+      onAction?: () => void
+    ): HTMLElement => {
+      const box = document.createElement('div');
+      box.className = 'workbench-empty-state col-span-full';
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'workbench-empty-icon';
+      const icon = document.createElement('i');
+      icon.setAttribute('data-lucide', iconName);
+      icon.className = 'w-6 h-6';
+      iconWrap.appendChild(icon);
+
+      const heading = document.createElement('h3');
+      heading.className = 'text-base font-semibold text-white mt-3';
+      heading.textContent = title;
+
+      const desc = document.createElement('p');
+      desc.className = 'text-sm text-gray-400 mt-1 max-w-md';
+      desc.textContent = subtitle;
+
+      box.append(iconWrap, heading, desc);
+
+      if (actionLabel && onAction) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'mt-4 px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors';
+        btn.textContent = actionLabel;
+        btn.addEventListener('click', onAction);
+        box.appendChild(btn);
+      }
+
+      return box;
+    };
+
+    const renderPinnedAndRecentShelf = (): void => {
+      if (!pinnedRecentSection) return;
+      pinnedRecentSection.textContent = '';
+
+      const favItems = favorites
+        .map((id) => toolCatalog.get(id))
+        .filter((item): item is CatalogTool => Boolean(item));
+      const recentItems = recentTools
+        .map((id) => toolCatalog.get(id))
+        .filter((item): item is CatalogTool => Boolean(item));
+
+      if (favItems.length === 0 && recentItems.length === 0) {
+        pinnedRecentSection.classList.add('hidden');
+        return;
+      }
+
+      const buildShelfBlock = (
+        label: string,
+        iconName: string,
+        items: CatalogTool[],
+        onClear?: () => void
+      ): HTMLElement => {
+        const section = document.createElement('div');
+        section.className = 'workbench-shelf';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between mb-3';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2';
+
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', iconName);
+        icon.className = 'w-4 h-4 text-indigo-400';
+
+        const title = document.createElement('h3');
+        title.className = 'text-sm font-semibold text-white';
+        title.textContent = label;
+
+        const count = document.createElement('span');
+        count.className = 'shelf-count-pill';
+        count.textContent = String(items.length);
+
+        left.append(icon, title, count);
+        header.appendChild(left);
+
+        if (onClear) {
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className =
+            'text-xs text-gray-400 hover:text-white transition-colors';
+          clearBtn.textContent = 'Clear';
+          clearBtn.addEventListener('click', onClear);
+          header.appendChild(clearBtn);
+        }
+
+        const grid = document.createElement('div');
+        grid.className =
+          'category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 md:gap-4';
+        items.forEach((item) => {
+          grid.appendChild(createToolCard(item.tool, item.accent));
+        });
+
+        section.append(header, grid);
+        return section;
+      };
+
+      if (favItems.length > 0) {
+        pinnedRecentSection.appendChild(
+          buildShelfBlock('Favorites', 'star', favItems)
+        );
+      }
+
+      if (recentItems.length > 0) {
+        pinnedRecentSection.appendChild(
+          buildShelfBlock('Recently Used', 'clock', recentItems, () => {
+            recentTools = [];
+            writeStoredToolIds(RECENT_STORAGE_KEY, []);
+            syncFavoriteCardsInDom();
+            renderPinnedAndRecentShelf();
+            updateGridDisplay();
+          })
+        );
+      }
+    };
+
+    const toggleFavorite = (toolId: string): void => {
+      if (favorites.includes(toolId)) {
+        favorites = favorites.filter((id) => id !== toolId);
+      } else {
+        favorites = [toolId, ...favorites];
+      }
+      writeStoredToolIds(FAVORITES_STORAGE_KEY, favorites);
+      syncFavoriteCardsInDom();
+      renderPinnedAndRecentShelf();
+      if (activeFilter === 'favorites') {
+        updateGridDisplay();
+      } else {
+        createIcons({ icons });
+        rewriteLinks();
+      }
+    };
+
+    // Build category groups in #tool-grid
+    filteredCategories.forEach((category) => {
       const categoryGroup = document.createElement('div');
-      const categorySlug = category.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      categoryGroup.className = `category-group col-span-full is-cat-${categorySlug}`;
+      categoryGroup.className = 'category-group col-span-full';
+      categoryGroup.dataset.categoryName = category.name;
 
       const header = document.createElement('button');
       header.className = 'category-header';
       header.type = 'button';
 
+      const titleWrap = document.createElement('span');
+      titleWrap.className = 'flex items-center gap-2.5';
+
+      const dot = document.createElement('span');
+      dot.className = 'category-accent-dot';
+      dot.dataset.accent = CATEGORY_ACCENTS[category.name] ?? 'indigo';
+
       const title = document.createElement('span');
-      const categoryKey = categoryTranslationKeys[category.name];
-      title.textContent = categoryKey ? t(categoryKey) : category.name;
+      title.textContent = getTranslatedCategoryName(category.name);
+
+      const countBadge = document.createElement('span');
+      countBadge.className = 'category-count-pill';
+      countBadge.textContent = String(category.tools.length);
+
+      titleWrap.append(dot, title, countBadge);
 
       const chevron = document.createElement('i');
       chevron.setAttribute('data-lucide', 'chevron-down');
       chevron.className =
-        'category-chevron w-5 h-5 text-gray-400 transition-transform duration-300';
+        'category-chevron w-4 h-4 text-gray-400 transition-transform duration-300';
 
-      header.append(title, chevron);
+      header.append(titleWrap, chevron);
 
       const toolsContainer = document.createElement('div');
       toolsContainer.className =
-        'category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6';
+        'category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 md:gap-4';
 
       const isCollapsed = collapsedCategories.includes(category.name);
       if (isCollapsed) {
@@ -677,220 +858,389 @@ const init = async () => {
       });
 
       category.tools.forEach((tool) => {
-        toolsContainer.appendChild(createToolTile(tool));
+        const canonicalAccent =
+          category.name === 'Popular Tools'
+            ? undefined
+            : (CATEGORY_ACCENTS[category.name] ?? 'indigo');
+        toolsContainer.appendChild(createToolCard(tool, canonicalAccent));
       });
 
       categoryGroup.append(header, toolsContainer);
+      dom.toolGrid.appendChild(categoryGroup);
 
       if (!isCollapsed) {
         toolsContainer.style.maxHeight = 'none';
         toolsContainer.style.overflow = 'visible';
       }
-
-      return categoryGroup;
-    }
-
-    filteredCategories.forEach((category) => {
-      dom.toolGrid.appendChild(createCategoryGroup(category));
     });
 
-    const searchBar = document.getElementById('search-bar');
+    const categoryGroups = Array.from(
+      dom.toolGrid.querySelectorAll<HTMLElement>('.category-group')
+    );
 
     const searchResultsContainer = document.createElement('div');
     searchResultsContainer.id = 'search-results';
     searchResultsContainer.className =
-      'hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 col-span-full';
+      'hidden category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 md:gap-4 col-span-full';
     dom.toolGrid.insertBefore(searchResultsContainer, dom.toolGrid.firstChild);
-    renderFavorites();
-    updateFavoritesHint();
 
-    searchBar.addEventListener('input', () => {
-      // @ts-expect-error TS(2339) FIXME: Property 'value' does not exist on type 'HTMLEleme... Remove this comment to see the full error message
-      const searchTerm = searchBar.value.toLowerCase().trim();
-      closeFavoriteMenu();
-      const categoryGroups = dom.toolGrid.querySelectorAll(
-        ':scope > .category-group'
+    const filteredViewContainer = document.createElement('div');
+    filteredViewContainer.id = 'filtered-view';
+    filteredViewContainer.className =
+      'hidden category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 md:gap-4 col-span-full';
+    dom.toolGrid.insertBefore(
+      filteredViewContainer,
+      searchResultsContainer.nextSibling
+    );
+
+    // Build horizontal Category Filter Pills
+    const buildFilterPills = (): void => {
+      if (!categoryFiltersContainer) return;
+      categoryFiltersContainer.textContent = '';
+
+      const makePill = (
+        filterKey: string,
+        label: string,
+        options?: {
+          iconName?: string;
+          accent?: CategoryAccent;
+          countId?: string;
+          initialCount?: number;
+        }
+      ): HTMLButtonElement => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-pill${activeFilter === filterKey ? ' active' : ''}`;
+        btn.dataset.filter = filterKey;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(activeFilter === filterKey));
+
+        if (options?.iconName) {
+          const icon = document.createElement('i');
+          icon.setAttribute('data-lucide', options.iconName);
+          icon.className = 'w-3.5 h-3.5 flex-shrink-0';
+          btn.appendChild(icon);
+        } else if (options?.accent) {
+          const dot = document.createElement('span');
+          dot.className = 'category-accent-dot';
+          dot.dataset.accent = options.accent;
+          btn.appendChild(dot);
+        }
+
+        const span = document.createElement('span');
+        span.textContent = label;
+        btn.appendChild(span);
+
+        if (options?.countId !== undefined) {
+          const badge = document.createElement('span');
+          badge.id = options.countId;
+          badge.className = `filter-pill-count${
+            (options.initialCount ?? 0) === 0 ? ' hidden' : ''
+          }`;
+          badge.textContent = String(options.initialCount ?? 0);
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', () => {
+          activeFilter = filterKey;
+          if (searchBar && searchBar.value) {
+            searchBar.value = '';
+          }
+          categoryFiltersContainer
+            .querySelectorAll<HTMLButtonElement>('.filter-pill')
+            .forEach((pill) => {
+              const isActive = pill.dataset.filter === activeFilter;
+              pill.classList.toggle('active', isActive);
+              pill.setAttribute('aria-selected', String(isActive));
+            });
+          updateGridDisplay();
+        });
+
+        return btn;
+      };
+
+      categoryFiltersContainer.appendChild(
+        makePill('all', t('nav.allTools') !== 'nav.allTools' ? t('nav.allTools') : 'All Tools', {
+          iconName: 'layout-grid',
+        })
+      );
+      categoryFiltersContainer.appendChild(
+        makePill('favorites', 'Favorites', {
+          iconName: 'star',
+          countId: 'fav-pill-count',
+          initialCount: favorites.length,
+        })
+      );
+      categoryFiltersContainer.appendChild(
+        makePill('recent', 'Recent', {
+          iconName: 'clock',
+          countId: 'recent-pill-count',
+          initialCount: recentTools.length,
+        })
       );
 
-      if (!searchTerm) {
-        searchResultsContainer.classList.add('hidden');
-        searchResultsContainer.innerHTML = '';
+      filteredCategories.forEach((category) => {
+        categoryFiltersContainer.appendChild(
+          makePill(
+            category.name,
+            getTranslatedCategoryName(category.name),
+            {
+              accent: CATEGORY_ACCENTS[category.name] ?? 'indigo',
+            }
+          )
+        );
+      });
+    };
+
+    const updateCountBadge = (text: string): void => {
+      if (searchCountBadge) {
+        searchCountBadge.textContent = text;
+      }
+    };
+
+    const updateGridDisplay = (): void => {
+      const searchTerm = searchBar ? searchBar.value.toLowerCase().trim() : '';
+
+      if (searchClearBtn) {
+        searchClearBtn.classList.toggle('hidden', searchTerm.length === 0);
+      }
+
+      if (searchTerm.length > 0) {
+        pinnedRecentSection?.classList.add('hidden');
+        filteredViewContainer.classList.add('hidden');
+        filteredViewContainer.textContent = '';
+
         categoryGroups.forEach((group) => {
-          (group as HTMLElement).style.display = '';
-          const toolCards = group.querySelectorAll('.tool-card');
-          toolCards.forEach((card) => {
-            (card as HTMLElement).style.display = '';
-          });
+          group.style.display = 'none';
         });
+
+        searchResultsContainer.textContent = '';
+        searchResultsContainer.classList.remove('hidden');
+
+        const matches: CatalogTool[] = [];
+        toolCatalog.forEach((entry) => {
+          const translatedName = getTranslatedToolName(entry.tool).toLowerCase();
+          const englishName = entry.tool.name.toLowerCase();
+          const translatedSub = getTranslatedToolSubtitle(
+            entry.tool
+          ).toLowerCase();
+          const toolId = entry.tool.id.toLowerCase();
+
+          if (
+            translatedName.includes(searchTerm) ||
+            englishName.includes(searchTerm) ||
+            translatedSub.includes(searchTerm) ||
+            toolId.includes(searchTerm)
+          ) {
+            matches.push(entry);
+          }
+        });
+
+        if (matches.length === 0) {
+          searchResultsContainer.appendChild(
+            createEmptyState(
+              'search-x',
+              'No matching tools',
+              `No PDF tools matched "${searchBar?.value.trim() || searchTerm}".`,
+              'Clear search',
+              () => {
+                if (searchBar) {
+                  searchBar.value = '';
+                  searchBar.focus();
+                }
+                updateGridDisplay();
+              }
+            )
+          );
+        } else {
+          matches.forEach((entry) => {
+            searchResultsContainer.appendChild(
+              createToolCard(entry.tool, entry.accent)
+            );
+          });
+        }
+
+        updateCountBadge(
+          matches.length === 1 ? '1 match' : `${matches.length} matches`
+        );
+        createIcons({ icons });
+        rewriteLinks();
         return;
       }
 
-      categoryGroups.forEach((group) => {
-        (group as HTMLElement).style.display = 'none';
-      });
+      searchResultsContainer.classList.add('hidden');
+      searchResultsContainer.textContent = '';
 
-      searchResultsContainer.innerHTML = '';
-      searchResultsContainer.classList.remove('hidden');
+      if (activeFilter === 'all') {
+        filteredViewContainer.classList.add('hidden');
+        filteredViewContainer.textContent = '';
 
-      const seenToolIds = new Set<string>();
-      const allTools: HTMLElement[] = [];
+        if (pinnedRecentSection) {
+          const hasShelf = favorites.length > 0 || recentTools.length > 0;
+          pinnedRecentSection.classList.toggle('hidden', !hasShelf);
+        }
 
-      categoryGroups.forEach((group) => {
-        const toolCards = Array.from(group.querySelectorAll('.tool-card'));
-
-        toolCards.forEach((card) => {
-          const toolName = (
-            card.querySelector('h3')?.textContent || ''
-          ).toLowerCase();
-          const toolSubtitle = (
-            card.querySelector('p')?.textContent || ''
-          ).toLowerCase();
-          const toolHref =
-            (card as HTMLAnchorElement).href ||
-            (card as HTMLElement).dataset.toolId ||
-            '';
-
-          const toolId =
-            toolHref.split('/').pop()?.replace('.html', '') || toolName;
-
-          const isMatch =
-            toolName.includes(searchTerm) || toolSubtitle.includes(searchTerm);
-          const isDuplicate = seenToolIds.has(toolId);
-
-          if (isMatch && !isDuplicate) {
-            seenToolIds.add(toolId);
-            allTools.push(
-              (card.closest('.tool-tile') ?? card).cloneNode(
-                true
-              ) as HTMLElement
-            );
+        categoryGroups.forEach((group) => {
+          group.style.display = '';
+          const toolsContainer =
+            group.querySelector<HTMLElement>('.category-tools');
+          if (toolsContainer) {
+            if (group.classList.contains('collapsed')) {
+              toolsContainer.style.maxHeight = '0px';
+            } else {
+              toolsContainer.style.maxHeight = 'none';
+              toolsContainer.style.overflow = 'visible';
+            }
           }
         });
-      });
 
-      allTools.forEach((tool) => {
-        searchResultsContainer.appendChild(tool);
-      });
+        updateCountBadge(`${toolCatalog.size} tools`);
+      } else if (activeFilter === 'favorites') {
+        pinnedRecentSection?.classList.add('hidden');
+        categoryGroups.forEach((group) => {
+          group.style.display = 'none';
+        });
+
+        filteredViewContainer.textContent = '';
+        filteredViewContainer.classList.remove('hidden');
+
+        const favItems = favorites
+          .map((id) => toolCatalog.get(id))
+          .filter((item): item is CatalogTool => Boolean(item));
+
+        if (favItems.length === 0) {
+          filteredViewContainer.appendChild(
+            createEmptyState(
+              'star',
+              'No pinned favorites yet',
+              'Hover any tool card and click the star icon to pin your most-used PDF tools here.'
+            )
+          );
+        } else {
+          favItems.forEach((item) => {
+            filteredViewContainer.appendChild(
+              createToolCard(item.tool, item.accent)
+            );
+          });
+        }
+
+        updateCountBadge(`${favItems.length} pinned`);
+      } else if (activeFilter === 'recent') {
+        pinnedRecentSection?.classList.add('hidden');
+        categoryGroups.forEach((group) => {
+          group.style.display = 'none';
+        });
+
+        filteredViewContainer.textContent = '';
+        filteredViewContainer.classList.remove('hidden');
+
+        const recentItems = recentTools
+          .map((id) => toolCatalog.get(id))
+          .filter((item): item is CatalogTool => Boolean(item));
+
+        if (recentItems.length === 0) {
+          filteredViewContainer.appendChild(
+            createEmptyState(
+              'clock',
+              'No recent tools yet',
+              'Tools you launch will appear here automatically for quick 1-click access.'
+            )
+          );
+        } else {
+          const toolbar = document.createElement('div');
+          toolbar.className =
+            'col-span-full flex items-center justify-between mb-1';
+          const label = document.createElement('span');
+          label.className = 'text-xs font-medium text-gray-400';
+          label.textContent = 'Recently opened tools (most recent first)';
+          const clearRecentBtn = document.createElement('button');
+          clearRecentBtn.type = 'button';
+          clearRecentBtn.className =
+            'text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors';
+          clearRecentBtn.textContent = 'Clear history';
+          clearRecentBtn.addEventListener('click', () => {
+            recentTools = [];
+            writeStoredToolIds(RECENT_STORAGE_KEY, []);
+            syncFavoriteCardsInDom();
+            renderPinnedAndRecentShelf();
+            updateGridDisplay();
+          });
+          toolbar.append(label, clearRecentBtn);
+          filteredViewContainer.appendChild(toolbar);
+
+          recentItems.forEach((item) => {
+            filteredViewContainer.appendChild(
+              createToolCard(item.tool, item.accent)
+            );
+          });
+        }
+
+        updateCountBadge(`${recentItems.length} recent`);
+      } else {
+        pinnedRecentSection?.classList.add('hidden');
+        filteredViewContainer.classList.add('hidden');
+        filteredViewContainer.textContent = '';
+
+        let matchedCount = 0;
+        categoryGroups.forEach((group) => {
+          const isMatch = group.dataset.categoryName === activeFilter;
+          group.style.display = isMatch ? '' : 'none';
+          if (isMatch) {
+            const toolsContainer =
+              group.querySelector<HTMLElement>('.category-tools');
+            if (toolsContainer) {
+              toolsContainer.style.maxHeight = 'none';
+              toolsContainer.style.overflow = 'visible';
+              matchedCount = toolsContainer.querySelectorAll('.tool-card').length;
+            }
+          }
+        });
+
+        updateCountBadge(`${matchedCount} tools`);
+      }
 
       createIcons({ icons });
+      rewriteLinks();
+    };
+
+    buildFilterPills();
+    renderPinnedAndRecentShelf();
+    updateGridDisplay();
+
+    if (searchBar) {
+      searchBar.addEventListener('input', updateGridDisplay);
+      searchBar.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (searchBar.value.length > 0) {
+            e.preventDefault();
+            searchBar.value = '';
+            updateGridDisplay();
+          } else {
+            searchBar.blur();
+          }
+        }
+      });
+    }
+
+    searchClearBtn?.addEventListener('click', () => {
+      if (searchBar) {
+        searchBar.value = '';
+        searchBar.focus();
+      }
+      updateGridDisplay();
     });
 
-    window.addEventListener('keydown', function (e) {
+    window.addEventListener('keydown', (e) => {
       const key = e.key.toLowerCase();
       const isMac = navigator.userAgent.toUpperCase().includes('MAC');
       const isCtrlK = e.ctrlKey && key === 'k';
       const isCmdK = isMac && e.metaKey && key === 'k';
 
-      if (isCtrlK || isCmdK) {
+      if ((isCtrlK || isCmdK) && searchBar) {
         e.preventDefault();
         searchBar.focus();
+        searchBar.select();
       }
-    });
-
-    dom.toolGrid.addEventListener('click', (event) => {
-      // All tools now use href and navigate directly - no modal handling needed
-      const favoriteButton = (event.target as Element).closest<HTMLElement>(
-        '.tool-fav-btn'
-      );
-      if (favoriteButton) toggleFavorite(favoriteButton);
-    });
-
-    let pressTimer = 0;
-    let pressStart: { x: number; y: number } | null = null;
-    let suppressClick = false;
-    const touchOnly = window.matchMedia('(hover: none)');
-
-    function cancelPress() {
-      window.clearTimeout(pressTimer);
-      pressStart = null;
-    }
-
-    function pressedTile(target: EventTarget | null): HTMLElement | null {
-      const element = target instanceof Element ? target : null;
-      if (!element || element.closest('.tool-fav-btn, .tool-fav-menu')) {
-        return null;
-      }
-      return element.closest<HTMLElement>('.tool-tile');
-    }
-
-    dom.toolGrid.addEventListener('pointerdown', (event) => {
-      suppressClick = false;
-      if (event.pointerType !== 'touch' || !touchOnly.matches) return;
-      const tile = pressedTile(event.target);
-      if (!tile) return;
-      pressStart = { x: event.clientX, y: event.clientY };
-      pressTimer = window.setTimeout(() => {
-        pressStart = null;
-        suppressClick = true;
-        openFavoriteMenu(tile);
-      }, 500);
-    });
-
-    dom.toolGrid.addEventListener('pointermove', (event) => {
-      if (
-        pressStart &&
-        Math.hypot(event.clientX - pressStart.x, event.clientY - pressStart.y) >
-          10
-      ) {
-        cancelPress();
-      }
-    });
-
-    dom.toolGrid.addEventListener('pointerup', cancelPress);
-    dom.toolGrid.addEventListener('pointercancel', cancelPress);
-
-    dom.toolGrid.addEventListener('contextmenu', (event) => {
-      if (!touchOnly.matches) return;
-      const tile = pressedTile(event.target);
-      if (!tile) return;
-      event.preventDefault();
-      cancelPress();
-      if (!tile.contains(favoriteMenu)) {
-        suppressClick = true;
-        openFavoriteMenu(tile);
-      }
-    });
-
-    dom.toolGrid.addEventListener(
-      'click',
-      (event) => {
-        if (!suppressClick) return;
-        suppressClick = false;
-        event.preventDefault();
-        event.stopPropagation();
-      },
-      true
-    );
-
-    document.addEventListener('pointerdown', (event) => {
-      if (
-        favoriteMenu.isConnected &&
-        !(event.target instanceof Node && favoriteMenu.contains(event.target))
-      ) {
-        closeFavoriteMenu();
-      }
-    });
-    window.addEventListener('scroll', closeFavoriteMenu, { passive: true });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeFavoriteMenu();
-    });
-
-    window.addEventListener('storage', (event) => {
-      if (
-        event.key !== null &&
-        event.key !== 'favoriteTools' &&
-        event.key !== 'favoritesHintHidden'
-      ) {
-        return;
-      }
-      closeFavoriteMenu();
-      loadFavorites();
-      dom.toolGrid.querySelector(':scope > .is-cat-favorites')?.remove();
-      renderFavorites();
-      dom.toolGrid
-        .querySelectorAll<HTMLElement>('.tool-fav-btn')
-        .forEach(updateFavoriteButton);
-      updateFavoritesHint();
     });
   }
 
@@ -905,12 +1255,13 @@ const init = async () => {
   const faqAccordion = document.getElementById('faq-accordion');
   if (faqAccordion) {
     faqAccordion.addEventListener('click', (e) => {
-      // @ts-expect-error TS(2339) FIXME: Property 'closest' does not exist on type 'EventTa... Remove this comment to see the full error message
-      const questionButton = e.target.closest('.faq-question');
+      const target = e.target as HTMLElement | null;
+      const questionButton = target?.closest('.faq-question');
       if (!questionButton) return;
 
       const faqItem = questionButton.parentElement;
-      const answer = faqItem.querySelector('.faq-answer');
+      const answer = faqItem?.querySelector('.faq-answer') as HTMLElement | null;
+      if (!faqItem || !answer) return;
 
       faqItem.classList.toggle('open');
 
@@ -922,78 +1273,7 @@ const init = async () => {
     });
   }
 
-  const faqDetails =
-    document.querySelectorAll<HTMLDetailsElement>('details.faq-d');
-  if (
-    faqDetails.length > 0 &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    faqDetails.forEach((detail) => {
-      const summary = detail.querySelector('summary');
-      const body = detail.querySelector<HTMLElement>('.faq-d-a');
-      if (!summary || !body) return;
-
-      let animation: Animation | null = null;
-
-      summary.addEventListener('click', (event) => {
-        event.preventDefault();
-        animation?.cancel();
-
-        const wasOpen = detail.open;
-        if (!wasOpen) detail.open = true;
-
-        const fullHeight = `${body.scrollHeight}px`;
-        const fullPadding = window.getComputedStyle(body).paddingBottom;
-        const collapsed = { height: '0px', paddingBottom: '0px', opacity: 0 };
-        const expanded = {
-          height: fullHeight,
-          paddingBottom: fullPadding,
-          opacity: 1,
-        };
-
-        body.style.overflow = 'hidden';
-        animation = body.animate(
-          wasOpen ? [expanded, collapsed] : [collapsed, expanded],
-          { duration: 280, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }
-        );
-        animation.onfinish = () => {
-          if (wasOpen) detail.open = false;
-          body.style.overflow = '';
-          animation = null;
-        };
-      });
-    });
-  }
-
   createIcons({ icons });
-  console.log('Please share our tool and share the love!');
-
-  const githubStarsElements = [
-    document.getElementById('github-stars-desktop'),
-    document.getElementById('github-stars-mobile'),
-  ];
-
-  if (
-    githubStarsElements.some((el) => el) &&
-    !__SIMPLE_MODE__ &&
-    !__DISABLE_GITHUB_STARS__
-  ) {
-    fetch('https://api.github.com/repos/alam00000/bentopdf')
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.stargazers_count !== undefined) {
-          const formattedStars = formatStars(data.stargazers_count);
-          githubStarsElements.forEach((el) => {
-            if (el) el.textContent = formattedStars;
-          });
-        }
-      })
-      .catch(() => {
-        githubStarsElements.forEach((el) => {
-          if (el) el.textContent = '-';
-        });
-      });
-  }
 
   // Initialize Shortcuts System
   ShortcutsManager.init();
@@ -1011,8 +1291,10 @@ const init = async () => {
   );
   const resetShortcutsBtn = document.getElementById('reset-shortcuts-btn');
 
-  if (shortcutsTabBtn && preferencesTabBtn) {
-    shortcutsTabBtn.addEventListener('click', () => {
+  const activateSettingsTab = (tab: 'shortcuts' | 'preferences'): void => {
+    if (!shortcutsTabBtn || !preferencesTabBtn) return;
+
+    if (tab === 'shortcuts') {
       shortcutsTabBtn.classList.add('bg-indigo-600', 'text-white');
       shortcutsTabBtn.classList.remove('text-gray-300');
       preferencesTabBtn.classList.remove('bg-indigo-600', 'text-white');
@@ -1022,9 +1304,7 @@ const init = async () => {
       shortcutsTabFooter?.classList.remove('hidden');
       preferencesTabFooter?.classList.add('hidden');
       resetShortcutsBtn?.classList.remove('hidden');
-    });
-
-    preferencesTabBtn.addEventListener('click', () => {
+    } else {
       preferencesTabBtn.classList.add('bg-indigo-600', 'text-white');
       preferencesTabBtn.classList.remove('text-gray-300');
       shortcutsTabBtn.classList.remove('bg-indigo-600', 'text-white');
@@ -1034,22 +1314,25 @@ const init = async () => {
       preferencesTabFooter?.classList.remove('hidden');
       shortcutsTabFooter?.classList.add('hidden');
       resetShortcutsBtn?.classList.add('hidden');
-    });
+    }
+  };
+
+  if (shortcutsTabBtn && preferencesTabBtn) {
+    shortcutsTabBtn.addEventListener('click', () =>
+      activateSettingsTab('shortcuts')
+    );
+    preferencesTabBtn.addEventListener('click', () =>
+      activateSettingsTab('preferences')
+    );
   }
 
   // Full-width toggle functionality
   const fullWidthToggle = document.getElementById(
     'full-width-toggle'
-  ) as HTMLInputElement;
+  ) as HTMLInputElement | null;
   const toolInterface = document.getElementById('tool-interface');
 
-  const savedFullWidth = getStoredItem('fullWidthMode') !== 'false';
-  if (fullWidthToggle) {
-    fullWidthToggle.checked = savedFullWidth;
-    applyFullWidthMode(savedFullWidth);
-  }
-
-  function applyFullWidthMode(enabled: boolean) {
+  const applyFullWidthMode = (enabled: boolean): void => {
     if (toolInterface) {
       if (enabled) {
         toolInterface.classList.remove('max-w-4xl');
@@ -1058,7 +1341,6 @@ const init = async () => {
       }
     }
 
-    // Apply to all page uploaders
     const pageUploaders = document.querySelectorAll(
       '#tool-uploader, #signature-editor'
     );
@@ -1066,7 +1348,6 @@ const init = async () => {
       if (enabled) {
         uploader.classList.remove('max-w-2xl', 'max-w-5xl');
       } else {
-        // Restore original max-width (most are max-w-2xl, add-stamps is max-w-5xl)
         if (
           !uploader.classList.contains('max-w-2xl') &&
           !uploader.classList.contains('max-w-5xl')
@@ -1075,6 +1356,12 @@ const init = async () => {
         }
       }
     });
+  };
+
+  const savedFullWidth = getStoredItem('fullWidthMode') !== 'false';
+  if (fullWidthToggle) {
+    fullWidthToggle.checked = savedFullWidth;
+    applyFullWidthMode(savedFullWidth);
   }
 
   if (fullWidthToggle) {
@@ -1087,15 +1374,9 @@ const init = async () => {
 
   const compactModeToggle = document.getElementById(
     'compact-mode-toggle'
-  ) as HTMLInputElement;
+  ) as HTMLInputElement | null;
 
-  const savedCompactMode = getStoredItem('compactMode') === 'true';
-  if (compactModeToggle) {
-    compactModeToggle.checked = savedCompactMode;
-  }
-  applyCompactMode(savedCompactMode);
-
-  function applyCompactMode(enabled: boolean) {
+  const applyCompactMode = (enabled: boolean): void => {
     if (dom.toolGrid) {
       dom.toolGrid.classList.toggle('compact-mode', enabled);
       dom.toolGrid
@@ -1104,7 +1385,16 @@ const init = async () => {
           (container as HTMLElement).style.maxHeight = 'none';
         });
     }
+    if (pinnedRecentSection) {
+      pinnedRecentSection.classList.toggle('compact-mode', enabled);
+    }
+  };
+
+  const savedCompactMode = getStoredItem('compactMode') === 'true';
+  if (compactModeToggle) {
+    compactModeToggle.checked = savedCompactMode;
   }
+  applyCompactMode(savedCompactMode);
 
   if (compactModeToggle) {
     compactModeToggle.addEventListener('change', (e) => {
@@ -1114,17 +1404,60 @@ const init = async () => {
     });
   }
 
-  // Shortcuts UI Handlers
+  const openSettingsModal = (tab: 'shortcuts' | 'preferences'): void => {
+    if (!dom.shortcutsModal) return;
+    if (tab === 'shortcuts') {
+      renderShortcutsList();
+    }
+    activateSettingsTab(tab);
+    dom.shortcutsModal.classList.remove('hidden');
+    createIcons({ icons });
+  };
+
+  // Search-bar shortcuts button
   if (dom.openShortcutsBtn) {
     dom.openShortcutsBtn.addEventListener('click', () => {
-      renderShortcutsList();
-      dom.shortcutsModal.classList.remove('hidden');
+      openSettingsModal('shortcuts');
     });
+  }
+
+  // Navbar settings gear button
+  const navSettingsBtn = document.getElementById('nav-settings-btn');
+  if (navSettingsBtn) {
+    navSettingsBtn.addEventListener('click', () => {
+      if (dom.shortcutsModal) {
+        openSettingsModal('preferences');
+      } else {
+        const homeHref =
+          document
+            .querySelector<HTMLAnchorElement>('#nav-brand a')
+            ?.getAttribute('href') || 'index.html';
+        const separator = homeHref.includes('?') ? '&' : '?';
+        window.location.href = `${homeHref}${separator}settings=preferences`;
+      }
+    });
+  }
+
+  // Auto-open settings modal if navigated from a tool subpage
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedSettings = urlParams.get('settings');
+  if (
+    dom.shortcutsModal &&
+    (requestedSettings === 'preferences' || requestedSettings === 'shortcuts')
+  ) {
+    openSettingsModal(requestedSettings);
+    urlParams.delete('settings');
+    const cleanQuery = urlParams.toString();
+    const cleanUrl =
+      window.location.pathname +
+      (cleanQuery ? `?${cleanQuery}` : '') +
+      window.location.hash;
+    window.history.replaceState({}, '', cleanUrl);
   }
 
   if (dom.closeShortcutsModalBtn) {
     dom.closeShortcutsModalBtn.addEventListener('click', () => {
-      dom.shortcutsModal.classList.add('hidden');
+      dom.shortcutsModal?.classList.add('hidden');
     });
   }
 
@@ -1132,10 +1465,24 @@ const init = async () => {
   if (dom.shortcutsModal) {
     dom.shortcutsModal.addEventListener('click', (e) => {
       if (e.target === dom.shortcutsModal) {
-        dom.shortcutsModal.classList.add('hidden');
+        dom.shortcutsModal?.classList.add('hidden');
       }
     });
   }
+
+  // Close settings modal on Escape (unless capturing shortcut input)
+  window.addEventListener('keydown', (e) => {
+    if (
+      e.key === 'Escape' &&
+      dom.shortcutsModal &&
+      !dom.shortcutsModal.classList.contains('hidden')
+    ) {
+      const active = document.activeElement;
+      if (!active || !active.classList.contains('shortcut-input')) {
+        dom.shortcutsModal.classList.add('hidden');
+      }
+    }
+  });
 
   if (dom.resetShortcutsBtn) {
     dom.resetShortcutsBtn.addEventListener('click', async () => {
@@ -1167,8 +1514,8 @@ const init = async () => {
         const file = (e.target as HTMLInputElement).files?.[0];
         if (file) {
           const reader = new FileReader();
-          reader.onload = async (e) => {
-            const content = e.target?.result as string;
+          reader.onload = async (loadEvent) => {
+            const content = loadEvent.target?.result as string;
             if (ShortcutsManager.importSettings(content)) {
               renderShortcutsList();
               await showWarningModal(
@@ -1194,6 +1541,7 @@ const init = async () => {
   if (dom.shortcutSearch) {
     dom.shortcutSearch.addEventListener('input', (e) => {
       const term = (e.target as HTMLInputElement).value.toLowerCase();
+      if (!dom.shortcutsList) return;
       const sections = dom.shortcutsList.querySelectorAll('.category-section');
 
       sections.forEach((section) => {
@@ -1219,55 +1567,30 @@ const init = async () => {
     });
   }
 
-  // Reserved shortcuts that commonly conflict with browser/OS functions
   const RESERVED_SHORTCUTS: Record<string, { mac?: string; windows?: string }> =
     {
-      'mod+w': { mac: trText('Closes tab'), windows: trText('Closes tab') },
-      'mod+t': {
-        mac: trText('Opens new tab'),
-        windows: trText('Opens new tab'),
-      },
-      'mod+n': {
-        mac: trText('Opens new window'),
-        windows: trText('Opens new window'),
-      },
+      'mod+w': { mac: 'Closes tab', windows: 'Closes tab' },
+      'mod+t': { mac: 'Opens new tab', windows: 'Opens new tab' },
+      'mod+n': { mac: 'Opens new window', windows: 'Opens new window' },
       'mod+shift+n': {
-        mac: trText('Opens incognito window'),
-        windows: trText('Opens incognito window'),
+        mac: 'Opens incognito window',
+        windows: 'Opens incognito window',
       },
-      'mod+q': { mac: trText('Quits application (cannot be overridden)') },
-      'mod+m': { mac: trText('Minimizes window') },
-      'mod+h': { mac: trText('Hides window') },
-      'mod+r': { mac: trText('Reloads page'), windows: trText('Reloads page') },
-      'mod+shift+r': {
-        mac: trText('Hard reloads page'),
-        windows: trText('Hard reloads page'),
-      },
-      'mod+l': {
-        mac: trText('Focuses address bar'),
-        windows: trText('Focuses address bar'),
-      },
-      'mod+d': {
-        mac: trText('Bookmarks page'),
-        windows: trText('Bookmarks page'),
-      },
+      'mod+q': { mac: 'Quits application (cannot be overridden)' },
+      'mod+m': { mac: 'Minimizes window' },
+      'mod+h': { mac: 'Hides window' },
+      'mod+r': { mac: 'Reloads page', windows: 'Reloads page' },
+      'mod+shift+r': { mac: 'Hard reloads page', windows: 'Hard reloads page' },
+      'mod+l': { mac: 'Focuses address bar', windows: 'Focuses address bar' },
+      'mod+d': { mac: 'Bookmarks page', windows: 'Bookmarks page' },
       'mod+shift+t': {
-        mac: trText('Reopens closed tab'),
-        windows: trText('Reopens closed tab'),
+        mac: 'Reopens closed tab',
+        windows: 'Reopens closed tab',
       },
-      'mod+shift+w': {
-        mac: trText('Closes window'),
-        windows: trText('Closes window'),
-      },
-      'mod+tab': {
-        mac: trText('Switches tabs'),
-        windows: trText('Switches apps'),
-      },
-      'alt+f4': { windows: trText('Closes window') },
-      'ctrl+tab': {
-        mac: trText('Switches tabs'),
-        windows: trText('Switches tabs'),
-      },
+      'mod+shift+w': { mac: 'Closes window', windows: 'Closes window' },
+      'mod+tab': { mac: 'Switches tabs', windows: 'Switches apps' },
+      'alt+f4': { windows: 'Closes window' },
+      'ctrl+tab': { mac: 'Switches tabs', windows: 'Switches tabs' },
     };
 
   function getReservedShortcutWarning(
@@ -1301,7 +1624,12 @@ const init = async () => {
       }
 
       dom.warningTitle.textContent = title;
-      dom.warningMessage.innerHTML = sanitizeTranslationHtml(message);
+      const sanitized = DOMPurify.sanitize(message, {
+        ALLOWED_TAGS: ['strong', 'em', 'br', 'b', 'i'],
+        ALLOWED_ATTR: [],
+      });
+      const parsed = new DOMParser().parseFromString(sanitized, 'text/html');
+      dom.warningMessage.replaceChildren(...Array.from(parsed.body.childNodes));
       dom.warningModal.classList.remove('hidden');
       dom.warningModal.classList.add('flex');
 
@@ -1333,7 +1661,6 @@ const init = async () => {
       dom.warningConfirmBtn.addEventListener('click', handleConfirm);
       dom.warningCancelBtn.addEventListener('click', handleCancel);
 
-      // Close on backdrop click
       dom.warningModal.addEventListener(
         'click',
         (e) => {
@@ -1350,18 +1677,9 @@ const init = async () => {
     });
   }
 
-  function getToolId(tool: { id?: string; href?: string }): string {
-    if (tool.id) return tool.id;
-    if (tool.href) {
-      const match = tool.href.match(/\/([^/]+)\.html$/);
-      return match ? match[1] : tool.href;
-    }
-    return 'unknown';
-  }
-
   function renderShortcutsList() {
     if (!dom.shortcutsList) return;
-    dom.shortcutsList.innerHTML = '';
+    dom.shortcutsList.textContent = '';
 
     const allShortcuts = ShortcutsManager.getAllShortcuts();
     const isMac = navigator.userAgent.toUpperCase().includes('MAC');
@@ -1429,9 +1747,13 @@ const init = async () => {
         input.readOnly = true;
 
         const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
         clearBtn.className =
           'absolute -right-2 -top-2 bg-gray-700 hover:bg-red-600 text-white rounded-full p-0.5 hidden group-hover:block shadow-sm';
-        clearBtn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
+        const clearIcon = document.createElement('i');
+        clearIcon.setAttribute('data-lucide', 'x');
+        clearIcon.className = 'w-3 h-3';
+        clearBtn.appendChild(clearIcon);
         if (currentShortcut) {
           right.classList.add('group');
         }
@@ -1453,13 +1775,11 @@ const init = async () => {
           }
 
           const keys: string[] = [];
-          // On Mac: metaKey = Command, ctrlKey = Control
-          // On Windows/Linux: metaKey is rare, ctrlKey = Ctrl
           if (isMac) {
-            if (e.metaKey) keys.push('mod'); // Command on Mac
-            if (e.ctrlKey) keys.push('ctrl'); // Control on Mac (separate from Command)
+            if (e.metaKey) keys.push('mod');
+            if (e.ctrlKey) keys.push('ctrl');
           } else {
-            if (e.ctrlKey || e.metaKey) keys.push('mod'); // Ctrl on Windows/Linux
+            if (e.ctrlKey || e.metaKey) keys.push('mod');
           }
           if (e.altKey) keys.push('alt');
           if (e.shiftKey) keys.push('shift');
@@ -1477,7 +1797,6 @@ const init = async () => {
           const isModifier = ['control', 'shift', 'alt', 'meta'].includes(key);
           const isDeadKey = key === 'dead' || key.startsWith('dead');
 
-          // Ignore dead keys (used for accented characters on Mac with Option key)
           if (isDeadKey) {
             input.value = formatShortcutDisplay(
               ShortcutsManager.getShortcut(toolId) || '',
@@ -1499,7 +1818,7 @@ const init = async () => {
 
             if (existingToolId && existingToolId !== toolId) {
               const existingTool = allTools.find(
-                (t) => getToolId(t) === existingToolId
+                (tItem) => getToolId(tItem) === existingToolId
               );
               const existingToolName = existingTool?.name || existingToolId;
               const displayCombo = formatShortcutDisplay(combo, isMac);
@@ -1513,9 +1832,9 @@ const init = async () => {
 
               await showWarningModal(
                 t('settings.warnings.alreadyInUse'),
-                `<strong>${escapeHtml(displayCombo)}</strong> ${t('settings.warnings.assignedTo')}<br><br>` +
+                `<strong>${escapeHtml(displayCombo)}</strong> ${escapeHtml(t('settings.warnings.assignedTo'))}<br><br>` +
                   `<em>"${escapeHtml(translatedToolName)}"</em><br><br>` +
-                  t('settings.warnings.chooseDifferent'),
+                  escapeHtml(t('settings.warnings.chooseDifferent')),
                 false
               );
 
@@ -1533,14 +1852,13 @@ const init = async () => {
               const displayCombo = formatShortcutDisplay(combo, isMac);
               const shouldProceed = await showWarningModal(
                 t('settings.warnings.reserved'),
-                `<strong>${escapeHtml(displayCombo)}</strong> ${t('settings.warnings.commonlyUsed')}<br><br>` +
+                `<strong>${escapeHtml(displayCombo)}</strong> ${escapeHtml(t('settings.warnings.commonlyUsed'))}<br><br>` +
                   `"<em>${escapeHtml(reservedWarning)}</em>"<br><br>` +
-                  `${t('settings.warnings.unreliable')}<br><br>` +
-                  t('settings.warnings.useAnyway')
+                  `${escapeHtml(t('settings.warnings.unreliable'))}<br><br>` +
+                  escapeHtml(t('settings.warnings.useAnyway'))
               );
 
               if (!shouldProceed) {
-                // Revert display
                 input.value = formatShortcutDisplay(
                   ShortcutsManager.getShortcut(toolId) || '',
                   isMac
@@ -1552,16 +1870,7 @@ const init = async () => {
             }
 
             ShortcutsManager.setShortcut(toolId, combo);
-            // Re-render to update all inputs (show conflicts in real-time)
             renderShortcutsList();
-          }
-        };
-
-        input.onkeyup = (e) => {
-          // If the user releases a modifier without pressing a main key, revert to saved
-          const key = e.key.toLowerCase();
-          if (['control', 'shift', 'alt', 'meta'].includes(key)) {
-            const currentSaved = ShortcutsManager.getShortcut(toolId);
           }
         };
 
@@ -1586,7 +1895,7 @@ const init = async () => {
       });
 
       if (hasTools) {
-        dom.shortcutsList.appendChild(section);
+        dom.shortcutsList?.appendChild(section);
       }
     });
 

@@ -1,5 +1,5 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import {
   downloadFile,
   readFileAsArrayBuffer,
@@ -13,7 +13,7 @@ import type { PyMuPDFInstance } from '@/types';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -52,10 +52,7 @@ onPageReady(() => {
 
         const metaSpan = document.createElement('div');
         metaSpan.className = 'text-xs text-gray-400';
-        metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-          size: formatBytes(file.size),
-          loadingPageCount: t('common.loadingPageCount'),
-        });
+        metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`;
 
         infoContainer.append(nameSpan, metaSpan);
 
@@ -74,16 +71,10 @@ onPageReady(() => {
         try {
           const arrayBuffer = await readFileAsArrayBuffer(file);
           const pdfDoc = await getPDFDocument({ data: arrayBuffer }).promise;
-          metaSpan.textContent = trText('{{size}} • {{numPages}} pages', {
-            size: formatBytes(file.size),
-            numPages: pdfDoc.numPages,
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdfDoc.numPages} pages`;
         } catch (error) {
           console.error('Error loading PDF:', error);
-          metaSpan.textContent = trText(
-            '{{size}} • Could not load page count',
-            { size: formatBytes(file.size) }
-          );
+          metaSpan.textContent = `${formatBytes(file.size)} • Could not load page count`;
         }
       }
 
@@ -125,9 +116,7 @@ onPageReady(() => {
 
       if (total === 1) {
         const file = state.files[0];
-        showLoader(
-          trText('Extracting {{name}} for AI...', { name: file.name })
-        );
+        showLoader(`Extracting ${file.name} for AI...`);
 
         const llamaDocs = await (pymupdf as PyMuPDFInstance).pdfToLlamaIndex(
           file
@@ -155,11 +144,7 @@ onPageReady(() => {
           try {
             const file = state.files[fi];
             showLoader(
-              trText('Extracting {{name}} for AI ({{n}}/{{total}})...', {
-                name: file.name,
-                n: completed + 1,
-                total,
-              })
+              `Extracting ${file.name} for AI (${completed + 1}/${total})...`
             );
 
             const llamaDocs = await (
@@ -187,20 +172,14 @@ onPageReady(() => {
         if (failed === 0) {
           showAlert(
             'Extraction Complete',
-            trText(
-              'Successfully extracted {{completed}} PDF(s) for AI/LLM use.',
-              { completed }
-            ),
+            `Successfully extracted ${completed} PDF(s) for AI/LLM use.`,
             'success',
             () => resetState()
           );
         } else {
           showAlert(
             'Extraction Partial',
-            trText('Extracted {{completed}} PDF(s), failed {{failed}}.', {
-              completed,
-              failed,
-            }),
+            `Extracted ${completed} PDF(s), failed ${failed}.`,
             'warning',
             () => resetState()
           );
@@ -210,9 +189,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during extraction. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during extraction. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

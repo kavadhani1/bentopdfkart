@@ -5,12 +5,10 @@ import { createIcons, icons } from 'lucide';
 import { parseEmailFile, renderEmailToHtml } from './email-to-pdf.js';
 import { loadPyMuPDF } from '../utils/pymupdf-loader.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 const EXTENSIONS = ['.eml', '.msg'];
 const TOOL_NAME = 'Email';
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
@@ -89,10 +87,7 @@ onPageReady(() => {
       if (state.files.length === 0) {
         showAlert(
           'No Files',
-          trText(
-            'Please select at least one {{TOOL_NAME}} file (.eml or .msg).',
-            { TOOL_NAME }
-          )
+          `Please select at least one ${TOOL_NAME} file (.eml or .msg).`
         );
         return;
       }
@@ -117,7 +112,7 @@ onPageReady(() => {
 
       if (state.files.length === 1) {
         const originalFile = state.files[0];
-        showLoader(trText('Parsing {{name}}...', { name: originalFile.name }));
+        showLoader(`Parsing ${originalFile.name}...`);
 
         const email = await parseEmailFile(originalFile);
 
@@ -149,9 +144,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText('Successfully converted {{name}} to PDF.', {
-            name: originalFile.name,
-          }),
+          `Successfully converted ${originalFile.name} to PDF.`,
           'success',
           () => resetState()
         );
@@ -163,11 +156,7 @@ onPageReady(() => {
         for (let i = 0; i < state.files.length; i++) {
           const file = state.files[i];
           showLoader(
-            trText('Converting {{n}}/{{length}}: {{name}}...', {
-              n: i + 1,
-              length: state.files.length,
-              name: file.name,
-            })
+            `Converting ${i + 1}/${state.files.length}: ${file.name}...`
           );
 
           try {
@@ -208,10 +197,7 @@ onPageReady(() => {
 
         showAlert(
           'Conversion Complete',
-          trText(
-            'Successfully converted {{length}} {{TOOL_NAME}} file(s) to PDF.',
-            { length: state.files.length, TOOL_NAME }
-          ),
+          `Successfully converted ${state.files.length} ${TOOL_NAME} file(s) to PDF.`,
           'success',
           () => resetState()
         );
@@ -221,9 +207,7 @@ onPageReady(() => {
       hideLoader();
       showAlert(
         'Error',
-        trText('An error occurred during conversion. Error: {{error}}', {
-          error: e instanceof Error ? e.message : String(e),
-        })
+        `An error occurred during conversion. Error: ${e instanceof Error ? e.message : String(e)}`
       );
     }
   };

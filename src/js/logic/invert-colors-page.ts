@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { createIcons, icons } from 'lucide';
 import { showAlert, showLoader, hideLoader } from '../ui.js';
 import { downloadFile, formatBytes, getPDFDocument } from '../utils/helpers.js';
@@ -7,13 +8,15 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { InvertColorsState } from '@/types';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { loadPdfDocument } from '../utils/load-pdf-document.js';
-import '../utils/setup-pdf-worker.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
 
 const pageState: InvertColorsState = { file: null, pdfDoc: null };
 
-onPageReady(initializePage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
+}
 
 function initializePage() {
   createIcons({ icons });
@@ -91,10 +94,7 @@ function updateFileDisplay() {
   nameSpan.textContent = pageState.file.name;
   const metaSpan = document.createElement('div');
   metaSpan.className = 'text-xs text-gray-400';
-  metaSpan.textContent = trText('{{size}} • {{getPageCount}} pages', {
-    size: formatBytes(pageState.file.size),
-    getPageCount: pageState.pdfDoc.getPageCount(),
-  });
+  metaSpan.textContent = `${formatBytes(pageState.file.size)} • ${pageState.pdfDoc.getPageCount()} pages`;
   infoContainer.append(nameSpan, metaSpan);
   const removeBtn = document.createElement('button');
   removeBtn.className = 'ml-4 text-red-400 hover:text-red-300 flex-shrink-0';
@@ -127,12 +127,7 @@ async function invertColors() {
     const pdfjsDoc = await getPDFDocument({ data: pdfBytes }).promise;
 
     for (let i = 1; i <= pdfjsDoc.numPages; i++) {
-      showLoader(
-        trText('Processing page {{i}} of {{numPages}}...', {
-          i,
-          numPages: pdfjsDoc.numPages,
-        })
-      );
+      showLoader(`Processing page ${i} of ${pdfjsDoc.numPages}...`);
       const page = await pdfjsDoc.getPage(i);
       const viewport = page.getViewport({ scale: 1.5 });
       const canvas = document.createElement('canvas');

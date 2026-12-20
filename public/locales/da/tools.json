@@ -1,6 +1,5 @@
 {
   "categories": {
-    "favorites": "Favoritter",
     "popularTools": "Populære værktøjer",
     "editAnnotate": "Rediger og annotér",
     "convertToPdf": "Konverter til PDF",
@@ -11,168 +10,50 @@
     "input": "Input",
     "output": "Output"
   },
-  "favorites": {
-    "add": "Føj til favoritter",
-    "remove": "Fjern fra favoritter",
-    "hintLabel": "Tip",
-    "hint": "Tryk og hold på et værktøj for at føje det til dine favoritter.",
-    "hideHint": "Skjul tip"
-  },
   "convertToPdf": "Konvertér til PDF",
   "pdfMultiTool": {
-    "name": "PDF-multiværktøj",
+    "name": "PDF Multi-værktøj",
     "subtitle": "Flet, opdel, organisér, slet, roter, tilføj tomme sider, udtræk og duplikér i én samlet grænseflade."
   },
   "mergePdf": {
     "name": "Flet PDF",
     "subtitle": "Kombinér flere PDF’er til én fil. Bevarer bogmærker.",
     "retainPageLabels": "Behold de oprindelige sideetiketter fra hver fil",
-    "retainPageLabelsHint": "Fra (standard): den sammenflettede PDF bruger naturlig sidenummerering 1–N. Til: hver fils oprindelige sideetiketter bevares (kan give dublerede etiketter).",
-    "removeDuplicateFonts": "Fjern dublerede skrifttyper",
-    "alert": {
-      "thumbnailError": "Kunne ikke gengive sideminiaturer",
-      "noSelection": "Ingen filer eller sider er valgt til fletning.",
-      "mergeSuccess": "PDF'erne blev flettet!",
-      "mergeFailed": "Kunne ikke flette PDF'erne.",
-      "mergeError": "Kunne ikke flette PDF'erne. Kontrollér, at alle filer er gyldige og ikke adgangskodebeskyttede.",
-      "workerError": "Der opstod en uventet fejl i flettefunktionen.",
-      "loadError": "En eller flere PDF-filer kunne ikke indlæses"
-    },
-    "loader": {
-      "renderingPreviews": "Gengiver sideeksempler...",
-      "merging": "Fletter PDF'er...",
-      "loadingDocuments": "Indlæser PDF-dokumenter..."
-    }
+    "retainPageLabelsHint": "Fra (standard): den sammenflettede PDF bruger naturlig sidenummerering 1–N. Til: hver fils oprindelige sideetiketter bevares (kan give dublerede etiketter)."
   },
   "splitPdf": {
     "name": "Opdel PDF",
     "subtitle": "Udtræk et sideinterval til en ny PDF."
   },
   "compressPdf": {
-    "name": "Komprimer PDF",
-    "subtitle": "Reducer filstørrelsen på din PDF."
+    "name": "Komprimér PDF",
+    "subtitle": "Reducer filstørrelsen på din PDF.",
+    "algorithmLabel": "Komprimeringsalgoritme",
+    "condense": "Kondenser (anbefalet)",
+    "photon": "Photon (til billedtunge PDF’er)",
+    "condenseInfo": "Kondenser bruger avanceret komprimering: fjerner overflødigt indhold, optimerer billeder, udvælger skrifttyper. Bedst til de fleste PDF’er.",
+    "photonInfo": "Photon konverterer sider til billeder. Bruges til billedtunge eller scannede PDF’er.",
+    "photonWarning": "Advarsel: Tekst bliver ikke valgbar, og links holder op med at virke.",
+    "levelLabel": "Komprimeringsniveau",
+    "light": "Let (bevar kvalitet)",
+    "balanced": "Balanceret (anbefalet)",
+    "aggressive": "Aggressiv (mindre filer)",
+    "extreme": "Ekstrem (maksimal komprimering)",
+    "grayscale": "Konverter til gråtoner",
+    "grayscaleHint": "Reducerer filstørrelsen ved at fjerne farveinformation",
+    "customSettings": "Brugerdefinerede indstillinger",
+    "customSettingsHint": "Finjustér komprimeringsparametre:",
+    "outputQuality": "Outputkvalitet",
+    "resizeImagesTo": "Skalér billeder til",
+    "onlyProcessAbove": "Behandl kun over",
+    "removeMetadata": "Fjern metadata",
+    "subsetFonts": "Delvis skrifttypeindlæsning (fjern ubrugte tegn)",
+    "removeThumbnails": "Fjern indlejrede miniaturer",
+    "compressButton": "Komprimér PDF"
   },
   "pdfEditor": {
     "name": "PDF-editor",
     "subtitle": "Annotér, fremhæv, redigér, kommentér, tilføj former/billeder, søg og vis PDF’er."
-  },
-  "editPdfText": {
-    "name": "Redigér PDF-tekst",
-    "subtitle": "Klik på et hvilket som helst afsnit, og redigér det direkte med live-ombrydning, skrifttyper og formatering.",
-    "saved": "PDF blev gemt! ({{size}} KB)",
-    "failedToLoad": "PDF-teksteditoren kunne ikke indlæses.",
-    "loadingFonts": "Indlæser skrifttyper...",
-    "fontsUnavailable": "En skrifttype, der er nødvendig for nogle tegn, kunne ikke downloades. Tjek din forbindelse, og prøv igen, ellers vises disse tegn muligvis ikke korrekt i den gemte PDF.",
-    "howToUpload": "Upload PDF",
-    "howToClick": "Klik på et afsnit",
-    "howToRestyle": "Giv alt ny stil",
-    "relatedPdfEditor": "Kommentér og markér PDF-filer",
-    "relatedSignPdf": "Tegn, skriv eller upload en underskrift",
-    "relatedWatermark": "Stempl tekst eller billeder",
-    "relatedStamps": "Placer stempler på sider",
-    "relatedCompress": "Reducer filstørrelsen",
-    "relatedOrganizeName": "Organiser PDF",
-    "relatedOrganize": "Omarranger og administrer sider",
-    "open": "Åbn",
-    "export": "Eksportér",
-    "filterAll": "Alle",
-    "filterText": "Tekst",
-    "filterImages": "Billeder",
-    "filterShapes": "Former",
-    "addText": "Tilføj tekst",
-    "langAuto": "Automatisk",
-    "change": "Skift",
-    "ignore": "Ignorér",
-    "next": "Næste",
-    "replace": "Erstat",
-    "replaceAll": "Erstat alle",
-    "emptyState": "Åbn en PDF for at redigere dens tekst, billeder og former.",
-    "choosePdf": "Vælg en PDF…",
-    "font": "Skrifttype",
-    "systemFonts": "Systemskrifttyper",
-    "color": "Farve",
-    "alignment": "Justering",
-    "style": "Stil",
-    "lists": "Lister",
-    "outline": "Kontur",
-    "spacing": "Afstand",
-    "direction": "Retning",
-    "dirAuto": "Automatisk",
-    "pathStroke": "Stikontur",
-    "tipBackToUpload": "Tilbage til upload",
-    "tipOpenAnotherPdf": "Åbn en anden PDF",
-    "tipExportS": "Eksportér (⌘S)",
-    "tipUndoZ": "Fortryd (⌘Z)",
-    "tipRedoZ": "Gentag (⇧⌘Z)",
-    "tipFileDetails": "Filoplysninger",
-    "tipEditExistingContent": "Rediger eksisterende indhold",
-    "tipWhatTheEditToolTouchesNarrowTheScopeOnBus": "Hvad Rediger-værktøjet berører: begræns omfanget på travle sider",
-    "tipClickThePageToAddATextBox": "Klik på siden for at tilføje et tekstfelt",
-    "tipSpellCheckLanguage": "Sprog for stavekontrol",
-    "tipFindAndReplace": "Søg og erstat",
-    "tipAddAnImage": "Tilføj et billede",
-    "tipCopyThisPageSTextInReadingOrder": "Kopiér sidens tekst i læserækkefølge",
-    "tipCheckTheSpellingOfThisPage": "Kontrollér stavningen på denne side",
-    "tipShowOrHideTheFormatPanel": "Vis eller skjul formatpanelet",
-    "phReplaceWith": "Erstat med",
-    "tipAddToYourDictionary": "Føj til ordbogen",
-    "tipClose": "Luk",
-    "phFind": "Søg",
-    "tipPreviousMatch": "Forrige match",
-    "tipNextMatch": "Næste match",
-    "tipRotateLeft90": "Rotér 90° mod venstre",
-    "tipRotateRight90": "Rotér 90° mod højre",
-    "tipFlipHorizontal": "Vend vandret",
-    "tipFlipVertical": "Vend lodret",
-    "tipReplaceThisImageKeepingItsPlacement": "Erstat dette billede, og behold placeringen",
-    "tipAlternateTextForAccessibilityTaggedPdfs": "Alternativ tekst til tilgængelighed (taggede PDF-filer)",
-    "tipBringToFront": "Placer forrest",
-    "tipSendToBack": "Placer bagerst",
-    "tipDuplicate": "Dublér",
-    "tipDelete": "Slet",
-    "tipAlignLeftEdges": "Justér venstre kanter",
-    "tipAlignHorizontalCenters": "Centrér vandret",
-    "tipAlignRightEdges": "Justér højre kanter",
-    "tipAlignTops": "Justér øverste kanter",
-    "tipAlignVerticalCenters": "Centrér lodret",
-    "tipAlignBottoms": "Justér nederste kanter",
-    "tipDistributeHorizontally": "Fordel vandret",
-    "tipDistributeVertically": "Fordel lodret",
-    "tipFontSize": "Skriftstørrelse",
-    "tipListFontsInstalledOnThisDeviceChromium": "Vis skrifttyper installeret på denne enhed (Chromium)",
-    "tipCustomTextColor": "Tilpasset tekstfarve",
-    "tipAlignLeft": "Justér til venstre",
-    "tipAlignCenter": "Centrér",
-    "tipAlignRight": "Justér til højre",
-    "tipJustify": "Lige margener",
-    "tipBold": "Fed",
-    "tipItalic": "Kursiv",
-    "tipUnderline": "Understreget",
-    "tipStrikethrough": "Gennemstreget",
-    "tipSuperscript": "Hævet skrift",
-    "tipSubscript": "Sænket skrift",
-    "tipToggleBulletedItem": "Slå punktopstilling til/fra",
-    "tipToggleNumberedItem": "Slå nummereret punkt til/fra",
-    "tipNumberedListMarkerStyle": "Markeringstype for nummererede lister",
-    "tipDecreaseListIndentTab": "Formindsk indrykning (⇧Tab)",
-    "tipIncreaseListIndentTab": "Forøg indrykning (Tab)",
-    "tipTextOutlineColor": "Farve på tekstkontur",
-    "tipOutlineWidth0None": "Konturbredde (0 = ingen)",
-    "tipFromContent": "Fra indhold",
-    "tipLeftToRight": "Venstre mod højre",
-    "tipRightToLeft": "Højre mod venstre",
-    "tipStrokeColor": "Stregfarve",
-    "tipStrokeWidth": "Stregbredde",
-    "tipZoomPresets": "Zoomforudindstillinger",
-    "tipZoomOut": "Zoom ud",
-    "tipZoomIn": "Zoom ind",
-    "tipFitPage": "Tilpas side",
-    "tipPreviousPage": "Forrige side",
-    "tipTypeAPageNumberAndPressEnter": "Skriv et sidetal, og tryk på Enter",
-    "tipNextPage": "Næste side",
-    "tipDocumentProperties": "Dokumentegenskaber",
-    "tipHideBar": "Skjul bjælke",
-    "tipShowBar": "Vis bjælke"
   },
   "jpgToPdf": {
     "name": "JPG til PDF",
@@ -518,8 +399,7 @@
       "noFile": "Ingen fil",
       "noFileExplanation": "Upload venligst en PDF-fil først.",
       "conversionSuccess": "PDF konverteret til TIFF!",
-      "conversionError": "Kunne ikke konvertere PDF til TIFF. Filen kan være beskadiget.",
-      "conversionOutOfMemory": "Browseren løb tør for hukommelse under konverteringen. Prøv en lavere DPI, eller fjern markeringen ved flersidet TIFF for at konvertere én side ad gangen."
+      "conversionError": "Kunne ikke konvertere PDF til TIFF. Filen kan være beskadiget."
     }
   },
   "pdfToCbz": {
@@ -633,51 +513,6 @@
     "subtitle": "Flet PDF’er ved at skifte mellem sider fra hver fil. Bevarer bogmærker.",
     "retainPageLabels": "Behold de oprindelige sideetiketter fra hver fil",
     "retainPageLabelsHint": "Fra (standard): den sammenflettede PDF bruger naturlig sidenummerering 1–N. Til: hver fils oprindelige sideetiketter bevares (kan give dublerede etiketter)."
-  },
-  "duplexCollate": {
-    "name": "Sortér dupleks-scanning",
-    "subtitle": "Omarrangér en PDF, der er scannet i to blokke (først alle forsider, derefter alle bagsider), til den rigtige for-/bagsiderækkefølge.",
-    "totalPagesLabel": "Sider i alt:",
-    "splitAfterPageLabel": "Opdel efter side",
-    "splitAfterPagePlaceholder": "f.eks. 50",
-    "backBlockOrderLabel": "Rækkefølge for bagsideblok",
-    "backBlockReverseOption": "Vend bagsideblokken om (almindeligt ved vendt stak)",
-    "backBlockKeepOption": "Behold bagsideblokken, som den er",
-    "autoSplitButton": "Find opdeling automatisk (halvdelen)",
-    "exportGroupedLabel": "Eksportér grupperede filer efter det oprindelige dokuments længde",
-    "pagesPerDocumentLabel": "Sider pr. oprindeligt dokument",
-    "groupedHelp": "Når det er slået til, er resultatet en ZIP-fil med én PDF pr. grupperet dokument.",
-    "collateButton": "Sortér PDF",
-    "invalidFileTitle": "Ugyldig fil",
-    "invalidFileMessage": "Vælg en PDF-fil.",
-    "loadingPdf": "Indlæser PDF...",
-    "loadErrorMessage": "PDF-filen kunne ikke indlæses.",
-    "fileMeta": "{{size}} - {{count}} sider",
-    "oddPageWarning": "Ulige sidetal ({{count}}). En dupleks-scanning bør have et lige antal sider; der mangler måske en side, eller der er en for meget.",
-    "previewSummary": "Forsideblok: {{frontCount}} side(r), bagsideblok: {{backCount}} side(r). Resultat: {{outputCount}} side(r) i for-/bagsiderækkefølge.",
-    "previewMismatchWarning": "For- og bagsideblokkene har forskellig længde ({{frontCount}} forsider mod {{backCount}} bagsider). De {{extraCount}} overskydende side(r) i den længste blok tilføjes uden makker til sidst.",
-    "missingFileTitle": "Manglende fil",
-    "missingFileMessage": "Upload en PDF med mindst 2 sider, før du behandler den.",
-    "invalidSplitTitle": "Ugyldigt opdelingspunkt",
-    "invalidSplitMessage": "Opdelingspunktet skal ligge mellem side 1 og side {{maxSplit}}.",
-    "unevenConfirmTitle": "Ulige blokke",
-    "unevenConfirmMessage": "Forsideblokken har {{frontCount}} side(r), og bagsideblokken har {{backCount}} side(r).\nDet betyder som regel, at en side er scannet to gange eller mangler.\n\nDe {{extraCount}} side(r) uden makker tilføjes til sidst.\n\nVil du fortsætte alligevel?",
-    "invalidGroupTitle": "Ugyldig gruppestørrelse",
-    "invalidGroupMessage": "Angiv et gyldigt antal sider pr. oprindeligt dokument.",
-    "collatingLoader": "Sorterer dupleks-scanning...",
-    "successMessage": "Den sorterede PDF blev oprettet.",
-    "successGroupedMessage": "Sortering fuldført. Der blev oprettet {{fileCount}} grupperede filer.",
-    "processErrorMessage": "PDF'en kunne ikke sorteres.",
-    "howItWorksStep1Title": "Upload scanningen",
-    "howItWorksStep1": "Slip den ene PDF, der indeholder alle forsider efterfulgt af alle bagsider.",
-    "howItWorksStep2Title": "Angiv opdelingspunktet",
-    "howItWorksStep2": "Markér, hvor forsideblokken slutter, og vælg, om bagsideblokken skal vendes om.",
-    "howItWorksStep3Title": "Sortér og download",
-    "howItWorksStep3": "Du får én PDF med sammenflettede sider eller en ZIP-fil med en separat fil pr. oprindeligt dokument.",
-    "faqOddPagesQuestion": "Hvad hvis min scanning har et ulige antal sider?",
-    "faqOddPagesAnswer": "En dupleks-scanning bør have et lige antal sider. Hvis den ikke har det, er en side sandsynligvis scannet to gange eller sprunget over. Værktøjet advarer dig før behandlingen, og sider uden makker tilføjes til sidst, så intet går tabt.",
-    "faqBackOrderQuestion": "Hvorfor skulle jeg beholde bagsideblokken, som den er?",
-    "faqBackOrderAnswer": "Det afhænger af, hvordan stakken blev lagt i ved anden kørsel. Hvis hele stakken vendes, kommer bagsiderne i omvendt rækkefølge, hvilket er standardindstillingen. Hvis din scanner leverede dem i samme rækkefølge som forsiderne, så vælg at beholde blokken, som den er."
   },
   "addAttachments": {
     "name": "Tilføj vedhæftninger",
@@ -809,10 +644,10 @@
   },
   "decryptPdf": {
     "name": "Dekryptér PDF",
-    "subtitle": "Fjern adgangskoden fra en PDF, så den kan åbnes frit. Kræver den nuværende adgangskode."
+    "subtitle": "Fjern adgangskodebeskyttelse."
   },
   "flattenPdf": {
-    "name": "Fladgør PDF",
+    "name": "Flatten PDF",
     "subtitle": "Gør formularfelter og annotationer ikke-redigerbare."
   },
   "removeMetadata": {
@@ -849,7 +684,7 @@
   },
   "excelToPdf": {
     "name": "Excel til PDF",
-    "subtitle": "Konverter Excel-regneark (XLSX, XLS, ODS, CSV) til PDF. Understøtter flere filer.",
+    "subtitle": "Konverter Excel-filer (XLSX, XLS, ODS, CSV) til PDF.",
     "acceptedFormats": "XLSX, XLS, ODS, CSV-filer",
     "convertButton": "Konverter til PDF"
   },
@@ -864,7 +699,7 @@
     "subtitle": "Skriv eller indsæt Markdown og eksportér som en flot formateret PDF.",
     "paneMarkdown": "Markdown",
     "panePreview": "Forhåndsvisning",
-    "btnUpload": "Vælg",
+    "btnUpload": "Upload",
     "btnSyncScroll": "Synkron rulning",
     "btnSettings": "Indstillinger",
     "btnExportPdf": "Eksportér PDF",
@@ -933,7 +768,7 @@
   },
   "wpsToPdf": {
     "name": "WPS til PDF",
-    "subtitle": "Konverter WPS Office-dokumenter til PDF. Understøtter flere filer.",
+    "subtitle": "Konverter WPS Office-dokumenter til PDF.",
     "acceptedFormats": "WPS-filer",
     "convertButton": "Konverter til PDF"
   },
@@ -945,7 +780,7 @@
   },
   "pagesToPdf": {
     "name": "Pages til PDF",
-    "subtitle": "Konverter Apple Pages-dokumenter til PDF. Understøtter flere filer.",
+    "subtitle": "Konverter Apple Pages-dokumenter til PDF.",
     "acceptedFormats": "Pages-filer",
     "convertButton": "Konverter til PDF"
   },
@@ -1006,10 +841,11 @@
     "subtitle": "Udtræk tekst fra PDF og gem som almindelig tekst (.txt). Understøtter flere filer.",
     "noteLabel": "Bemærk:",
     "noteText": "Dette værktøj fungerer KUN med digitalt oprettede PDF'er. Brug i stedet vores OCR PDF-værktøj til scannede dokumenter eller billedbaserede PDF'er.",
-    "convertButton": "Udtræk tekst"
+    "convertButton": "Udtræk tekst",
+    "note": "Dette værktøj virker KUN med digitalt oprettede PDF’er. Brug OCR PDF til scannede dokumenter."
   },
   "digitalSignPdf": {
-    "name": "Digital PDF-signatur",
+    "name": "Digital signatur PDF",
     "pageTitle": "Digital signatur PDF - Tilføj kryptografisk signatur | BentoPDF",
     "subtitle": "Tilføj en digital signatur til din PDF med X.509-certifikater. Understøtter PKCS#12 (.pfx, .p12) og PEM. Din private nøgle forlader aldrig browseren.",
     "certificateSection": "Certifikat",
@@ -1109,7 +945,7 @@
     "successMessage": "PDF tidsstemplet med succes! Tidsstemplet kan verificeres i enhver PDF-læser."
   },
   "emailToPdf": {
-    "name": "E-mail til PDF",
+    "name": "Email til PDF",
     "subtitle": "Konverter e-mailfiler (EML, MSG) til PDF. Understøtter Outlook-formater.",
     "acceptedFormats": "EML, MSG-filer",
     "convertButton": "Konverter til PDF"
@@ -1151,7 +987,7 @@
     "subtitle": "Konverter PDF til en billedbaseret PDF. Flatten lag og fjern valgbare tekster."
   },
   "pdfWorkflow": {
-    "name": "PDF-workflowbygger",
+    "name": "PDF Workflow-bygger",
     "subtitle": "Byg tilpassede PDF-behandlingspipelines med en visuel nodeeditor.",
     "nodes": "Noder",
     "searchNodes": "Søg noder...",
@@ -1204,7 +1040,7 @@
       "workerError": "Worker-fejl: {{message}}",
       "alternateMergeWorkerError": "Fejl i alternerende sammenflettnings-worker: {{message}}",
       "noPdfFilesUploaded": "Ingen PDF-filer uploadet i PDF Input-noden",
-      "failedToLoadFile": "Kunne ikke indlæse \"{{file}}\": filen kan være beskadiget",
+      "failedToLoadFile": "Kunne ikke indlæse \"{{file}}\" — filen kan være beskadiget",
       "noImagesUploaded": "Ingen billeder uploadet i Image Input-noden",
       "noWordDocsUploaded": "Ingen dokumenter uploadet i Word Input-noden",
       "noExcelUploaded": "Ingen regneark uploadet i Excel Input-noden",
@@ -1315,13 +1151,5 @@
     "faqSinglePageAnswer": "Ja! Aktivér \"Gentag\"-indstillingen, og dine overlejringssider vil gentage sig på alle basis-sider. Et enkeltsidigt vandmærke vil blive anvendt på hver side.",
     "faqPrivacyQuestion": "Er mine filer private og sikre?",
     "faqPrivacyAnswer": "Absolut! Al behandling sker i din browser. Dine filer forlader aldrig din enhed, hvilket sikrer fuldstændig privatliv."
-  },
-  "unlockPdf": {
-    "name": "Lås PDF op",
-    "subtitle": "Fjern adgangskoden fra en PDF, så den kan åbnes frit. Kræver den nuværende adgangskode."
-  },
-  "protectPdf": {
-    "name": "Beskyt PDF",
-    "subtitle": "Lås din PDF med en adgangskode."
   }
 }

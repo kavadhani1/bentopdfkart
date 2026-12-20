@@ -1,6 +1,10 @@
 import { createIcons, icons } from 'lucide';
 import { showAlert, showLoader, hideLoader } from '../ui.js';
-import { readFileAsArrayBuffer, formatBytes } from '../utils/helpers.js';
+import {
+  readFileAsArrayBuffer,
+  formatBytes,
+  escapeHtml,
+} from '../utils/helpers.js';
 import { validatePdfSignatures } from './validate-signature-pdf.js';
 import forge from 'node-forge';
 import { SignatureValidationResult, ValidateSignatureState } from '@/types';
@@ -436,7 +440,7 @@ function createSignatureCard(
                 <i data-lucide="${statusIcon}" class="w-6 h-6 ${statusColor}"></i>
                 <div>
                     <h3 class="font-semibold text-white">${isTimestamp ? trHtml('Document Timestamp {{n}}', { n: index + 1 }) : trHtml('Signature {{n}}', { n: index + 1 })}</h3>
-                    <p class="text-sm ${statusColor}">${statusText}</p>
+                    <p class="text-sm ${statusColor}">${escapeHtml(statusText)}</p>
                 </div>
             </div>
             <div class="flex items-center">
@@ -470,7 +474,7 @@ function createSignatureCard(
                 ? `
                 <div>
                     <p class="text-gray-400">${isTimestamp ? trHtml('Timestamped On') : trHtml('Signed On')}</p>
-                    <p class="text-white">${formatDate(result.signatureDate)}</p>
+                    <p class="text-white">${escapeHtml(formatDate(result.signatureDate))}</p>
                 </div>
             `
                 : ''
@@ -479,11 +483,11 @@ function createSignatureCard(
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <p class="text-gray-400">${trHtml('Valid From')}</p>
-                    <p class="text-white">${formatDate(result.validFrom)}</p>
+                    <p class="text-white">${escapeHtml(formatDate(result.validFrom))}</p>
                 </div>
                 <div>
                     <p class="text-gray-400">${trHtml('Valid Until')}</p>
-                    <p class="${result.isExpired ? 'text-red-400' : 'text-white'}">${formatDate(result.validTo)}</p>
+                    <p class="${result.isExpired ? 'text-red-400' : 'text-white'}">${escapeHtml(formatDate(result.validTo))}</p>
                 </div>
             </div>
 
@@ -526,12 +530,6 @@ function createSignatureCard(
     `;
 
   return card;
-}
-
-function escapeHtml(str: string): string {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
 }
 
 onPageReady(initializePage);

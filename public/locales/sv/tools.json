@@ -1,6 +1,5 @@
 {
   "categories": {
-    "favorites": "Favoriter",
     "popularTools": "Populära verktyg",
     "editAnnotate": "Redigera & Kommentera",
     "convertToPdf": "Konvertera till PDF",
@@ -11,38 +10,16 @@
     "input": "Inmatning",
     "output": "Utdata"
   },
-  "favorites": {
-    "add": "Lägg till i favoriter",
-    "remove": "Ta bort från favoriter",
-    "hintLabel": "Tips",
-    "hint": "Tryck och håll på ett verktyg för att lägga till det i dina favoriter.",
-    "hideHint": "Dölj tips"
-  },
   "convertToPdf": "Konvertera till PDF",
   "pdfMultiTool": {
-    "name": "PDF-multiverktyg",
+    "name": "PDF multiverktyg",
     "subtitle": "Sammanfoga, dela, organisera, ta bort, rotera, lägg till tomma sidor, extrahera och duplicera i ett enhetligt gränssnitt."
   },
   "mergePdf": {
     "name": "Sammanfoga PDF",
     "subtitle": "Kombinera flera PDF-filer till en fil. Bevarar bokmärken.",
     "retainPageLabels": "Behåll de ursprungliga sidetiketterna från varje fil",
-    "retainPageLabelsHint": "Av (standard): den sammanslagna PDF:en använder naturlig sidnumrering 1–N. På: varje fils ursprungliga sidetiketter bevaras (kan ge duplicerade etiketter).",
-    "removeDuplicateFonts": "Ta bort dubbletter av typsnitt",
-    "alert": {
-      "thumbnailError": "Kunde inte rendera sidminiatyrer",
-      "noSelection": "Inga filer eller sidor har valts för sammanfogning.",
-      "mergeSuccess": "PDF-filerna har sammanfogats!",
-      "mergeFailed": "Kunde inte sammanfoga PDF-filerna.",
-      "mergeError": "Kunde inte sammanfoga PDF-filerna. Kontrollera att alla filer är giltiga och inte lösenordsskyddade.",
-      "workerError": "Ett oväntat fel uppstod vid sammanfogningen.",
-      "loadError": "Kunde inte läsa in en eller flera PDF-filer"
-    },
-    "loader": {
-      "renderingPreviews": "Renderar förhandsvisningar av sidor...",
-      "merging": "Sammanfogar PDF-filer...",
-      "loadingDocuments": "Läser in PDF-dokument..."
-    }
+    "retainPageLabelsHint": "Av (standard): den sammanslagna PDF:en använder naturlig sidnumrering 1–N. På: varje fils ursprungliga sidetiketter bevaras (kan ge duplicerade etiketter)."
   },
   "splitPdf": {
     "name": "Dela PDF",
@@ -50,129 +27,33 @@
   },
   "compressPdf": {
     "name": "Komprimera PDF",
-    "subtitle": "Minska filstorleken på din PDF."
+    "subtitle": "Minska filstorleken på din PDF.",
+    "algorithmLabel": "Komprimeringsalgoritm",
+    "condense": "Kondensera (Rekommenderas)",
+    "photon": "Foton (För foto-tunga PDF:er)",
+    "condenseInfo": "Kondensera använder avancerad komprimering: tar bort död vikt, optimerar bilder, undergrupperar typsnitt. Bäst för de flesta PDF:er.",
+    "photonInfo": "Foton konverterar sidor till bilder. Använd för foto-tunga/scannade PDF:er.",
+    "photonWarning": "Varning: Text blir icke-valbar och länkarna slutar fungera.",
+    "levelLabel": "Komprimeringsnivå",
+    "light": "Lätt (Bevara kvalitet)",
+    "balanced": "Balanserad (Rekommenderas)",
+    "aggressive": "Aggressiv (Mindre filer)",
+    "extreme": "Extreme (Maximal komprimering)",
+    "grayscale": "Konvertera till gråskala",
+    "grayscaleHint": "Minskar filstorleken genom att ta bort färginformation",
+    "customSettings": "Anpassade inställningar",
+    "customSettingsHint": "Finjustera komprimeringsparametrar:",
+    "outputQuality": "Utdatakvalitet",
+    "resizeImagesTo": "Ändra bildstorlek till",
+    "onlyProcessAbove": "Bearbeta endast över",
+    "removeMetadata": "Ta bort metadata",
+    "subsetFonts": "Undergruppera typsnitt (ta bort oanvända glyfer)",
+    "removeThumbnails": "Ta bort inbäddade miniatyrer",
+    "compressButton": "Komprimera PDF"
   },
   "pdfEditor": {
     "name": "PDF-redigerare",
     "subtitle": "Kommentera, markera, redigera, kommentera, lägg till former/bilder, sök och visa PDF:er."
-  },
-  "editPdfText": {
-    "name": "Redigera PDF-text",
-    "subtitle": "Klicka på valfritt stycke och redigera det på plats med direkt textomflöde, typsnitt och stilar.",
-    "saved": "PDF-filen sparades! ({{size}} KB)",
-    "failedToLoad": "Det gick inte att läsa in PDF-textredigeraren.",
-    "loadingFonts": "Läser in typsnitt...",
-    "fontsUnavailable": "Ett typsnitt som behövs för vissa tecken kunde inte laddas ned. Kontrollera anslutningen och försök igen, annars kanske tecknen inte visas korrekt i den sparade PDF-filen.",
-    "howToUpload": "Ladda upp PDF",
-    "howToClick": "Klicka på ett stycke",
-    "howToRestyle": "Ge allt ny stil",
-    "relatedPdfEditor": "Kommentera och markera PDF-filer",
-    "relatedSignPdf": "Rita, skriv eller ladda upp en signatur",
-    "relatedWatermark": "Stämpla text eller bilder",
-    "relatedStamps": "Placera stämplar på sidor",
-    "relatedCompress": "Minska filstorleken",
-    "relatedOrganizeName": "Organisera PDF",
-    "relatedOrganize": "Ordna om och hantera sidor",
-    "open": "Öppna",
-    "export": "Exportera",
-    "filterAll": "Alla",
-    "filterText": "Text",
-    "filterImages": "Bilder",
-    "filterShapes": "Former",
-    "addText": "Lägg till text",
-    "langAuto": "Automatisk",
-    "change": "Ändra",
-    "ignore": "Ignorera",
-    "next": "Nästa",
-    "replace": "Ersätt",
-    "replaceAll": "Ersätt alla",
-    "emptyState": "Öppna en PDF för att redigera text, bilder och former.",
-    "choosePdf": "Välj en PDF…",
-    "font": "Teckensnitt",
-    "systemFonts": "Systemteckensnitt",
-    "color": "Färg",
-    "alignment": "Justering",
-    "style": "Stil",
-    "lists": "Listor",
-    "outline": "Kontur",
-    "spacing": "Avstånd",
-    "direction": "Riktning",
-    "dirAuto": "Automatisk",
-    "pathStroke": "Bankontur",
-    "tipBackToUpload": "Tillbaka till uppladdning",
-    "tipOpenAnotherPdf": "Öppna en annan PDF",
-    "tipExportS": "Exportera (⌘S)",
-    "tipUndoZ": "Ångra (⌘Z)",
-    "tipRedoZ": "Gör om (⇧⌘Z)",
-    "tipFileDetails": "Filinformation",
-    "tipEditExistingContent": "Redigera befintligt innehåll",
-    "tipWhatTheEditToolTouchesNarrowTheScopeOnBus": "Vad verktyget Redigera påverkar – begränsa omfattningen på fulla sidor",
-    "tipClickThePageToAddATextBox": "Klicka på sidan för att lägga till en textruta",
-    "tipSpellCheckLanguage": "Språk för stavningskontroll",
-    "tipFindAndReplace": "Sök och ersätt",
-    "tipAddAnImage": "Lägg till en bild",
-    "tipCopyThisPageSTextInReadingOrder": "Kopiera sidans text i läsordning",
-    "tipCheckTheSpellingOfThisPage": "Kontrollera stavningen på den här sidan",
-    "tipShowOrHideTheFormatPanel": "Visa eller dölj formatpanelen",
-    "phReplaceWith": "Ersätt med",
-    "tipAddToYourDictionary": "Lägg till i ordlistan",
-    "tipClose": "Stäng",
-    "phFind": "Sök",
-    "tipPreviousMatch": "Föregående träff",
-    "tipNextMatch": "Nästa träff",
-    "tipRotateLeft90": "Rotera 90° åt vänster",
-    "tipRotateRight90": "Rotera 90° åt höger",
-    "tipFlipHorizontal": "Vänd vågrätt",
-    "tipFlipVertical": "Vänd lodrätt",
-    "tipReplaceThisImageKeepingItsPlacement": "Ersätt den här bilden och behåll placeringen",
-    "tipAlternateTextForAccessibilityTaggedPdfs": "Alternativtext för tillgänglighet (taggade PDF-filer)",
-    "tipBringToFront": "Flytta längst fram",
-    "tipSendToBack": "Flytta längst bak",
-    "tipDuplicate": "Duplicera",
-    "tipDelete": "Ta bort",
-    "tipAlignLeftEdges": "Justera vänsterkanter",
-    "tipAlignHorizontalCenters": "Centrera vågrätt",
-    "tipAlignRightEdges": "Justera högerkanter",
-    "tipAlignTops": "Justera överkanter",
-    "tipAlignVerticalCenters": "Centrera lodrätt",
-    "tipAlignBottoms": "Justera underkanter",
-    "tipDistributeHorizontally": "Fördela vågrätt",
-    "tipDistributeVertically": "Fördela lodrätt",
-    "tipFontSize": "Teckenstorlek",
-    "tipListFontsInstalledOnThisDeviceChromium": "Lista teckensnitt som är installerade på den här enheten (Chromium)",
-    "tipCustomTextColor": "Anpassad textfärg",
-    "tipAlignLeft": "Vänsterjustera",
-    "tipAlignCenter": "Centrera",
-    "tipAlignRight": "Högerjustera",
-    "tipJustify": "Marginaljustera",
-    "tipBold": "Fet",
-    "tipItalic": "Kursiv",
-    "tipUnderline": "Understruken",
-    "tipStrikethrough": "Genomstruken",
-    "tipSuperscript": "Upphöjd",
-    "tipSubscript": "Nedsänkt",
-    "tipToggleBulletedItem": "Växla punktlista",
-    "tipToggleNumberedItem": "Växla numrerad punkt",
-    "tipNumberedListMarkerStyle": "Markörstil för numrerade listor",
-    "tipDecreaseListIndentTab": "Minska indrag (⇧Tab)",
-    "tipIncreaseListIndentTab": "Öka indrag (Tab)",
-    "tipTextOutlineColor": "Färg på textkontur",
-    "tipOutlineWidth0None": "Konturbredd (0 = ingen)",
-    "tipFromContent": "Från innehåll",
-    "tipLeftToRight": "Vänster till höger",
-    "tipRightToLeft": "Höger till vänster",
-    "tipStrokeColor": "Linjefärg",
-    "tipStrokeWidth": "Linjebredd",
-    "tipZoomPresets": "Zoomförinställningar",
-    "tipZoomOut": "Zooma ut",
-    "tipZoomIn": "Zooma in",
-    "tipFitPage": "Anpassa sida",
-    "tipPreviousPage": "Föregående sida",
-    "tipTypeAPageNumberAndPressEnter": "Skriv ett sidnummer och tryck på Retur",
-    "tipNextPage": "Nästa sida",
-    "tipDocumentProperties": "Dokumentegenskaper",
-    "tipHideBar": "Dölj fältet",
-    "tipShowBar": "Visa fältet"
   },
   "jpgToPdf": {
     "name": "JPG till PDF",
@@ -518,8 +399,7 @@
       "noFile": "Ingen fil",
       "noFileExplanation": "Ladda upp en PDF-fil först.",
       "conversionSuccess": "PDF konverterad till TIFF!",
-      "conversionError": "Kunde inte konvertera PDF till TIFF. Filen kan vara skadad.",
-      "conversionOutOfMemory": "Webbläsaren fick slut på minne under konverteringen. Prova en lägre DPI, eller avmarkera alternativet för flersidig TIFF för att konvertera en sida i taget."
+      "conversionError": "Kunde inte konvertera PDF till TIFF. Filen kan vara skadad."
     }
   },
   "pdfToCbz": {
@@ -634,51 +514,6 @@
     "retainPageLabels": "Behåll de ursprungliga sidetiketterna från varje fil",
     "retainPageLabelsHint": "Av (standard): den sammanslagna PDF:en använder naturlig sidnumrering 1–N. På: varje fils ursprungliga sidetiketter bevaras (kan ge duplicerade etiketter)."
   },
-  "duplexCollate": {
-    "name": "Sortera dubbelsidig skanning",
-    "subtitle": "Ordna om en PDF som skannats i två block (först alla framsidor, sedan alla baksidor) till rätt fram-/baksidesordning.",
-    "totalPagesLabel": "Totalt antal sidor:",
-    "splitAfterPageLabel": "Dela efter sida",
-    "splitAfterPagePlaceholder": "t.ex. 50",
-    "backBlockOrderLabel": "Ordning för baksidesblocket",
-    "backBlockReverseOption": "Vänd baksidesblocket (vanligt när bunten vänds)",
-    "backBlockKeepOption": "Behåll baksidesblocket som det är",
-    "autoSplitButton": "Hitta delning automatiskt (hälften)",
-    "exportGroupedLabel": "Exportera grupperade filer efter originaldokumentets längd",
-    "pagesPerDocumentLabel": "Sidor per originaldokument",
-    "groupedHelp": "Om detta är aktiverat blir resultatet en ZIP-fil med en PDF per grupperat dokument.",
-    "collateButton": "Sortera PDF",
-    "invalidFileTitle": "Ogiltig fil",
-    "invalidFileMessage": "Välj en PDF-fil.",
-    "loadingPdf": "Läser in PDF...",
-    "loadErrorMessage": "Det gick inte att läsa in PDF-filen.",
-    "fileMeta": "{{size}} - {{count}} sidor",
-    "oddPageWarning": "Udda antal sidor ({{count}}). En dubbelsidig skanning bör ha ett jämnt antal sidor; en sida kan saknas eller vara för mycket.",
-    "previewSummary": "Framsidesblock: {{frontCount}} sidor, baksidesblock: {{backCount}} sidor. Resultat: {{outputCount}} sidor i fram-/baksidesordning.",
-    "previewMismatchWarning": "Fram- och baksidesblocken är olika långa ({{frontCount}} framsidor mot {{backCount}} baksidor). De {{extraCount}} överblivna sidorna i det längre blocket läggs till oparade i slutet.",
-    "missingFileTitle": "Fil saknas",
-    "missingFileMessage": "Ladda upp en PDF med minst 2 sidor innan du bearbetar den.",
-    "invalidSplitTitle": "Ogiltig delningspunkt",
-    "invalidSplitMessage": "Delningspunkten måste ligga mellan sida 1 och sida {{maxSplit}}.",
-    "unevenConfirmTitle": "Ojämna block",
-    "unevenConfirmMessage": "Framsidesblocket har {{frontCount}} sidor och baksidesblocket {{backCount}} sidor.\nDet betyder oftast att en sida skannats två gånger eller saknas.\n\nDe {{extraCount}} oparade sidorna läggs till i slutet.\n\nVill du fortsätta ändå?",
-    "invalidGroupTitle": "Ogiltig gruppstorlek",
-    "invalidGroupMessage": "Ange ett giltigt antal sidor per originaldokument.",
-    "collatingLoader": "Sorterar dubbelsidig skanning...",
-    "successMessage": "Den sorterade PDF-filen har skapats.",
-    "successGroupedMessage": "Sorteringen är klar. {{fileCount}} grupperade filer har skapats.",
-    "processErrorMessage": "Det gick inte att sortera PDF-filen.",
-    "howItWorksStep1Title": "Ladda upp skanningen",
-    "howItWorksStep1": "Släpp den enda PDF-filen som innehåller alla framsidor följt av alla baksidor.",
-    "howItWorksStep2Title": "Ange delningspunkten",
-    "howItWorksStep2": "Markera var framsidesblocket slutar och välj om baksidesblocket behöver vändas.",
-    "howItWorksStep3Title": "Sortera och ladda ner",
-    "howItWorksStep3": "Du får en PDF med varvade sidor, eller en ZIP-fil med en separat fil per originaldokument.",
-    "faqOddPagesQuestion": "Vad händer om min skanning har ett udda antal sidor?",
-    "faqOddPagesAnswer": "En dubbelsidig skanning bör ha ett jämnt antal sidor. Om den inte har det har en sida troligen skannats två gånger eller hoppats över. Verktyget varnar dig före bearbetningen, och oparade sidor läggs till i slutet så att inget går förlorat.",
-    "faqBackOrderQuestion": "Varför skulle jag behålla baksidesblocket som det är?",
-    "faqBackOrderAnswer": "Det beror på hur bunten matades in vid den andra körningen. Att vända hela bunten ger baksidor i omvänd ordning, vilket är standardinställningen. Om din skanner returnerade dem i samma ordning som framsidorna väljer du att behålla blocket som det är."
-  },
   "addAttachments": {
     "name": "Lägg till bilagor",
     "subtitle": "Bädda in en eller flera filer i din PDF."
@@ -700,7 +535,7 @@
     "subtitle": "Infoga en tom sida var som helst i din PDF."
   },
   "reversePages": {
-    "name": "Vänd sidordning",
+    "name": "Omvänd sidor",
     "subtitle": "Vänd ordningen på alla sidor i ditt dokument."
   },
   "rotatePdf": {
@@ -708,7 +543,7 @@
     "subtitle": "Vrid sidor i 90-graderssteg."
   },
   "rotateCustom": {
-    "name": "Rotera med valfri vinkel",
+    "name": "Rotera efter anpassade grader",
     "subtitle": "Rotera sidor efter valfri vinkel."
   },
   "nUpPdf": {
@@ -716,7 +551,7 @@
     "subtitle": "Ordna flera sidor på ett enda ark."
   },
   "combineToSinglePage": {
-    "name": "Kombinera till en sida",
+    "name": "Kombinera till enskild sida",
     "subtitle": "Sy ihop alla sidor till en kontinuerlig rullning."
   },
   "viewMetadata": {
@@ -784,7 +619,7 @@
     "subtitle": "Standardisera alla sidor till en enhetlig storlek."
   },
   "linearizePdf": {
-    "name": "Linjärisera PDF",
+    "name": "Linearizera PDF",
     "subtitle": "Optimera PDF för snabb webbvisning."
   },
   "pageDimensions": {
@@ -864,7 +699,7 @@
     "subtitle": "Skriv eller klistra in Markdown och exportera som en vackert formaterad PDF.",
     "paneMarkdown": "Markdown",
     "panePreview": "Förhandsvisning",
-    "btnUpload": "Välj",
+    "btnUpload": "Ladda upp",
     "btnSyncScroll": "Synkronisera scroll",
     "btnSettings": "Inställningar",
     "btnExportPdf": "Exportera PDF",
@@ -1006,7 +841,8 @@
     "subtitle": "Extrahera text från PDF-filer och spara som vanlig text (.txt). Stöder flera filer.",
     "noteLabel": "Obs:",
     "noteText": "Detta verktyg fungerar ENDAST med digitalt skapade PDF:er. För skannade dokument eller bildbaserade PDF:er, använd istället vårt OCR PDF-verktyg.",
-    "convertButton": "Extrahera text"
+    "convertButton": "Extrahera text",
+    "note": "Detta verktyg fungerar ENDAST med digitalt skapade PDF:er. För scannade dokument eller bildbaserade PDF:er, använd vårt OCR PDF-verktyg istället."
   },
   "digitalSignPdf": {
     "name": "Digital signatur PDF",
@@ -1204,7 +1040,7 @@
       "workerError": "Worker-fel: {{message}}",
       "alternateMergeWorkerError": "Fel i växelvis sammanslagnings-worker: {{message}}",
       "noPdfFilesUploaded": "Inga PDF-filer uppladdade i PDF Input-noden",
-      "failedToLoadFile": "Kunde inte läsa in \"{{file}}\", filen kan vara skadad",
+      "failedToLoadFile": "Kunde inte läsa in \"{{file}}\" — filen kan vara skadad",
       "noImagesUploaded": "Inga bilder uppladdade i Image Input-noden",
       "noWordDocsUploaded": "Inga dokument uppladdade i Word Input-noden",
       "noExcelUploaded": "Inga kalkylblad uppladdade i Excel Input-noden",
@@ -1315,13 +1151,5 @@
     "faqSinglePageAnswer": "Ja! Aktivera alternativet \"Upprepa\" och dina överläggsidor upprepas på alla bassidor. En ensidig vattenstämpel tillämpas på varje sida.",
     "faqPrivacyQuestion": "Är mina filer privata och säkra?",
     "faqPrivacyAnswer": "Absolut! All bearbetning sker i din webbläsare. Dina filer lämnar aldrig din enhet, vilket garanterar fullständig integritet."
-  },
-  "unlockPdf": {
-    "name": "Lås upp PDF",
-    "subtitle": "Lås upp PDF genom att ta bort lösenordsskydd."
-  },
-  "protectPdf": {
-    "name": "Skydda PDF",
-    "subtitle": "Lås din PDF genom att lägga till ett lösenord."
   }
 }

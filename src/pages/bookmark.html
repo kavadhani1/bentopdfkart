@@ -7,14 +7,14 @@
     <!-- Primary Meta Tags -->
     <meta
       name="title"
-      content="Bookmark Online Free - Bookmark Tool | BentoPDF"
+      content="Bookmark Online Free - Bookmark Tool | BentoPDFKart"
     />
     <meta
       name="description"
-      content="Bookmark online. Free, no uploads, no signup. Runs entirely in your browser."
+      content="★ Bookmark online free - Bookmark PDFs easily ★ No signup ★ Unlimited files ★ Privacy-first ★ Works in browser ★ Fast & secure"
     />
-    <meta name="keywords" content="bookmark, online pdf" />
-    <meta name="author" content="BentoPDF" />
+    <meta name="keywords" content="bookmark, bookmark, online pdf" />
+    <meta name="author" content="BentoPDFKart" />
     <meta
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
@@ -28,11 +28,11 @@
     <meta property="og:url" content="https://www.bentopdf.com/bookmark" />
     <meta
       property="og:title"
-      content="Bookmark Online Free - Bookmark Tool | BentoPDF"
+      content="Bookmark Online Free - Bookmark Tool | BentoPDFKart"
     />
     <meta
       property="og:description"
-      content="Bookmark online. Free, no uploads, no signup. Runs entirely in your browser."
+      content="★ Bookmark online free - Bookmark PDFs easily ★ No signup ★ Unlimited files ★ Privacy-first ★ Works in browser ★ Fast & secure"
     />
     <meta
       property="og:image"
@@ -40,7 +40,7 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:site_name" content="BentoPDF" />
+    <meta property="og:site_name" content="BentoPDFKart" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -48,20 +48,20 @@
     <meta name="twitter:title" content="Bookmark Free" />
     <meta
       name="twitter:description"
-      content="Bookmark online. Free, no uploads, no signup. Runs entirely in your browser."
+      content="★ Bookmark online free - Bookmark PDFs easily ★ No signup ★ Unlimited files ★ Privacy-first ★ Works in browser ★ Fast & "
     />
     <meta
       name="twitter:image"
       content="https://www.bentopdf.com/images/twitter-bookmark.png"
     />
-    <meta name="twitter:site" content="@BentoPDF" />
+    <meta name="twitter:site" content="@BentoPDFKart" />
 
     <!-- Mobile Web App -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Bookmark" />
 
-    <title>Advanced PDF Bookmark Tool - BentoPDF</title>
+    <title>Advanced PDF Bookmark Tool - BentoPDFKart</title>
 
     <link href="/src/css/styles.css" rel="stylesheet" />
     <link href="../../src/css/bookmark.css" rel="stylesheet" />
@@ -103,7 +103,7 @@
       >
         <button
           id="back-to-tools"
-          class="flex items-center gap-2 text-indigo-300 hover:text-indigo-400 mb-6 font-semibold"
+          class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold"
         >
           <i data-lucide="arrow-left" class="cursor-pointer"></i>
           <span class="cursor-pointer" data-i18n="tools.backToTools">
@@ -120,13 +120,45 @@
           Add, edit, import, delete and extract PDF bookmarks.
         </p>
 
+        <div
+          id="restore-session-banner"
+          class="hidden mb-4 p-3 bg-indigo-950/70 border border-indigo-500/60 rounded-lg flex items-center justify-between gap-3"
+        >
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-indigo-200">
+              Unsaved session found
+            </div>
+            <div
+              id="restore-session-info"
+              class="text-xs text-indigo-300/80 truncate"
+            ></div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              id="restore-session-btn"
+              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-medium transition-colors"
+            >
+              Restore
+            </button>
+            <button
+              id="discard-session-btn"
+              class="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded text-xs transition-colors"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+
         <!-- Drop Zone for Main PDF Upload -->
         <div
           id="drop-zone"
           class="relative flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-700 hover:bg-gray-600 transition-colors duration-300"
         >
           <div class="flex flex-col items-center justify-center pt-5 pb-6">
-            <i class="ph ph-upload-simple text-4xl mb-3 text-gray-400"></i>
+            <i
+              data-lucide="upload-cloud"
+              class="w-10 h-10 mb-3 text-gray-400"
+            ></i>
             <p class="mb-2 text-sm text-gray-300">
               <span class="font-semibold" data-i18n="upload.clickToSelect"
                 >Click to select a file</span
@@ -247,9 +279,9 @@
       >
         <div class="max-w-7xl mx-auto px-4 py-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <div class="text-xl font-bold text-white" id="filename-display">
+            <h1 class="text-xl font-bold text-white" id="filename-display">
               PDF Bookmark Editor
-            </div>
+            </h1>
             <div class="flex gap-2 flex-wrap">
               <button
                 id="undo-btn"
@@ -314,6 +346,29 @@
                 class="flex flex-wrap items-center justify-between gap-2 mb-4"
               >
                 <div class="flex items-center gap-2">
+                  <button
+                    id="nav-back-btn"
+                    class="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded text-sm"
+                    title="Jump Back (Alt+Left)"
+                    disabled
+                  >
+                    <i
+                      data-lucide="arrow-left"
+                      class="w-4 h-4 text-gray-700"
+                    ></i>
+                  </button>
+                  <button
+                    id="nav-forward-btn"
+                    class="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded text-sm"
+                    title="Jump Forward (Alt+Right)"
+                    disabled
+                  >
+                    <i
+                      data-lucide="arrow-right"
+                      class="w-4 h-4 text-gray-700"
+                    ></i>
+                  </button>
+                  <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
                   <button
                     id="prev-page"
                     class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm"
@@ -425,7 +480,13 @@
             class="hidden lg:block w-full lg:w-[50%] flex-shrink-0"
           >
             <div class="bg-white rounded-lg shadow-lg p-4">
-              <h3 class="text-lg font-bold text-gray-800 mb-4">Bookmarks</h3>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-800">Bookmarks</h3>
+                <span
+                  id="autosave-status"
+                  class="text-xs text-gray-400"
+                ></span>
+              </div>
 
               <div class="mb-4">
                 <div class="relative">
@@ -437,8 +498,20 @@
                     type="text"
                     id="search-bookmarks"
                     placeholder="Search bookmarks..."
-                    class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700"
+                    class="w-full pl-10 pr-24 py-2 border border-gray-300 rounded-lg text-sm text-gray-700"
                   />
+                  <span
+                    id="search-match-count"
+                    class="hidden absolute right-8 top-1/2 transform -translate-y-1/2 text-xs text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded"
+                  ></span>
+                  <button
+                    id="clear-search-btn"
+                    type="button"
+                    title="Clear search (Esc)"
+                    class="hidden absolute right-2 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 rounded"
+                  >
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
 
@@ -742,36 +815,36 @@
           href="merge-pdf.html"
           class="block bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors border border-gray-700"
         >
-          <h3 class="text-white font-semibold mb-1">Merge PDF</h3>
-          <p class="text-gray-400 text-sm">Free online merge PDF tool</p>
+          <h3 class="text-white font-semibold mb-1">Merge Pdf</h3>
+          <p class="text-gray-400 text-sm">Free online merge pdf tool</p>
         </a>
         <a
           href="compress-pdf.html"
           class="block bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors border border-gray-700"
         >
-          <h3 class="text-white font-semibold mb-1">Compress PDF</h3>
-          <p class="text-gray-400 text-sm">Free online compress PDF tool</p>
+          <h3 class="text-white font-semibold mb-1">Compress Pdf</h3>
+          <p class="text-gray-400 text-sm">Free online compress pdf tool</p>
         </a>
         <a
           href="split-pdf.html"
           class="block bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors border border-gray-700"
         >
-          <h3 class="text-white font-semibold mb-1">Split PDF</h3>
-          <p class="text-gray-400 text-sm">Free online split PDF tool</p>
+          <h3 class="text-white font-semibold mb-1">Split Pdf</h3>
+          <p class="text-gray-400 text-sm">Free online split pdf tool</p>
         </a>
         <a
           href="edit-pdf.html"
           class="block bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors border border-gray-700"
         >
-          <h3 class="text-white font-semibold mb-1">Edit PDF</h3>
-          <p class="text-gray-400 text-sm">Free online edit PDF tool</p>
+          <h3 class="text-white font-semibold mb-1">Edit Pdf</h3>
+          <p class="text-gray-400 text-sm">Free online edit pdf tool</p>
         </a>
         <a
           href="rotate-pdf.html"
           class="block bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors border border-gray-700"
         >
-          <h3 class="text-white font-semibold mb-1">Rotate PDF</h3>
-          <p class="text-gray-400 text-sm">Free online rotate PDF tool</p>
+          <h3 class="text-white font-semibold mb-1">Rotate Pdf</h3>
+          <p class="text-gray-400 text-sm">Free online rotate pdf tool</p>
         </a>
       </div>
     </section>
@@ -784,106 +857,41 @@
       >
         Frequently Asked Questions
       </h2>
-      <div class="faq-list">
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            How do I add bookmarks to a PDF that doesn't have any?
-            <i data-lucide="plus" class="faq-d-icon"></i>
+      <div class="space-y-4">
+        <details class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+          <summary
+            class="cursor-pointer font-semibold text-white flex items-center justify-between"
+          >
+            Is bookmark really free?
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
           </summary>
-          <p class="faq-d-a">
-            Upload the PDF, go to a page, type a title, and click Add to Page;
-            drag entries to nest or reorder them. Click Save PDF with Bookmarks
-            to download the result. For a printed contents page inside the
-            document rather than sidebar navigation, use
-            <a
-              href="/table-of-contents"
-              class="text-indigo-300 hover:text-indigo-400"
-              >Table of Contents</a
-            >
-            instead.
+          <p class="mt-3 text-gray-400">
+            Yes! BentoPDFKart is 100% free with no hidden fees, no signup required,
+            and unlimited file processing.
           </p>
         </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            Will my existing bookmarks be kept?
-            <i data-lucide="plus" class="faq-d-icon"></i>
+        <details class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+          <summary
+            class="cursor-pointer font-semibold text-white flex items-center justify-between"
+          >
+            Are my files private and secure?
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
           </summary>
-          <p class="faq-d-a">
-            Only if you check Auto-extract existing bookmarks before uploading,
-            or use the extract button afterward, so they load into the panel.
-            When you save, the panel's contents replace the PDF's bookmark tree
-            entirely, so anything not loaded into the editor is dropped.
+          <p class="mt-3 text-gray-400">
+            Absolutely! All processing happens in your browser. Your files never
+            leave your device, ensuring complete privacy.
           </p>
         </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            What is the CSV format for importing bookmarks?
-            <i data-lucide="plus" class="faq-d-icon"></i>
+        <details class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+          <summary
+            class="cursor-pointer font-semibold text-white flex items-center justify-between"
+          >
+            Is there a file size limit?
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
           </summary>
-          <p class="faq-d-a">
-            A header row followed by one line per bookmark with three columns:
-            title,page,level. Titles containing commas go in double quotes, page
-            is the 1-based page number, and level controls nesting, with the
-            lowest number for top-level entries and each deeper child adding
-            one.
-          </p>
-        </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            Can a bookmark jump to a specific spot on a page instead of the top?
-            <i data-lucide="plus" class="faq-d-icon"></i>
-          </summary>
-          <p class="faq-d-a">
-            Open the bookmark's edit dialog, turn on Set custom destination, and
-            either type X and Y coordinates plus a zoom percentage or click the
-            pick button and then click the exact spot on the page preview. The
-            bookmark is saved as an XYZ destination, which most readers honor.
-          </p>
-        </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            Can I color or bold bookmarks?
-            <i data-lucide="plus" class="faq-d-icon"></i>
-          </summary>
-          <p class="faq-d-a">
-            Each bookmark can be red, blue, green, yellow, purple, or a custom
-            hex color, and styled bold, italic, or bold italic. Turn on Batch
-            Mode to select several bookmarks and apply a color or style to all
-            of them at once.
-          </p>
-        </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            How do I get bookmarks out of a PDF for editing in a spreadsheet?
-            <i data-lucide="plus" class="faq-d-icon"></i>
-          </summary>
-          <p class="faq-d-a">
-            Load them with Auto-extract, then use Export to CSV or Export to
-            JSON; the file is named after your PDF with a -bookmarks suffix. The
-            CSV opens in Excel or Google Sheets, and once you've edited it you
-            can import it back and save a new PDF.
-          </p>
-        </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            Does the editor work on password-protected PDFs?
-            <i data-lucide="plus" class="faq-d-icon"></i>
-          </summary>
-          <p class="faq-d-a">
-            You'll be asked for the password when you upload the file, and the
-            editor opens once it's entered. The saved PDF is written without the
-            password, so protect it again afterward if you need to.
-          </p>
-        </details>
-        <details class="faq-d">
-          <summary class="faq-d-q">
-            Is my PDF uploaded while I edit bookmarks?
-            <i data-lucide="plus" class="faq-d-icon"></i>
-          </summary>
-          <p class="faq-d-a">
-            No. The page preview, the bookmark tree, and the final save are all
-            handled in your browser with PDF.js and pdf-lib, so the file never
-            leaves your computer.
+          <p class="mt-3 text-gray-400">
+            No! Process files of any size, as many times as you want, completely
+            free.
           </p>
         </details>
       </div>
@@ -901,7 +909,7 @@
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Bookmark - BentoPDF",
+        "name": "Bookmark - BentoPDFKart",
         "applicationCategory": "PDF Tool",
         "operatingSystem": "Any - Web Browser",
         "offers": {
@@ -917,7 +925,7 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to bookmark online",
-        "description": "Learn how to bookmark using BentoPDF",
+        "description": "Learn how to bookmark using BentoPDFKart",
         "step": [
           {
             "@type": "HowToStep",

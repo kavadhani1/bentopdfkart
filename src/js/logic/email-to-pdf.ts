@@ -9,8 +9,6 @@ import {
 } from '../utils/helpers.js';
 import type { EmailAttachment, ParsedEmail, EmailRenderOptions } from '@/types';
 
-import { trText } from '../i18n/i18n.js';
-
 type MsgReaderCtor = typeof MsgReaderDefault;
 const MsgReader: MsgReaderCtor =
   (MsgReaderDefault as unknown as { default?: MsgReaderCtor }).default ??
@@ -219,13 +217,7 @@ function processInlineImages(
     const att = cidMap.get(cid);
     if (att && att.content) {
       const base64 = uint8ArrayToBase64(att.content);
-      const safeType =
-        /^[a-zA-Z0-9][a-zA-Z0-9!#$&^_.+-]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&^_.+-]*$/.test(
-          att.contentType
-        )
-          ? att.contentType
-          : 'application/octet-stream';
-      return `src="data:${safeType};base64,${base64}"`;
+      return `src="data:${att.contentType};base64,${base64}"`;
     }
     return match;
   });
@@ -335,6 +327,6 @@ export async function parseEmailFile(file: File): Promise<ParsedEmail> {
   } else if (ext === 'msg') {
     return parseMsgFile(file);
   } else {
-    throw new Error(trText('Unsupported file type: .{{ext}}', { ext }));
+    throw new Error(`Unsupported file type: .${ext}`);
   }
 }

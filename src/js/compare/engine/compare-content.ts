@@ -7,8 +7,6 @@ import type {
   CompareTextChange,
 } from '../types.ts';
 
-import { trText } from '../../i18n/i18n.js';
-
 const HEADER_FOOTER_ZONE = 0.12;
 
 export function classifyChangeCategory(
@@ -132,15 +130,7 @@ export function diffImages(
           id: `image-modified-${idx++}`,
           type: 'modified',
           category: 'image',
-          description: trText(
-            'Image resized from {{width}}×{{height}} to {{width2}}×{{height2}}',
-            {
-              width: bImg.width,
-              height: bImg.height,
-              width2: match.width,
-              height2: match.height,
-            }
-          ),
+          description: `Image resized from ${bImg.width}×${bImg.height} to ${match.width}×${match.height}`,
           beforeText: `${bImg.width}×${bImg.height}`,
           afterText: `${match.width}×${match.height}`,
           beforeRects: [bImg.rect],
@@ -152,10 +142,7 @@ export function diffImages(
         id: `image-removed-${idx++}`,
         type: 'removed',
         category: 'image',
-        description: trText('Removed image ({{width}}×{{height}})', {
-          width: bImg.width,
-          height: bImg.height,
-        }),
+        description: `Removed image (${bImg.width}×${bImg.height})`,
         beforeText: '',
         afterText: '',
         beforeRects: [bImg.rect],
@@ -170,10 +157,7 @@ export function diffImages(
         id: `image-added-${idx++}`,
         type: 'added',
         category: 'image',
-        description: trText('Added image ({{width}}×{{height}})', {
-          width: aImg.width,
-          height: aImg.height,
-        }),
+        description: `Added image (${aImg.width}×${aImg.height})`,
         beforeText: '',
         afterText: '',
         beforeRects: [],
@@ -223,7 +207,7 @@ export function detectBackgroundChanges(
         id: `background-changed-${baseId}`,
         type: 'modified',
         category: 'background',
-        description: trText('Page background or layout changed'),
+        description: 'Page background or layout changed',
         beforeText: '',
         afterText: '',
         beforeRects: [

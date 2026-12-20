@@ -1,7 +1,5 @@
 import type { QpdfInstanceExtended } from '@/types';
 
-import { trText } from '../i18n/i18n.js';
-
 export function parseRangeGroups(
   input: string,
   totalPages: number
@@ -133,15 +131,11 @@ export function extractPagesWithQpdf(
   ]);
   try {
     if (exitCode !== 0 && exitCode !== 3) {
-      throw new Error(
-        trText('Failed to extract pages (qpdf exit code {{exitCode}}).', {
-          exitCode,
-        })
-      );
+      throw new Error(`Failed to extract pages (qpdf exit code ${exitCode}).`);
     }
     const bytes = qpdf.FS.readFile(outputPath, { encoding: 'binary' });
     if (!bytes || bytes.length === 0) {
-      throw new Error(trText('Page extraction produced an empty PDF.'));
+      throw new Error('Page extraction produced an empty PDF.');
     }
     return bytes;
   } finally {
@@ -151,4 +145,163 @@ export function extractPagesWithQpdf(
       console.warn('Failed to clean up qpdf output file:', cleanupError);
     }
   }
+}
+
+export interface SizeSplitChunk {
+  indices: number[];
+  bytes: Uint8Array;
+  oversizedSinglePage: boolean;
+}
+
+export function parseMaxSizeBytes(value: number, unit: 'KB' | 'MB'): number {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error('Target file size must be a positive number.');
+  }
+  const multiplier = unit === 'KB' ? 1024 : 1024 * 1024;
+  const bytes = Math.floor(value * multiplier);
+  if (bytes < 1024) {
+    throw new Error('Target file size must be at least 1 KB.');
+  }
+  return bytes;
+}
+
+function makeRange(start: number, count: number): number[] {
+  return Array.from({ length: count }, (_, idx) => start + idx);
+}
+
+/**
+ * Splits a multi-page PDF into consecutive chunks where each chunk's byte size
+ * is <= maxBytes (unless an individual page already exceeds maxBytes, in which
+ * case that page is emitted as a single-page chunk flagged oversizedSinglePage).
+ */
+export async function splitByMaxBytes(
+  totalPages: number,
+  maxBytes: number,
+  extractChunk: (indices: number[]) => Promise<Uint8Array>,
+  estimatedTotalBytes?: number,
+  onProgress?: (
+    chunkIndex: number,
+    currentPage: number,
+    totalPages: number
+  ) => void
+): Promise<SizeSplitChunk[]> {
+  if (totalPages <= 0) return [];
+  if (!Number.isFinite(maxBytes) || maxBytes < 1024) {
+    throw new Error('Maximum chunk size must be at least 1 KB.');
+  }
+
+  let avgBytesPerPage =
+    estimatedTotalBytes && estimatedTotalBytes > 0
+      ? Math.max(1024, estimatedTotalBytes / totalPages)
+      : 50 * 1024;
+
+  const chunks: SizeSplitChunk[] = [];
+  let start = 0;
+
+  while (start < totalPages) {
+    onProgress?.(chunks.length + 1, start + 1, totalPages);
+    const remaining = totalPages - start;
+    const cached = new Map<number, Uint8Array>();
+
+    const testCount = async (count: number): Promise<Uint8Array> => {
+      const existing = cached.get(count);
+      if (existing) return existing;
+      const data = await extractChunk(makeRange(start, count));
+      cached.set(count, data);
+      return data;
+    };
+
+    if (remaining === 1) {
+      const oneBytes = await testCount(1);
+      chunks.push({
+        indices: [start],
+        bytes: oneBytes,
+        oversizedSinglePage: oneBytes.length > maxBytes,
+      });
+      start += 1;
+      continue;
+    }
+
+    const initialGuess = Math.max(
+      1,
+      Math.min(remaining, Math.floor((maxBytes * 0.9) / avgBytesPerPage))
+    );
+    const initialBytes = await testCount(initialGuess);
+
+    let low: number;
+    let high = remaining;
+
+    if (initialBytes.length > maxBytes) {
+      const oneBytes = await testCount(1);
+      if (oneBytes.length > maxBytes) {
+        chunks.push({
+          indices: [start],
+          bytes: oneBytes,
+          oversizedSinglePage: true,
+        });
+        start += 1;
+        continue;
+      }
+      low = 1;
+      high = initialGuess - 1;
+    } else {
+      low = initialGuess;
+      if (low === remaining) {
+        chunks.push({
+          indices: makeRange(start, remaining),
+          bytes: initialBytes,
+          oversizedSinglePage: false,
+        });
+        break;
+      }
+
+      // Exponentially expand until we exceed maxBytes or reach end
+      let probe = low;
+      while (probe < remaining) {
+        const nextProbe = Math.min(remaining, probe * 2);
+        const nextBytes = await testCount(nextProbe);
+        if (nextBytes.length <= maxBytes) {
+          low = nextProbe;
+          probe = nextProbe;
+          if (low === remaining) {
+            chunks.push({
+              indices: makeRange(start, remaining),
+              bytes: nextBytes,
+              oversizedSinglePage: false,
+            });
+            start = totalPages;
+            break;
+          }
+        } else {
+          high = nextProbe - 1;
+          break;
+        }
+      }
+      if (start >= totalPages) break;
+    }
+
+    // Binary search [low..high] for the largest fitting count
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      const midBytes = await testCount(mid);
+      if (midBytes.length <= maxBytes) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+
+    const bestBytes = await testCount(low);
+    chunks.push({
+      indices: makeRange(start, low),
+      bytes: bestBytes,
+      oversizedSinglePage: false,
+    });
+    if (bestBytes.length > 0) {
+      avgBytesPerPage = Math.max(1024, bestBytes.length / low);
+    }
+    start += low;
+  }
+
+  return chunks;
 }

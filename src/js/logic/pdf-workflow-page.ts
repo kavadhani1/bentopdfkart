@@ -1,9 +1,9 @@
 import { showAlert } from '@/js/ui.js';
+import { AreaExtensions } from 'rete-area-plugin';
 import { createWorkflowEditor, updateNodeDisplay } from '@/js/workflow/editor';
 import type { WorkflowEditor } from '@/js/workflow/editor';
 import { executeWorkflow } from '@/js/workflow/engine';
 import { translateCategory, translateNodeLabel } from '@/js/workflow/i18n';
-import { onPageReady, trText } from '@/js/i18n/i18n.js';
 import type { NodeCategory } from '@/js/workflow/types';
 import {
   type BaseWorkflowNode,
@@ -40,19 +40,39 @@ import {
   loadWorkflow,
   exportWorkflow,
   importWorkflow,
+  deserializeWorkflow,
   getSavedTemplateNames,
   templateNameExists,
   deleteTemplate,
 } from '@/js/workflow/serialization';
+import { WORKFLOW_PRESETS } from '@/js/workflow/presets';
 import { getControlSpec } from '@/js/workflow/nodes/control-specs';
 import { isToolDisabled } from '@/js/utils/disabled-tools.js';
 import { IMAGE_ACCEPT } from '@/js/utils/image-input-utils.js';
 
 let workflowEditor: WorkflowEditor | null = null;
 let selectedNodeId: string | null = null;
-let deleteNodeHandler: EventListener | null = null;
+let deleteNodeHandler: ((e: Event) => void) | null = null;
 
-onPageReady(initializePage);
+function isAnyWorkflowModalOpen(): boolean {
+  const modalIds = [
+    'presets-modal',
+    'save-template-modal',
+    'load-template-modal',
+    'alert-modal',
+    'pdf-password-modal',
+  ];
+  return modalIds.some((id) => {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
+}
 
 async function initializePage() {
   const container = document.getElementById('rete-container');
@@ -101,14 +121,12 @@ async function initializePage() {
 
     try {
       await executeWorkflow(editor, engine, area, (progress) => {
-        const msg =
-          progress.message ||
-          trText('Processing {{nodeName}}...', { nodeName: progress.nodeName });
+        const msg = progress.message || `Processing ${progress.nodeName}...`;
         if (statusText) statusText.textContent = msg;
       });
-      if (statusText) statusText.textContent = trText('Workflow completed');
+      if (statusText) statusText.textContent = 'Workflow completed';
     } catch (err) {
-      if (statusText) statusText.textContent = trText('Error during execution');
+      if (statusText) statusText.textContent = 'Error during execution';
       showAlert('Error', (err as Error).message);
     } finally {
       runBtn.disabled = false;
@@ -120,7 +138,7 @@ async function initializePage() {
     await editor.clear();
     updateNodeCount();
     const statusText = document.getElementById('status-text');
-    if (statusText) statusText.textContent = trText('Ready');
+    if (statusText) statusText.textContent = 'Ready';
     document.getElementById('settings-sidebar')?.classList.add('hidden');
   });
 
@@ -136,13 +154,32 @@ async function initializePage() {
     showLoadTemplateModal(editor, area);
   });
 
+  document.getElementById('presets-btn')?.addEventListener('click', () => {
+    showPresetsModal(editor, area);
+  });
+
   document.getElementById('export-btn')?.addEventListener('click', () => {
     exportWorkflow(editor, area);
   });
 
   document.getElementById('import-btn')?.addEventListener('click', async () => {
-    await importWorkflow(editor, area);
-    updateNodeCount();
+    try {
+      await importWorkflow(editor, area);
+      selectedNodeId = null;
+      document.getElementById('settings-sidebar')?.classList.add('hidden');
+      updateNodeCount();
+      const nodes = editor.getNodes();
+      if (nodes.length > 0) {
+        await AreaExtensions.zoomAt(area, nodes);
+      }
+      const statusText = document.getElementById('status-text');
+      if (statusText) statusText.textContent = 'Workflow imported';
+    } catch (err) {
+      showAlert(
+        'Import Error',
+        err instanceof Error ? err.message : 'Failed to import workflow file.'
+      );
+    }
   });
 
   // Mobile toolbox sidebar toggle
@@ -242,7 +279,7 @@ async function initializePage() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (!selectedNodeId || !workflowEditor) return;
+    if (!selectedNodeId || !workflowEditor || isAnyWorkflowModalOpen()) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -254,10 +291,10 @@ async function initializePage() {
   if (deleteNodeHandler) {
     document.removeEventListener('wf-delete-node', deleteNodeHandler);
   }
-  deleteNodeHandler = ((e: CustomEvent) => {
-    const nodeId = e.detail?.nodeId;
+  deleteNodeHandler = (e: Event) => {
+    const nodeId = (e as CustomEvent).detail?.nodeId;
     if (nodeId) deleteNodeById(nodeId);
-  }) as EventListener;
+  };
   document.addEventListener('wf-delete-node', deleteNodeHandler);
 }
 
@@ -289,11 +326,7 @@ function updateNodeCount() {
   if (!workflowEditor) return;
   const count = workflowEditor.editor.getNodes().length;
   const el = document.getElementById('node-count');
-  if (el)
-    el.textContent =
-      count !== 1
-        ? trText('{{count}} nodes', { count })
-        : trText('{{count}} node', { count });
+  if (el) el.textContent = `${count} node${count !== 1 ? 's' : ''}`;
 }
 
 function showSaveTemplateModal(
@@ -315,30 +348,38 @@ function showSaveTemplateModal(
 
   const cleanup = () => {
     modal.classList.add('hidden');
+    modal.onclick = null;
+    window.removeEventListener('keydown', onEsc);
     confirmBtn.replaceWith(confirmBtn.cloneNode(true));
     cancelBtn.replaceWith(cancelBtn.cloneNode(true));
     nameInput.removeEventListener('keydown', onKeydown);
   };
 
+  const onEsc = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') cleanup();
+  };
+
   const doSave = () => {
     const name = nameInput.value.trim();
     if (!name) {
-      errorEl.textContent = trText('Please enter a name.');
+      errorEl.textContent = 'Please enter a name.';
       errorEl.classList.remove('hidden');
       return;
     }
     if (templateNameExists(name)) {
-      errorEl.textContent = trText('A template with this name already exists.');
+      errorEl.textContent = 'A template with this name already exists.';
       errorEl.classList.remove('hidden');
       return;
     }
-    saveWorkflow(editor, area, name);
-    cleanup();
-    showAlert(
-      'Saved',
-      trText('Template "{{name}}" saved.', { name }),
-      'success'
-    );
+    try {
+      saveWorkflow(editor, area, name);
+      cleanup();
+      showAlert('Saved', `Template "${name}" saved.`, 'success');
+    } catch (err) {
+      errorEl.textContent =
+        err instanceof Error ? err.message : 'Failed to save template.';
+      errorEl.classList.remove('hidden');
+    }
   };
 
   const onKeydown = (e: KeyboardEvent) => {
@@ -346,6 +387,10 @@ function showSaveTemplateModal(
     if (e.key === 'Escape') cleanup();
   };
 
+  modal.onclick = (e) => {
+    if (e.target === modal) cleanup();
+  };
+  window.addEventListener('keydown', onEsc);
   nameInput.addEventListener('keydown', onKeydown);
   document
     .getElementById('save-template-confirm')!
@@ -388,17 +433,13 @@ function showLoadTemplateModal(
       const loadBtn = document.createElement('button');
       loadBtn.className =
         'bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors flex-shrink-0';
-      loadBtn.textContent = trText('Load');
+      loadBtn.textContent = 'Load';
       loadBtn.addEventListener('click', async () => {
         const loaded = await loadWorkflow(editor, area, name);
         cleanup();
         if (loaded) {
           updateNodeCount();
-          showAlert(
-            'Loaded',
-            trText('Template "{{name}}" loaded.', { name }),
-            'success'
-          );
+          showAlert('Loaded', `Template "${name}" loaded.`, 'success');
         } else {
           showAlert('Error', 'Failed to load template.');
         }
@@ -406,9 +447,13 @@ function showLoadTemplateModal(
       row.appendChild(loadBtn);
 
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', `Delete saved template ${name}`);
       delBtn.className =
         'text-gray-600 hover:text-red-400 transition-colors flex-shrink-0';
-      delBtn.innerHTML = '<i class="ph ph-trash text-sm"></i>';
+      const delIcon = document.createElement('i');
+      delIcon.className = 'ph ph-trash text-sm';
+      delBtn.appendChild(delIcon);
       delBtn.addEventListener('click', () => {
         deleteTemplate(name);
         row.remove();
@@ -423,14 +468,146 @@ function showLoadTemplateModal(
 
   modal.classList.remove('hidden');
 
+  const onEsc = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') cleanup();
+  };
   const cleanup = () => {
     modal.classList.add('hidden');
+    modal.onclick = null;
+    window.removeEventListener('keydown', onEsc);
     cancelBtn.replaceWith(cancelBtn.cloneNode(true));
   };
 
+  modal.onclick = (e) => {
+    if (e.target === modal) cleanup();
+  };
+  window.addEventListener('keydown', onEsc);
   document
     .getElementById('load-template-cancel')!
     .addEventListener('click', cleanup);
+}
+
+function showPresetsModal(
+  editor: WorkflowEditor['editor'],
+  area: WorkflowEditor['area']
+) {
+  const modal = document.getElementById('presets-modal');
+  const listEl = document.getElementById('presets-list');
+  const closeX = document.getElementById('presets-close-x');
+  const cancelBtn = document.getElementById('presets-cancel');
+  if (!modal || !listEl) return;
+
+  listEl.textContent = '';
+
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    modal.onclick = null;
+    window.removeEventListener('keydown', onEsc);
+  };
+  const onEsc = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') closeModal();
+  };
+
+  const visiblePresets = WORKFLOW_PRESETS.filter((preset) =>
+    preset.workflow.nodes.every((sNode) => {
+      const entry = nodeRegistry[sNode.type];
+      return !entry?.toolPageId || !isToolDisabled(entry.toolPageId);
+    })
+  );
+
+  for (const preset of visiblePresets) {
+    const card = document.createElement('div');
+    card.className =
+      'bg-gray-900/75 hover:bg-gray-900 border border-gray-700/70 hover:border-indigo-500/50 rounded-xl p-4 transition-all';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'flex items-start justify-between gap-3 mb-2';
+
+    const titleWrap = document.createElement('div');
+    const titleRow = document.createElement('div');
+    titleRow.className = 'flex items-center gap-2 mb-1';
+
+    const titleEl = document.createElement('h4');
+    titleEl.className = 'text-sm font-semibold text-white';
+    titleEl.textContent = preset.name;
+
+    const badgeEl = document.createElement('span');
+    badgeEl.className =
+      'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+    badgeEl.textContent = preset.badge;
+
+    titleRow.append(titleEl, badgeEl);
+
+    const descEl = document.createElement('p');
+    descEl.className = 'text-xs text-gray-400 leading-relaxed';
+    descEl.textContent = preset.description;
+
+    titleWrap.append(titleRow, descEl);
+
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className =
+      'flex-shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors';
+    applyBtn.textContent = 'Load Preset';
+    applyBtn.addEventListener('click', async () => {
+      try {
+        await deserializeWorkflow(preset.workflow, editor, area);
+        selectedNodeId = null;
+        document.getElementById('settings-sidebar')?.classList.add('hidden');
+        updateNodeCount();
+        const nodes = editor.getNodes();
+        if (nodes.length > 0) {
+          await AreaExtensions.zoomAt(area, nodes);
+        }
+        const statusText = document.getElementById('status-text');
+        if (statusText) {
+          statusText.textContent = `Loaded preset: ${preset.name} (click PDF Input to select files)`;
+        }
+        closeModal();
+      } catch (err) {
+        showAlert(
+          'Error',
+          `Failed to load preset: ${(err as Error).message}`
+        );
+      }
+    });
+
+    topRow.append(titleWrap, applyBtn);
+
+    const stepsRow = document.createElement('div');
+    stepsRow.className = 'flex flex-wrap items-center gap-1.5 mt-2';
+    preset.steps.forEach((step, idx) => {
+      const chip = document.createElement('span');
+      chip.className =
+        'text-[11px] font-medium px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700';
+      chip.textContent = step;
+      stepsRow.appendChild(chip);
+
+      if (idx < preset.steps.length - 1) {
+        const arrow = document.createElement('span');
+        arrow.className = 'text-xs text-gray-500';
+        arrow.textContent = '→';
+        stepsRow.appendChild(arrow);
+      }
+    });
+
+    card.append(topRow, stepsRow);
+    listEl.appendChild(card);
+  }
+
+  closeX?.replaceWith(closeX.cloneNode(true));
+  cancelBtn?.replaceWith(cancelBtn.cloneNode(true));
+  document
+    .getElementById('presets-close-x')
+    ?.addEventListener('click', closeModal);
+  document
+    .getElementById('presets-cancel')
+    ?.addEventListener('click', closeModal);
+  modal.onclick = (e) => {
+    if (e.target === modal) closeModal();
+  };
+  window.addEventListener('keydown', onEsc);
+  modal.classList.remove('hidden');
 }
 
 function buildToolbox() {
@@ -469,7 +646,9 @@ function buildToolbox() {
 
     const chevronWrap = document.createElement('span');
     chevronWrap.className = 'flex-shrink-0';
-    chevronWrap.innerHTML = '<i class="ph ph-caret-down text-xs"></i>';
+    const chevronIcon = document.createElement('i');
+    chevronIcon.className = 'ph ph-caret-down text-xs';
+    chevronWrap.appendChild(chevronIcon);
     header.appendChild(chevronWrap);
 
     const itemsContainer = document.createElement('div');
@@ -478,8 +657,9 @@ function buildToolbox() {
     header.addEventListener('click', () => {
       const collapsed = itemsContainer.style.display === 'none';
       itemsContainer.style.display = collapsed ? '' : 'none';
-      const iconName = collapsed ? 'ph-caret-down' : 'ph-caret-up';
-      chevronWrap.innerHTML = `<i class="ph ${iconName} text-xs"></i>`;
+      chevronIcon.className = collapsed
+        ? 'ph ph-caret-down text-xs'
+        : 'ph ph-caret-up text-xs';
     });
 
     section.appendChild(header);
@@ -637,8 +817,17 @@ function promptPdfPassword(filename: string): Promise<string | null> {
     modal.classList.remove('hidden');
     input.focus();
 
+    const onWindowEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        cleanup();
+        resolve(null);
+      }
+    };
+
     const cleanup = () => {
       modal.classList.add('hidden');
+      modal.onclick = null;
+      window.removeEventListener('keydown', onWindowEsc);
       skipBtn.replaceWith(skipBtn.cloneNode(true));
       unlockBtn.replaceWith(unlockBtn.cloneNode(true));
       input.removeEventListener('keydown', onKeydown);
@@ -655,6 +844,13 @@ function promptPdfPassword(filename: string): Promise<string | null> {
       }
     };
 
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        cleanup();
+        resolve(null);
+      }
+    };
+    window.addEventListener('keydown', onWindowEsc);
     input.addEventListener('keydown', onKeydown);
     document
       .getElementById('pdf-password-skip')!
@@ -686,7 +882,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
     const label = document.createElement('label');
     label.className = 'block text-xs text-gray-400 mb-1';
-    label.textContent = trText('PDF Files');
+    label.textContent = 'PDF Files';
     fileSection.appendChild(label);
 
     if (node.hasFile()) {
@@ -699,9 +895,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
     const uploadBtn = document.createElement('button');
     uploadBtn.className =
       'w-full bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-2 rounded-lg transition-colors';
-    uploadBtn.textContent = node.hasFile()
-      ? trText('Add More Files')
-      : trText('Upload PDFs');
+    uploadBtn.textContent = node.hasFile() ? 'Add More Files' : 'Upload PDFs';
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -723,9 +917,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
               } catch {
                 showAlert(
                   'Error',
-                  trText('Wrong password or failed to decrypt "{{name}}".', {
-                    name: file.name,
-                  })
+                  `Wrong password or failed to decrypt "${file.name}".`
                 );
               }
             }
@@ -749,14 +941,13 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
     const label = document.createElement('label');
     label.className = 'block text-xs text-gray-400 mb-1';
-    label.textContent = trText('Images');
+    label.textContent = 'Images';
     fileSection.appendChild(label);
 
     const formatHint = document.createElement('p');
     formatHint.className = 'text-[10px] text-gray-500 mb-2';
-    formatHint.textContent = trText(
-      'Supported: JPG, PNG, BMP, GIF, TIFF, WebP, HEIC, PSD, SVG, PNM, PGM, PBM, PPM, PAM, JXR, JPX, JP2'
-    );
+    formatHint.textContent =
+      'Supported: JPG, PNG, BMP, GIF, TIFF, WebP, HEIC, PSD, SVG, PNM, PGM, PBM, PPM, PAM, JXR, JPX, JP2';
     fileSection.appendChild(formatHint);
 
     if (node.hasFile()) {
@@ -770,8 +961,8 @@ function showNodeSettings(node: BaseWorkflowNode) {
     uploadBtn.className =
       'w-full bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-2 rounded-lg transition-colors';
     uploadBtn.textContent = node.hasFile()
-      ? trText('Add More Images')
-      : trText('Upload Images');
+      ? 'Add More Images'
+      : 'Upload Images';
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -801,7 +992,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
     const certLabel = document.createElement('label');
     certLabel.className = 'block text-xs text-gray-400 mb-1';
-    certLabel.textContent = trText('Certificate (.pfx, .p12, .pem)');
+    certLabel.textContent = 'Certificate (.pfx, .p12, .pem)';
     certSection.appendChild(certLabel);
 
     if (node.hasCertFile()) {
@@ -819,7 +1010,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
       const removeBtn = document.createElement('button');
       removeBtn.className =
         'text-red-400 hover:text-red-300 text-xs flex-shrink-0';
-      removeBtn.textContent = trText('Remove');
+      removeBtn.textContent = 'Remove';
       removeBtn.addEventListener('click', () => {
         node.removeCert();
         showNodeSettings(node);
@@ -834,7 +1025,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
         const pwLabel = document.createElement('label');
         pwLabel.className = 'block text-xs text-gray-400 mb-1';
-        pwLabel.textContent = trText('Certificate Password');
+        pwLabel.textContent = 'Certificate Password';
         pwSection.appendChild(pwLabel);
 
         const pwRow = document.createElement('div');
@@ -842,14 +1033,14 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
         const pwInput = document.createElement('input');
         pwInput.type = 'password';
-        pwInput.placeholder = trText('Enter password...');
+        pwInput.placeholder = 'Enter password...';
         pwInput.className =
           'flex-1 bg-gray-700 border border-gray-600 text-white text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-indigo-500';
 
         const unlockBtn = document.createElement('button');
         unlockBtn.className =
           'bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-2 rounded-lg transition-colors flex-shrink-0';
-        unlockBtn.textContent = trText('Unlock');
+        unlockBtn.textContent = 'Unlock';
 
         const statusMsg = document.createElement('div');
         statusMsg.className = 'text-xs mt-1 hidden';
@@ -857,15 +1048,15 @@ function showNodeSettings(node: BaseWorkflowNode) {
         const doUnlock = async () => {
           const pw = pwInput.value;
           if (!pw) return;
-          unlockBtn.textContent = trText('Unlocking...');
+          unlockBtn.textContent = 'Unlocking...';
           unlockBtn.disabled = true;
           const success = await node.unlockCert(pw);
           if (success) {
             showNodeSettings(node);
           } else {
-            unlockBtn.textContent = trText('Unlock');
+            unlockBtn.textContent = 'Unlock';
             unlockBtn.disabled = false;
-            statusMsg.textContent = trText('Incorrect password');
+            statusMsg.textContent = 'Incorrect password';
             statusMsg.className = 'text-xs mt-1 text-red-400';
             statusMsg.classList.remove('hidden');
           }
@@ -882,7 +1073,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
       } else if (node.hasCert()) {
         const okMsg = document.createElement('div');
         okMsg.className = 'text-xs text-green-400 mb-2';
-        okMsg.textContent = trText('Certificate unlocked');
+        okMsg.textContent = 'Certificate unlocked';
         certSection.appendChild(okMsg);
       }
     }
@@ -891,8 +1082,8 @@ function showNodeSettings(node: BaseWorkflowNode) {
     uploadBtn.className =
       'w-full bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-2 rounded-lg transition-colors';
     uploadBtn.textContent = node.hasCertFile()
-      ? trText('Change Certificate')
-      : trText('Upload Certificate');
+      ? 'Change Certificate'
+      : 'Upload Certificate';
 
     const certInput = document.createElement('input');
     certInput.type = 'file';
@@ -937,156 +1128,135 @@ function showNodeSettings(node: BaseWorkflowNode) {
     cls: new (...args: unknown[]) => FileInputNode;
     label: string;
     accept: string;
-    uploadLabel: string;
-    addMoreLabel: string;
+    btnLabel: string;
     hint?: string;
   }[] = [
     {
       cls: WordToPdfNode,
-      label: trText('Word Documents'),
+      label: 'Word Documents',
       accept: '.doc,.docx,.odt,.rtf',
-      uploadLabel: trText('Upload Documents'),
-      addMoreLabel: trText('Add More Documents'),
-      hint: trText('Supported: DOC, DOCX, ODT, RTF'),
+      btnLabel: 'Documents',
+      hint: 'Supported: DOC, DOCX, ODT, RTF',
     },
     {
       cls: ExcelToPdfNode,
-      label: trText('Spreadsheets'),
+      label: 'Spreadsheets',
       accept: '.xlsx,.xls,.ods,.csv',
-      uploadLabel: trText('Upload Spreadsheets'),
-      addMoreLabel: trText('Add More Spreadsheets'),
-      hint: trText('Supported: XLSX, XLS, ODS, CSV'),
+      btnLabel: 'Spreadsheets',
+      hint: 'Supported: XLSX, XLS, ODS, CSV',
     },
     {
       cls: PowerPointToPdfNode,
-      label: trText('Presentations'),
+      label: 'Presentations',
       accept: '.ppt,.pptx,.odp',
-      uploadLabel: trText('Upload Presentations'),
-      addMoreLabel: trText('Add More Presentations'),
-      hint: trText('Supported: PPT, PPTX, ODP'),
+      btnLabel: 'Presentations',
+      hint: 'Supported: PPT, PPTX, ODP',
     },
     {
       cls: TextToPdfNode,
-      label: trText('Text Files'),
+      label: 'Text Files',
       accept: '.txt',
-      uploadLabel: trText('Upload Text Files'),
-      addMoreLabel: trText('Add More Text Files'),
+      btnLabel: 'Text Files',
     },
     {
       cls: SvgToPdfNode,
-      label: trText('SVG Files'),
+      label: 'SVG Files',
       accept: '.svg',
-      uploadLabel: trText('Upload SVG Files'),
-      addMoreLabel: trText('Add More SVG Files'),
+      btnLabel: 'SVG Files',
     },
     {
       cls: EpubToPdfNode,
-      label: trText('EPUB Files'),
+      label: 'EPUB Files',
       accept: '.epub',
-      uploadLabel: trText('Upload EPUB Files'),
-      addMoreLabel: trText('Add More EPUB Files'),
+      btnLabel: 'EPUB Files',
     },
     {
       cls: EmailToPdfNode,
-      label: trText('Email Files'),
+      label: 'Email Files',
       accept: '.eml,.msg',
-      uploadLabel: trText('Upload Email Files'),
-      addMoreLabel: trText('Add More Email Files'),
-      hint: trText('Supported: EML, MSG'),
+      btnLabel: 'Email Files',
+      hint: 'Supported: EML, MSG',
     },
     {
       cls: XpsToPdfNode,
-      label: trText('XPS Files'),
+      label: 'XPS Files',
       accept: '.xps,.oxps',
-      uploadLabel: trText('Upload XPS Files'),
-      addMoreLabel: trText('Add More XPS Files'),
-      hint: trText('Supported: XPS, OXPS'),
+      btnLabel: 'XPS Files',
+      hint: 'Supported: XPS, OXPS',
     },
     {
       cls: MobiToPdfNode,
-      label: trText('MOBI Files'),
+      label: 'MOBI Files',
       accept: '.mobi',
-      uploadLabel: trText('Upload MOBI Files'),
-      addMoreLabel: trText('Add More MOBI Files'),
+      btnLabel: 'MOBI Files',
     },
     {
       cls: Fb2ToPdfNode,
-      label: trText('FB2 Files'),
+      label: 'FB2 Files',
       accept: '.fb2',
-      uploadLabel: trText('Upload FB2 Files'),
-      addMoreLabel: trText('Add More FB2 Files'),
+      btnLabel: 'FB2 Files',
     },
     {
       cls: CbzToPdfNode,
-      label: trText('Comic Archives'),
+      label: 'Comic Archives',
       accept: '.cbz,.cbr',
-      uploadLabel: trText('Upload Comics'),
-      addMoreLabel: trText('Add More Comics'),
-      hint: trText('Supported: CBZ, CBR'),
+      btnLabel: 'Comics',
+      hint: 'Supported: CBZ, CBR',
     },
     {
       cls: MarkdownToPdfNode,
-      label: trText('Markdown Files'),
+      label: 'Markdown Files',
       accept: '.md,.markdown',
-      uploadLabel: trText('Upload Markdown Files'),
-      addMoreLabel: trText('Add More Markdown Files'),
+      btnLabel: 'Markdown Files',
     },
     {
       cls: JsonToPdfNode,
-      label: trText('JSON Files'),
+      label: 'JSON Files',
       accept: '.json',
-      uploadLabel: trText('Upload JSON Files'),
-      addMoreLabel: trText('Add More JSON Files'),
+      btnLabel: 'JSON Files',
     },
     {
       cls: XmlToPdfNode,
-      label: trText('XML Files'),
+      label: 'XML Files',
       accept: '.xml',
-      uploadLabel: trText('Upload XML Files'),
-      addMoreLabel: trText('Add More XML Files'),
+      btnLabel: 'XML Files',
     },
     {
       cls: WpdToPdfNode,
-      label: trText('WordPerfect Files'),
+      label: 'WordPerfect Files',
       accept: '.wpd',
-      uploadLabel: trText('Upload WPD Files'),
-      addMoreLabel: trText('Add More WPD Files'),
+      btnLabel: 'WPD Files',
     },
     {
       cls: WpsToPdfNode,
-      label: trText('WPS Files'),
+      label: 'WPS Files',
       accept: '.wps',
-      uploadLabel: trText('Upload WPS Files'),
-      addMoreLabel: trText('Add More WPS Files'),
+      btnLabel: 'WPS Files',
     },
     {
       cls: PagesToPdfNode,
-      label: trText('Pages Files'),
+      label: 'Pages Files',
       accept: '.pages',
-      uploadLabel: trText('Upload Pages Files'),
-      addMoreLabel: trText('Add More Pages Files'),
+      btnLabel: 'Pages Files',
     },
     {
       cls: OdgToPdfNode,
-      label: trText('ODG Files'),
+      label: 'ODG Files',
       accept: '.odg',
-      uploadLabel: trText('Upload ODG Files'),
-      addMoreLabel: trText('Add More ODG Files'),
+      btnLabel: 'ODG Files',
     },
     {
       cls: PubToPdfNode,
-      label: trText('Publisher Files'),
+      label: 'Publisher Files',
       accept: '.pub',
-      uploadLabel: trText('Upload PUB Files'),
-      addMoreLabel: trText('Add More PUB Files'),
+      btnLabel: 'PUB Files',
     },
     {
       cls: VsdToPdfNode,
-      label: trText('Visio Files'),
+      label: 'Visio Files',
       accept: '.vsd,.vsdx',
-      uploadLabel: trText('Upload Visio Files'),
-      addMoreLabel: trText('Add More Visio Files'),
-      hint: trText('Supported: VSD, VSDX'),
+      btnLabel: 'Visio Files',
+      hint: 'Supported: VSD, VSDX',
     },
   ];
 
@@ -1118,8 +1288,8 @@ function showNodeSettings(node: BaseWorkflowNode) {
     uploadBtn.className =
       'w-full bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-2 rounded-lg transition-colors';
     uploadBtn.textContent = fileNode.hasFile()
-      ? fileInputConfig.addMoreLabel
-      : fileInputConfig.uploadLabel;
+      ? `Add More ${fileInputConfig.btnLabel}`
+      : `Upload ${fileInputConfig.btnLabel}`;
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -1133,12 +1303,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
         await fileNode.addFiles(files);
         showNodeSettings(node);
       } catch (err) {
-        showAlert(
-          'Error',
-          trText('Failed to load files: {{error}}', {
-            error: (err as Error).message,
-          })
-        );
+        showAlert('Error', `Failed to load files: ${(err as Error).message}`);
       }
     });
 
@@ -1161,7 +1326,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
   if (controlEntries.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'text-xs text-gray-500';
-    empty.textContent = trText('No configurable settings for this node.');
+    empty.textContent = 'No configurable settings for this node.';
     content.appendChild(empty);
     return;
   }
@@ -1170,18 +1335,18 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
   const controlHints: Record<string, string> = {
     pages: 'e.g. 1-3, 5, 7-9',
-    whitelist: trText('Limit recognized characters (leave empty for all)'),
-    afterPage: trText('Insert blank pages after this page number'),
-    x0: trText('Left edge in points (1 inch = 72 pts)'),
-    y0: trText('Top edge in points'),
-    x1: trText('Right edge in points'),
-    y1: trText('Bottom edge in points'),
-    targetKilobytes: trText(
-      'Finds the best quality under this size. 0 means no target.'
-    ),
-    retainPageLabels: trText(
-      "Off (default): natural 1–N numbering. On: each file's original page labels are preserved (may produce duplicate labels)."
-    ),
+    whitelist: 'Limit recognized characters (leave empty for all)',
+    afterPage: 'Insert blank pages after this page number',
+    x0: 'Left edge in points (1 inch = 72 pts)',
+    y0: 'Top edge in points',
+    x1: 'Right edge in points',
+    y1: 'Bottom edge in points',
+    keywords: 'Comma or newline separated terms to redact',
+    customRegex: 'Safe ECMAScript regex pattern (optional)',
+    pageScalePercent: '100% keeps original size; 50% halves dimensions',
+    contentScalePercent: '100% fits normally; <100% adds outer margin',
+    retainPageLabels:
+      "Off (default): natural 1–N numbering. On: each file's original page labels are preserved (may produce duplicate labels).",
   };
 
   const inputClass =
@@ -1194,6 +1359,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
     },
     targetSize: {
       Custom: ['customWidth', 'customHeight', 'customUnits'],
+      Scale: ['pageScalePercent'],
     },
   };
 
@@ -1206,11 +1372,12 @@ function showNodeSettings(node: BaseWorkflowNode) {
     controlWrappers[key] = wrapper;
     const ctrl = control as { value?: unknown; type?: string };
     const currentValue = String(ctrl.value ?? '');
+
     const spec = getControlSpec(node.nodeType, key);
 
     const controlLabel = document.createElement('label');
     controlLabel.className = 'block text-xs text-gray-400 mb-1';
-    controlLabel.textContent = trText(formatLabel(key));
+    controlLabel.textContent = formatLabel(key);
     wrapper.appendChild(controlLabel);
 
     if (spec?.kind === 'multiselect') {
@@ -1223,7 +1390,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
 
       const searchInput = document.createElement('input');
       searchInput.type = 'text';
-      searchInput.placeholder = trText('Search languages...');
+      searchInput.placeholder = 'Search languages...';
       searchInput.className = inputClass;
       container.appendChild(searchInput);
 
@@ -1244,7 +1411,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
           const tag = document.createElement('span');
           tag.className =
             'inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px]';
-          tag.textContent = trText(opt.label);
+          tag.textContent = opt.label;
           const removeBtn = document.createElement('button');
           removeBtn.type = 'button';
           removeBtn.textContent = '\u00d7';
@@ -1270,10 +1437,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
         listDiv.innerHTML = '';
         const lowerFilter = filter.toLowerCase();
         for (const opt of options) {
-          if (
-            lowerFilter &&
-            !trText(opt.label).toLowerCase().includes(lowerFilter)
-          )
+          if (lowerFilter && !opt.label.toLowerCase().includes(lowerFilter))
             continue;
           const label = document.createElement('label');
           label.className =
@@ -1293,7 +1457,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
             updateCtrl();
           });
           label.appendChild(cb);
-          label.appendChild(document.createTextNode(trText(opt.label)));
+          label.appendChild(document.createTextNode(opt.label));
           listDiv.appendChild(label);
         }
       }
@@ -1311,7 +1475,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
       for (const opt of spec.options) {
         const option = document.createElement('option');
         option.value = opt.value;
-        option.textContent = trText(opt.label);
+        option.textContent = opt.label;
         if (currentValue === opt.value) option.selected = true;
         select.appendChild(option);
       }
@@ -1327,6 +1491,8 @@ function showNodeSettings(node: BaseWorkflowNode) {
       const toggle = document.createElement('button');
       toggle.type = 'button';
       const isOn = currentValue === 'true';
+      toggle.setAttribute('aria-label', formatLabel(key));
+      toggle.setAttribute('aria-pressed', String(isOn));
       toggle.className = `relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${isOn ? 'bg-indigo-500' : 'bg-gray-600'}`;
       const dot = document.createElement('span');
       dot.className = `pointer-events-none absolute top-[3px] left-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-md transition-transform duration-200 ${isOn ? 'translate-x-5' : 'translate-x-0'}`;
@@ -1336,6 +1502,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
           (ctrl as { value: string }).value === 'true' ? 'false' : 'true';
         (ctrl as { value: string }).value = newVal;
         const on = newVal === 'true';
+        toggle.setAttribute('aria-pressed', String(on));
         toggle.className = `relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${on ? 'bg-indigo-500' : 'bg-gray-600'}`;
         dot.className = `pointer-events-none absolute top-[3px] left-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-md transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`;
       });
@@ -1384,13 +1551,28 @@ function showNodeSettings(node: BaseWorkflowNode) {
         input.value = String(ctrl.value ?? '');
       });
       wrapper.appendChild(input);
+    } else if (key === 'keywords') {
+      const textarea = document.createElement('textarea');
+      textarea.rows = 3;
+      textarea.className = inputClass;
+      textarea.value = currentValue;
+      textarea.placeholder = 'Confidential\nAccount #';
+      textarea.addEventListener('input', () => {
+        (ctrl as { value: string }).value = textarea.value;
+      });
+      wrapper.appendChild(textarea);
     } else {
       const input = document.createElement('input');
       input.type = spec?.kind === 'password' ? 'password' : 'text';
       input.className = inputClass;
       input.value = currentValue;
       input.addEventListener('input', () => {
-        (ctrl as { value: string }).value = input.value;
+        (ctrl as { value: string }).value = String(
+          node.sanitizeControlValue(key, input.value)
+        );
+      });
+      input.addEventListener('change', () => {
+        input.value = String(ctrl.value ?? '');
       });
       wrapper.appendChild(input);
     }
@@ -1444,7 +1626,7 @@ function showNodeSettings(node: BaseWorkflowNode) {
     summary.className =
       'text-xs font-medium text-gray-400 cursor-pointer select-none flex items-center justify-between';
     const summaryText = document.createElement('span');
-    summaryText.textContent = trText('Advanced Settings');
+    summaryText.textContent = 'Advanced Settings';
     summary.appendChild(summaryText);
     const chevron = document.createElement('i');
     chevron.className =

@@ -1,3 +1,4 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import {
   downloadFile,
@@ -9,9 +10,9 @@ import { createIcons, icons } from 'lucide';
 import { PDFDocument } from 'pdf-lib';
 import { applyGreyscale } from '../utils/image-effects.js';
 import * as pdfjsLib from 'pdfjs-dist';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
-import '../utils/setup-pdf-worker.js';
+
 
 let files: File[] = [];
 
@@ -42,10 +43,7 @@ const updateUI = () => {
 
       const metaSpan = document.createElement('div');
       metaSpan.className = 'text-xs text-gray-400';
-      metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-        size: formatBytes(file.size),
-        loadingPageCount: t('common.loadingPageCount'),
-      }); // Initial state
+      metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`; // Initial state
 
       infoContainer.append(nameSpan, metaSpan);
 
@@ -67,11 +65,7 @@ const updateUI = () => {
           return getPDFDocument(buffer).promise;
         })
         .then((pdf) => {
-          metaSpan.textContent = trText('{{size}} • {{numPages}} {{value}}', {
-            size: formatBytes(file.size),
-            numPages: pdf.numPages,
-            value: pdf.numPages !== 1 ? t('common.pages') : t('common.page'),
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pdf.numPages} ${pdf.numPages !== 1 ? t('common.pages') : t('common.page')}`;
         })
         .catch((e) => {
           console.warn('Error loading PDF page count:', e);
@@ -166,7 +160,7 @@ async function convert() {
   }
 }
 
-onPageReady(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');

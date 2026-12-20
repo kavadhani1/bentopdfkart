@@ -1,5 +1,6 @@
+import '../utils/setup-pdf-worker.js';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
-import { t, trText, onPageReady } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { createIcons, icons } from 'lucide';
 import * as pdfjsLib from 'pdfjs-dist';
 import {
@@ -20,7 +21,6 @@ import { showWasmRequiredDialog } from '../utils/wasm-provider.js';
 import JSZip from 'jszip';
 import { loadPdfDocument } from '../utils/load-pdf-document.js';
 import type { QpdfInstanceExtended } from '@/types';
-import '../utils/setup-pdf-worker.js';
 import {
   parseRangeGroups,
   evenOddIndices,
@@ -30,9 +30,12 @@ import {
   groupFilename,
   uniqueZipName,
   extractPagesWithQpdf,
+  parseMaxSizeBytes,
+  splitByMaxBytes,
 } from '../utils/split-pdf-helpers.js';
 
-onPageReady(() => {
+
+document.addEventListener('DOMContentLoaded', () => {
   let visualSelectorRendered = false;
   let isSplitting = false;
 
@@ -56,6 +59,13 @@ onPageReady(() => {
   const bookmarksPanel = document.getElementById('bookmarks-panel');
   const nTimesPanel = document.getElementById('n-times-panel');
   const nTimesWarning = document.getElementById('n-times-warning');
+  const sizePanel = document.getElementById('size-panel');
+  const maxSizeInput = document.getElementById(
+    'split-max-size-value'
+  ) as HTMLInputElement | null;
+  const maxSizeUnit = document.getElementById(
+    'split-max-size-unit'
+  ) as HTMLSelectElement | null;
 
   if (backBtn) {
     backBtn.addEventListener('click', () => {
@@ -81,10 +91,7 @@ onPageReady(() => {
 
         const metaSpan = document.createElement('div');
         metaSpan.className = 'text-xs text-gray-400';
-        metaSpan.textContent = trText('{{size}} • {{loadingPageCount}}', {
-          size: formatBytes(file.size),
-          loadingPageCount: t('common.loadingPageCount'),
-        }); // Placeholder
+        metaSpan.textContent = `${formatBytes(file.size)} • ${t('common.loadingPageCount')}`; // Placeholder
 
         infoContainer.append(nameSpan, metaSpan);
 
@@ -115,10 +122,7 @@ onPageReady(() => {
           result.pdf.destroy();
           state.files[0] = result.file;
           state.pdfDoc = await loadPdfDocument(result.bytes);
-          metaSpan.textContent = trText('{{size}} • {{pageCount}} pages', {
-            size: formatBytes(file.size),
-            pageCount,
-          });
+          metaSpan.textContent = `${formatBytes(file.size)} • ${pageCount} pages`;
         } catch (error) {
           console.error('Error loading PDF:', error);
           showAlert('Error', 'Failed to load PDF file.');
@@ -159,14 +163,14 @@ onPageReady(() => {
           const result = await loadPdfWithPasswordPrompt(file);
           if (!result) {
             showLoader('Rendering page previews...');
-            throw new Error(trText('No PDF document loaded'));
+            throw new Error('No PDF document loaded');
           }
           result.pdf.destroy();
           state.files[0] = result.file;
           state.pdfDoc = await loadPdfDocument(result.bytes);
           showLoader('Rendering page previews...');
         } else {
-          throw new Error(trText('No PDF document loaded'));
+          throw new Error('No PDF document loaded');
         }
       }
 
@@ -227,12 +231,7 @@ onPageReady(() => {
         useLazyLoading: true,
         lazyLoadMargin: '400px',
         onProgress: (current, total) => {
-          showLoader(
-            trText('Rendering page previews: {{current}}/{{total}}', {
-              current,
-              total,
-            })
-          );
+          showLoader(`Rendering page previews: ${current}/${total}`);
         },
         onBatchComplete: () => {
           createIcons({ icons });
@@ -276,6 +275,9 @@ onPageReady(() => {
     ) as HTMLInputElement;
     if (nValueInput) nValueInput.value = '5';
 
+    if (maxSizeInput) maxSizeInput.value = '10';
+    if (maxSizeUnit) maxSizeUnit.value = 'MB';
+
     const combineRadio = document.getElementById(
       'output-combine'
     ) as HTMLInputElement;
@@ -318,7 +320,7 @@ onPageReady(() => {
     const inputPath = '/split-input.pdf';
 
     try {
-      if (!state.pdfDoc) throw new Error(trText('No PDF document loaded.'));
+      if (!state.pdfDoc) throw new Error('No PDF document loaded.');
       const srcDoc = state.pdfDoc;
 
       const totalPages = srcDoc.getPageCount();
@@ -350,8 +352,7 @@ onPageReady(() => {
           const pageRangeInput = (
             document.getElementById('page-range') as HTMLInputElement
           ).value;
-          if (!pageRangeInput)
-            throw new Error(trText('Choose a valid page range.'));
+          if (!pageRangeInput) throw new Error('Choose a valid page range.');
 
           const { groups: rangeGroups, indices: rangeIndices } =
             parseRangeGroups(pageRangeInput, totalPages);
@@ -366,7 +367,7 @@ onPageReady(() => {
             'input[name="even-odd-choice"]:checked'
           ) as HTMLInputElement;
           if (!choiceElement)
-            throw new Error(trText('Please select even or odd pages.'));
+            throw new Error('Please select even or odd pages.');
           const choice = choiceElement.value === 'even' ? 'even' : 'odd';
           indicesToExtract = evenOddIndices(choice, totalPages);
           break;
@@ -416,9 +417,7 @@ onPageReady(() => {
           cpdf.deletePdf(pdf);
 
           if (splitPages.length === 0) {
-            throw new Error(
-              trText('No bookmarks found at the selected level.')
-            );
+            throw new Error('No bookmarks found at the selected level.');
           }
 
           const zip = new JSZip();
@@ -443,7 +442,7 @@ onPageReady(() => {
             (document.getElementById('split-n-value') as HTMLInputElement)
               ?.value || '5'
           );
-          if (nValue < 1) throw new Error(trText('N must be at least 1.'));
+          if (nValue < 1) throw new Error('N must be at least 1.');
 
           const zip2 = new JSZip();
           const chunks = nTimesGroups(nValue, totalPages);
@@ -461,6 +460,67 @@ onPageReady(() => {
           });
           return;
         }
+
+        case 'size': {
+          const sizeVal = parseFloat(maxSizeInput?.value || '0');
+          const unit = maxSizeUnit?.value === 'KB' ? 'KB' : 'MB';
+          const maxBytes = parseMaxSizeBytes(sizeVal, unit);
+          const originalBytes = state.files[0]?.size;
+
+          const chunks = await splitByMaxBytes(
+            totalPages,
+            maxBytes,
+            extractPages,
+            originalBytes,
+            (chunkIdx, curPage, total) => {
+              showLoader(
+                `Packing part ${chunkIdx} (page ${curPage} of ${total})...`
+              );
+            }
+          );
+
+          if (chunks.length === 0) {
+            throw new Error('Could not generate any split files.');
+          }
+
+          const oversizedPages = chunks
+            .filter((c) => c.oversizedSinglePage)
+            .map((c) => c.indices[0] + 1);
+
+          if (chunks.length === 1) {
+            downloadFile(
+              new Blob([new Uint8Array(chunks[0].bytes)], {
+                type: 'application/pdf',
+              }),
+              groupFilename(chunks[0].indices)
+            );
+          } else {
+            showLoader('Creating ZIP file...');
+            const zip = new JSZip();
+            const usedNames = new Map<string, number>();
+            chunks.forEach((chunk, idx) => {
+              const name = `part-${idx + 1}_${groupFilename(chunk.indices)}`;
+              zip.file(uniqueZipName(name, usedNames), chunk.bytes);
+            });
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            downloadFile(zipBlob, 'split-by-size.zip');
+          }
+
+          hideLoader();
+          const note =
+            oversizedPages.length > 0
+              ? ` Note: Page(s) ${oversizedPages.join(', ')} exceeded ${sizeVal} ${unit} individually and were kept as single-page PDFs.`
+              : '';
+          showAlert(
+            'Success',
+            `PDF split into ${chunks.length} file${chunks.length === 1 ? '' : 's'}!${note}`,
+            'success',
+            () => {
+              resetState();
+            }
+          );
+          return;
+        }
       }
 
       const uniqueIndices = [...new Set(indicesToExtract)];
@@ -469,7 +529,7 @@ onPageReady(() => {
         splitMode !== 'bookmarks' &&
         splitMode !== 'n-times'
       ) {
-        throw new Error(trText('No pages were selected for splitting.'));
+        throw new Error('No pages were selected for splitting.');
       }
 
       if (outputGroups && outputGroups.length > 0) {
@@ -575,6 +635,29 @@ onPageReady(() => {
     });
   }
 
+  const updateNTimesWarning = () => {
+    if (!state.pdfDoc) return;
+    const totalPages = state.pdfDoc.getPageCount();
+    const nValue = parseInt(
+      (document.getElementById('split-n-value') as HTMLInputElement)?.value ||
+        '5'
+    );
+    const remainder = nValue > 0 ? totalPages % nValue : 0;
+    if (remainder !== 0 && nTimesWarning) {
+      nTimesWarning.classList.remove('hidden');
+      const warningText = document.getElementById('n-times-warning-text');
+      if (warningText) {
+        warningText.textContent = `The PDF has ${totalPages} pages, which is not evenly divisible by ${nValue}. The last PDF will contain ${remainder} page(s).`;
+      }
+    } else if (nTimesWarning) {
+      nTimesWarning.classList.add('hidden');
+    }
+  };
+
+  document
+    .getElementById('split-n-value')
+    ?.addEventListener('input', updateNTimesWarning);
+
   if (splitModeSelect) {
     splitModeSelect.addEventListener('change', (e) => {
       const mode = (e.target as HTMLSelectElement).value;
@@ -591,6 +674,7 @@ onPageReady(() => {
       allPagesPanel?.classList.add('hidden');
       bookmarksPanel?.classList.add('hidden');
       nTimesPanel?.classList.add('hidden');
+      sizePanel?.classList.add('hidden');
       outputModeWrapper?.classList.add('hidden');
       if (nTimesWarning) nTimesWarning.classList.add('hidden');
 
@@ -598,12 +682,12 @@ onPageReady(() => {
         rangePanel?.classList.remove('hidden');
         outputModeWrapper?.classList.remove('hidden');
         if (outputSeparateLabel)
-          outputSeparateLabel.textContent = trText('One PDF per range');
+          outputSeparateLabel.textContent = 'One PDF per range';
       } else if (mode === 'visual') {
         visualPanel?.classList.remove('hidden');
         outputModeWrapper?.classList.remove('hidden');
         if (outputSeparateLabel)
-          outputSeparateLabel.textContent = trText('One PDF per page');
+          outputSeparateLabel.textContent = 'One PDF per page';
         renderVisualSelector();
       } else if (mode === 'even-odd') {
         evenOddPanel?.classList.remove('hidden');
@@ -613,36 +697,21 @@ onPageReady(() => {
         bookmarksPanel?.classList.remove('hidden');
       } else if (mode === 'n-times') {
         nTimesPanel?.classList.remove('hidden');
-
-        const updateWarning = () => {
-          if (!state.pdfDoc) return;
-          const totalPages = state.pdfDoc.getPageCount();
-          const nValue = parseInt(
-            (document.getElementById('split-n-value') as HTMLInputElement)
-              ?.value || '5'
-          );
-          const remainder = totalPages % nValue;
-          if (remainder !== 0 && nTimesWarning) {
-            nTimesWarning.classList.remove('hidden');
-            const warningText = document.getElementById('n-times-warning-text');
-            if (warningText) {
-              warningText.textContent = trText(
-                'The PDF has {{totalPages}} pages, which is not evenly divisible by {{nValue}}. The last PDF will contain {{remainder}} page(s).',
-                { totalPages, nValue, remainder }
-              );
-            }
-          } else if (nTimesWarning) {
-            nTimesWarning.classList.add('hidden');
-          }
-        };
-
-        updateWarning();
-        document
-          .getElementById('split-n-value')
-          ?.addEventListener('input', updateWarning);
+        updateNTimesWarning();
+      } else if (mode === 'size') {
+        sizePanel?.classList.remove('hidden');
       }
     });
   }
+
+  document.querySelectorAll<HTMLButtonElement>('.size-preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sz = btn.dataset.size;
+      const unit = btn.dataset.unit;
+      if (maxSizeInput && sz) maxSizeInput.value = sz;
+      if (maxSizeUnit && unit) maxSizeUnit.value = unit;
+    });
+  });
 
   if (processBtn) {
     processBtn.addEventListener('click', split);

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto-Redact PDF by Pattern &amp; Regex - BentoPDFKart</title>
+    <meta
+      name="title"
+      content="Auto-Redact PDF Free - Regex &amp; PII Redaction | BentoPDFKart"
+    />
+    <meta
+      name="description"
+      content="Automatically find and permanently redact emails, phone numbers, SSNs, card numbers, keywords, or custom regex patterns offline in your browser."
+    />
+    <meta name="author" content="BentoPDFKart" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.bentopdf.com/auto-redact" />
+    <meta property="og:title" content="Auto-Redact PDF by Pattern &amp; Regex - BentoPDFKart" />
+    <meta
+      property="og:description"
+      content="Automatically find and permanently redact emails, phone numbers, SSNs, card numbers, keywords, or custom regex patterns offline in your browser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Auto-Redact PDF - BentoPDFKart" />
+    <link rel="canonical" href="https://www.bentopdf.com/auto-redact" />
+    <link href="/src/css/styles.css" rel="stylesheet" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div
+      id="uploader"
+      class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900"
+    >
+      <div
+        id="tool-uploader"
+        class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-3xl w-full text-gray-200 border border-gray-700"
+      >
+        <button
+          id="back-to-tools"
+          type="button"
+          class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold"
+        >
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1
+          class="text-2xl font-bold text-white mb-2"
+          data-i18n="tools:autoRedact.name"
+        >
+          Auto-Redact PDF
+        </h1>
+        <p class="text-gray-400 mb-6" data-i18n="tools:autoRedact.subtitle">
+          Automatically detect and redact PII, keywords, and regex matches offline.
+        </p>
+
+        <div
+          id="drop-zone"
+          class="relative flex flex-col items-center justify-center w-full h-44 md:h-52 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300"
+        >
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i
+              data-lucide="upload-cloud"
+              class="w-10 h-10 mb-3 text-gray-400"
+            ></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect"
+                >Click to select PDF</span
+              >
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input
+            id="file-input"
+            type="file"
+            aria-label="Select a PDF file for auto-redaction"
+            class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
+            accept="application/pdf"
+          />
+        </div>
+
+        <div id="file-display-area" class="mt-4 space-y-2"></div>
+
+        <div id="tool-options" class="hidden mt-6 space-y-5">
+          <!-- Built-in PII Presets -->
+          <div class="p-4 bg-gray-900 rounded-xl border border-gray-700 space-y-3">
+            <h2 class="text-sm font-semibold text-white">
+              1. Pattern Presets &amp; Wordlists
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="email"
+                  checked
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">Email Addresses</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="phone"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">Phone Numbers</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="ssn"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">SSN (XXX-XX-XXXX)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="credit-card"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">Payment Cards</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="ipv4"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">IPv4 Addresses</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="redact-preset"
+                  value="url"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-gray-300 text-xs">HTTP/HTTPS URLs</span>
+              </label>
+            </div>
+
+            <div>
+              <label
+                for="keywords-input"
+                class="block text-xs font-medium text-gray-400 mb-1"
+                >Custom Keywords / Wordlist (one per line or comma-separated)</label
+              >
+              <textarea
+                id="keywords-input"
+                rows="3"
+                placeholder="Confidential&#10;Account Number&#10;John Doe"
+                class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div>
+              <label
+                for="custom-regex"
+                class="block text-xs font-medium text-gray-400 mb-1"
+                >Custom Regular Expression (optional)</label
+              >
+              <input
+                id="custom-regex"
+                type="text"
+                placeholder="e.g. INV-\d{4}-\d{5}"
+                class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2.5 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5 pt-1">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="case-sensitive"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-xs text-gray-300">Case sensitive</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="whole-word"
+                  class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+                />
+                <span class="text-xs text-gray-300">Whole word (keywords)</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <label for="box-padding" class="text-xs text-gray-400"
+                  >Box Padding (pt):</label
+                >
+                <input
+                  id="box-padding"
+                  type="number"
+                  min="0"
+                  max="12"
+                  step="0.5"
+                  value="1.5"
+                  class="w-20 bg-gray-800 border border-gray-600 text-white rounded-lg px-2 py-1 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button id="scan-btn" type="button" class="btn-gradient w-full">
+            Scan PDF for Matches
+          </button>
+
+          <!-- Interactive Match Review -->
+          <div
+            id="matches-section"
+            class="hidden p-4 bg-gray-900 rounded-xl border border-gray-700 space-y-3"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-white">
+                  2. Review &amp; Verify Matches
+                </h2>
+                <p id="matches-count" class="text-xs text-gray-400"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  id="select-all-matches"
+                  type="button"
+                  class="px-2.5 py-1 text-xs rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-600"
+                >
+                  Select All
+                </button>
+                <button
+                  id="clear-all-matches"
+                  type="button"
+                  class="px-2.5 py-1 text-xs rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-600"
+                >
+                  Deselect All
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="matches-list"
+              class="space-y-2 max-h-72 overflow-y-auto pr-1"
+            ></div>
+          </div>
+
+          <!-- Redaction Strength & Output Options -->
+          <div class="p-4 bg-gray-900 rounded-xl border border-gray-700 space-y-3">
+            <h2 class="text-sm font-semibold text-white">
+              3. Redaction Security &amp; Appearance
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  for="redact-mode"
+                  class="block text-xs font-medium text-gray-400 mb-1"
+                  >Redaction Engine</label
+                >
+                <select
+                  id="redact-mode"
+                  class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2 text-sm"
+                >
+                  <option value="permanent-raster" selected>
+                    Permanent Burn (Irreversible · Rasterizes Redacted Pages)
+                  </option>
+                  <option value="vector-overlay">
+                    Vector Mask Overlay (Fast · Visual Cover Only)
+                  </option>
+                </select>
+              </div>
+
+              <div id="dpi-wrapper">
+                <label
+                  for="redact-dpi"
+                  class="block text-xs font-medium text-gray-400 mb-1"
+                  >Burn Resolution (DPI)</label
+                >
+                <select
+                  id="redact-dpi"
+                  class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2 text-sm"
+                >
+                  <option value="150">150 DPI (Smaller File)</option>
+                  <option value="200" selected>200 DPI (Balanced)</option>
+                  <option value="300">300 DPI (Crisp Print)</option>
+                </select>
+              </div>
+            </div>
+
+            <p
+              id="vector-mode-warning"
+              class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"
+            >
+              Warning: Vector Mask Overlay draws opaque rectangles on top of text
+              without erasing underlying PDF characters. Use Permanent Burn for
+              sensitive documents.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="flex items-center gap-3">
+                <label for="redact-color" class="text-xs text-gray-400"
+                  >Mask Color:</label
+                >
+                <input
+                  id="redact-color"
+                  type="color"
+                  value="#000000"
+                  class="w-9 h-8 rounded cursor-pointer"
+                />
+              </div>
+              <div>
+                <label
+                  for="redact-label"
+                  class="block text-xs font-medium text-gray-400 mb-1"
+                  >Optional Overlay Label</label
+                >
+                <input
+                  id="redact-label"
+                  type="text"
+                  maxlength="24"
+                  placeholder="e.g. REDACTED"
+                  class="w-full bg-gray-800 border border-gray-600 text-white rounded-lg p-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                id="scrub-metadata"
+                checked
+                class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded"
+              />
+              <span class="text-xs text-gray-300"
+                >Scrub document Info metadata (Title, Author, Creator)</span
+              >
+            </label>
+          </div>
+
+          <button
+            id="apply-btn"
+            type="button"
+            disabled
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors opacity-50 cursor-not-allowed"
+          >
+            Apply Redactions &amp; Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="loader-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl"
+      >
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="alert-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700"
+      >
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button
+          id="alert-ok"
+          type="button"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    {{> footer }}
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    <script type="module" src="/src/js/utils/simple-mode-footer.ts"></script>
+    <script type="module" src="/src/js/logic/auto-redact-page.ts"></script>
+    <script type="module" src="/src/js/mobileMenu.ts"></script>
+    <script type="module" src="/src/js/main.ts"></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Auto-Redact PDF - BentoPDFKart",
+        "applicationCategory": "PDF Tool",
+        "operatingSystem": "Any - Web Browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </body>
+</html>

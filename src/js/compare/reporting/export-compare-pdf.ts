@@ -17,8 +17,6 @@ import { computeComparisonForPair } from '../../logic/compare-render.ts';
 import { LRUCache } from '../lru-cache.ts';
 import { loadPdfDocument } from '../../utils/load-pdf-document.js';
 
-import { trText } from '../../i18n/i18n.js';
-
 const HIGHLIGHT_COLORS: Record<
   string,
   { r: number; g: number; b: number; opacity: number }
@@ -101,12 +99,10 @@ export async function exportComparePdf(
   }
 ) {
   if (!pdfDoc1 && !pdfDoc2) {
-    throw new Error(
-      trText('At least one PDF document is required for export.')
-    );
+    throw new Error('At least one PDF document is required for export.');
   }
   if (!pairs || pairs.length === 0) {
-    throw new Error(trText('No page pairs to export.'));
+    throw new Error('No page pairs to export.');
   }
 
   const outDoc = await PDFDocument.create();
@@ -143,10 +139,7 @@ export async function exportComparePdf(
   for (let i = 0; i < pairs.length; i++) {
     const pair = pairs[i];
     onProgress?.(
-      trText('Rendering page {{n}} of {{length}}...', {
-        n: i + 1,
-        length: pairs.length,
-      }),
+      `Rendering page ${i + 1} of ${pairs.length}...`,
       Math.round(((i + 1) / pairs.length) * 100)
     );
 

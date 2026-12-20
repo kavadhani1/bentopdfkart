@@ -84,7 +84,7 @@ function serializeWorkflow(
   return workflow;
 }
 
-async function deserializeWorkflow(
+export async function deserializeWorkflow(
   data: SerializedWorkflow,
   editor: NodeEditor<ClassicScheme>,
   area: AreaPlugin<ClassicScheme, AreaExtra>

@@ -14,35 +14,59 @@ export const createLanguageSwitcher = (): HTMLElement => {
   container.id = 'language-switcher';
 
   const button = document.createElement('button');
+  button.type = 'button';
   button.className = `
-    inline-flex items-center gap-1.5 text-sm font-medium
-    bg-gray-800 text-gray-200 border border-gray-600
-    px-3 py-1.5 rounded-full transition-colors duration-200
-    shadow-sm hover:shadow-md hover:bg-gray-700
+    lang-switcher-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium
+    bg-gray-800 text-gray-200 border border-gray-700
+    px-2.5 py-1.5 rounded-lg transition-colors duration-200
+    hover:bg-gray-700
   `.trim();
   button.setAttribute('aria-haspopup', 'true');
   button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-label', languageNames[currentLang]);
+
+  const globeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  globeIcon.setAttribute('class', 'w-3.5 h-3.5 opacity-75 flex-shrink-0');
+  globeIcon.setAttribute('fill', 'none');
+  globeIcon.setAttribute('stroke', 'currentColor');
+  globeIcon.setAttribute('viewBox', '0 0 24 24');
+  globeIcon.setAttribute('aria-hidden', 'true');
+  const globePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  globePath.setAttribute('stroke-linecap', 'round');
+  globePath.setAttribute('stroke-linejoin', 'round');
+  globePath.setAttribute('stroke-width', '2');
+  globePath.setAttribute(
+    'd',
+    'M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.21 0 4-4.03 4-9s-1.79-9-4-9-4 4.03-4 9 1.79 9 4 9zm-8.5-9h17'
+  );
+  globeIcon.appendChild(globePath);
 
   const textSpan = document.createElement('span');
-  textSpan.className = 'font-medium';
+  textSpan.className = 'font-medium max-w-[72px] sm:max-w-[140px] truncate';
   textSpan.textContent = languageNames[currentLang];
 
-  const chevron = document.createElement('svg');
-  chevron.className = 'w-4 h-4';
+  const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chevron.setAttribute('class', 'w-3.5 h-3.5 opacity-70 flex-shrink-0');
   chevron.setAttribute('fill', 'none');
   chevron.setAttribute('stroke', 'currentColor');
   chevron.setAttribute('viewBox', '0 0 24 24');
-  chevron.innerHTML =
-    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>';
+  chevron.setAttribute('aria-hidden', 'true');
+  const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  chevronPath.setAttribute('stroke-linecap', 'round');
+  chevronPath.setAttribute('stroke-linejoin', 'round');
+  chevronPath.setAttribute('stroke-width', '2');
+  chevronPath.setAttribute('d', 'M19 9l-7 7-7-7');
+  chevron.appendChild(chevronPath);
 
+  button.appendChild(globeIcon);
   button.appendChild(textSpan);
   button.appendChild(chevron);
 
   const dropdown = document.createElement('div');
   dropdown.className = `
-    hidden absolute right-0 mt-2 z-50
+    lang-switcher-dropdown hidden absolute right-0 mt-2 z-50
     w-64 max-w-[calc(100vw-2rem)]
-    rounded-lg bg-gray-800 border border-gray-700 shadow-xl
+    rounded-xl bg-gray-800 border border-gray-700 shadow-xl
     flex flex-col overflow-hidden
   `.trim();
   dropdown.setAttribute('role', 'menu');
@@ -51,16 +75,10 @@ export const createLanguageSwitcher = (): HTMLElement => {
   searchWrapper.className =
     'p-2 border-b border-gray-700 bg-gray-800 flex-shrink-0';
 
-  const translated = (key: string, fallback: string): string => {
-    const value = t(key);
-    return typeof value === 'string' && value && value !== key
-      ? value
-      : fallback;
-  };
-  const searchPlaceholder = translated(
-    'nav.searchLanguage',
-    'Search language…'
-  );
+  const searchPlaceholder =
+    t('nav.searchLanguage') !== 'nav.searchLanguage'
+      ? t('nav.searchLanguage')
+      : 'Search language…';
 
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
@@ -68,7 +86,7 @@ export const createLanguageSwitcher = (): HTMLElement => {
   searchInput.className = `
     w-full px-3 py-1.5 text-sm
     bg-gray-900 text-gray-200
-    border border-gray-700 rounded-md
+    border border-gray-700 rounded-lg
     focus:outline-none focus:border-indigo-500
     placeholder-gray-500
   `.trim();
@@ -82,7 +100,10 @@ export const createLanguageSwitcher = (): HTMLElement => {
 
   const emptyState = document.createElement('p');
   emptyState.className = 'hidden px-4 py-3 text-sm text-gray-400 text-center';
-  const emptyText = translated('nav.noLanguagesFound', 'No languages found');
+  const emptyText =
+    t('nav.noLanguagesFound') !== 'nav.noLanguagesFound'
+      ? t('nav.noLanguagesFound')
+      : 'No languages found';
   emptyState.textContent = emptyText;
 
   const options: HTMLButtonElement[] = [];
@@ -90,9 +111,9 @@ export const createLanguageSwitcher = (): HTMLElement => {
     const option = document.createElement('button');
     option.type = 'button';
     option.className = `
-      w-full px-4 py-2 text-left text-sm text-gray-200
-      hover:bg-gray-700 flex items-center gap-2 transition-colors
-      ${lang === currentLang ? 'bg-gray-700' : ''}
+      lang-switcher-option w-full px-4 py-2 text-left text-sm text-gray-200
+      hover:bg-gray-700 flex items-center justify-between gap-2 transition-colors
+      ${lang === currentLang ? 'bg-gray-700 font-semibold' : ''}
     `.trim();
     option.setAttribute('role', 'menuitem');
     option.dataset.lang = lang;
@@ -101,6 +122,12 @@ export const createLanguageSwitcher = (): HTMLElement => {
     const name = document.createElement('span');
     name.textContent = languageNames[lang];
     option.appendChild(name);
+
+    if (lang === currentLang) {
+      const activeDot = document.createElement('span');
+      activeDot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0';
+      option.appendChild(activeDot);
+    }
 
     option.addEventListener('click', () => {
       if (lang !== currentLang) {
@@ -171,7 +198,17 @@ export const injectLanguageSwitcher = (): void => {
     'simple-mode-language-switcher'
   );
   if (simpleModeContainer) {
+    if (simpleModeContainer.querySelector('#language-switcher')) return;
     const switcher = createLanguageSwitcher();
+    if (simpleModeContainer.closest('footer')) {
+      const dropdown = switcher.querySelector(
+        'div[role="menu"]'
+      ) as HTMLElement | null;
+      if (dropdown) {
+        dropdown.classList.remove('mt-2');
+        dropdown.classList.add('bottom-full', 'mb-2');
+      }
+    }
     simpleModeContainer.appendChild(switcher);
     return;
   }
@@ -179,9 +216,18 @@ export const injectLanguageSwitcher = (): void => {
   const footer = document.querySelector('footer');
   if (!footer) return;
 
-  const followUsHeading = footer.querySelector('[data-i18n="footer.followUs"]');
-  const followUsColumn: HTMLElement | null =
-    followUsHeading?.parentElement ?? null;
+  const headings = footer.querySelectorAll('h3');
+  let followUsColumn: HTMLElement | null = null;
+
+  headings.forEach((h3) => {
+    if (
+      h3.textContent?.trim() === 'Follow Us' ||
+      h3.textContent?.trim() === 'Folgen Sie uns' ||
+      h3.textContent?.trim() === 'Theo dõi chúng tôi'
+    ) {
+      followUsColumn = h3.parentElement;
+    }
+  });
 
   if (followUsColumn) {
     const socialIconsContainer = followUsColumn.querySelector('.space-x-4');

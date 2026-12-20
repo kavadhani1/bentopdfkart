@@ -12,7 +12,7 @@ import {
   updateRotationState,
 } from './utils/rotation-state.js';
 import * as pdfjsLib from 'pdfjs-dist';
-import { t, trText } from './i18n/i18n';
+import { t } from './i18n/i18n';
 import type { FileInputOptions } from '@/types';
 import './utils/setup-pdf-worker.js';
 
@@ -50,7 +50,7 @@ export const dom = {
 };
 
 export const showLoader = (text = t('common.loading'), progress?: number) => {
-  if (dom.loaderText) dom.loaderText.textContent = trText(text);
+  if (dom.loaderText) dom.loaderText.textContent = text;
 
   // Add or update progress bar if progress is provided
   const loaderModal = dom.loaderModal;
@@ -89,9 +89,7 @@ export const showLoader = (text = t('common.loading'), progress?: number) => {
         '.loader-progress-text'
       );
       if (progressText) {
-        progressText.textContent = trText('{{progress}}%', {
-          progress: Math.round(progress),
-        });
+        progressText.textContent = `${Math.round(progress)}%`;
       }
       progressContainer.classList.remove('hidden');
     } else {
@@ -115,8 +113,8 @@ export const showAlert = (
   type: string = 'error',
   callback?: () => void
 ) => {
-  if (dom.alertTitle) dom.alertTitle.textContent = trText(title);
-  if (dom.alertMessage) dom.alertMessage.textContent = trText(message);
+  if (dom.alertTitle) dom.alertTitle.textContent = title;
+  if (dom.alertMessage) dom.alertMessage.textContent = message;
   if (dom.alertModal) dom.alertModal.classList.remove('hidden');
 
   if (dom.alertOkBtn) {
@@ -137,12 +135,12 @@ export const hideAlert = () => {
 
 export const switchView = (view: string) => {
   if (view === 'grid') {
-    dom.gridView.classList.remove('hidden');
-    dom.toolInterface.classList.add('hidden');
+    dom.gridView?.classList.remove('hidden');
+    dom.toolInterface?.classList.add('hidden');
     // show hero and features and header
-    dom.heroSection.classList.remove('hidden');
-    dom.featuresSection.classList.remove('hidden');
-    dom.toolsHeader.classList.remove('hidden');
+    dom.heroSection?.classList.remove('hidden');
+    dom.featuresSection?.classList.remove('hidden');
+    dom.toolsHeader?.classList.remove('hidden');
     // show dividers
     dom.dividers.forEach((divider) => {
       divider.classList.remove('hidden');
@@ -154,11 +152,11 @@ export const switchView = (view: string) => {
 
     resetState();
   } else {
-    dom.gridView.classList.add('hidden');
-    dom.toolInterface.classList.remove('hidden');
-    dom.featuresSection.classList.add('hidden');
-    dom.heroSection.classList.add('hidden');
-    dom.toolsHeader.classList.add('hidden');
+    dom.gridView?.classList.add('hidden');
+    dom.toolInterface?.classList.remove('hidden');
+    dom.featuresSection?.classList.add('hidden');
+    dom.heroSection?.classList.add('hidden');
+    dom.toolsHeader?.classList.add('hidden');
     dom.dividers.forEach((divider) => {
       divider.classList.add('hidden');
     });
@@ -361,7 +359,7 @@ export const renderPageThumbnails = async (
       const rotateBtn = document.createElement('button');
       rotateBtn.className =
         'rotate-btn btn bg-gray-700 hover:bg-gray-600 p-1.5 rounded-md text-gray-200 transition-colors flex-shrink-0';
-      rotateBtn.title = trText('Rotate +90°');
+      rotateBtn.title = 'Rotate +90°';
       rotateBtn.innerHTML = '<i data-lucide="rotate-cw" class="w-4 h-4"></i>';
       rotateBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -420,12 +418,7 @@ export const renderPageThumbnails = async (
       useLazyLoading: true,
       lazyLoadMargin: '300px',
       onProgress: (current, total) => {
-        showLoader(
-          trText('Rendering page previews: {{current}}/{{total}}', {
-            current,
-            total,
-          })
-        );
+        showLoader(`Rendering page previews: ${current}/${total}`);
       },
       onBatchComplete: () => {
         createIcons({ icons });
@@ -489,9 +482,9 @@ const createFileInputHTML = (options: FileInputOptions = {}) => {
   return `
         <div id="drop-zone" class="relative flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300">
             <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                <i class="ph ph-upload-simple text-4xl mb-3 text-gray-400"></i>
+                <i data-lucide="upload-cloud" class="w-10 h-10 mb-3 text-gray-400"></i>
                 <p class="mb-2 text-sm text-gray-400"><span class="font-semibold">${t('upload.clickToSelect')}</span> ${t('upload.orDragAndDrop')}</p>
-                <p class="text-xs text-gray-500">${multiple ? t('upload.pdfOrImages') : trText('A single PDF file')}</p>
+                <p class="text-xs text-gray-500">${multiple ? t('upload.pdfOrImages') : 'A single PDF file'}</p>
                 <p class="text-xs text-gray-500">${t('upload.filesNeverLeave')}</p>
             </div>
             <input id="file-input" type="file" class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer" ${multiple} accept="${acceptedFiles}">

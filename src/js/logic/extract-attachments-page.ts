@@ -9,8 +9,6 @@ import {
 } from '../utils/wasm-provider.js';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 const worker = new Worker(
   import.meta.env.BASE_URL + 'workers/extract-attachments.worker.js'
 );
@@ -87,27 +85,8 @@ worker.onmessage = function (e) {
     const zip = new JSZip();
     let totalSize = 0;
 
-    const usedNames = new Set<string>();
     for (const attachment of attachments) {
-      const base =
-        (attachment.name || 'attachment')
-          .split(/[/\\]/)
-          .pop()
-          ?.replace(/^\.+/, '')
-          .replace(/\p{Cc}/gu, '')
-          .trim() || 'attachment';
-      let safeName = base;
-      let counter = 1;
-      while (usedNames.has(safeName)) {
-        const dot = base.lastIndexOf('.');
-        safeName =
-          dot > 0
-            ? `${base.slice(0, dot)}_${counter}${base.slice(dot)}`
-            : `${base}_${counter}`;
-        counter++;
-      }
-      usedNames.add(safeName);
-      zip.file(safeName, new Uint8Array(attachment.data));
+      zip.file(attachment.name, new Uint8Array(attachment.data));
       totalSize += attachment.data.byteLength;
     }
 
@@ -116,24 +95,18 @@ worker.onmessage = function (e) {
 
       showAlert(
         'Success',
-        trText('{{length}} attachment(s) extracted successfully!', {
-          length: attachments.length,
-        })
+        `${attachments.length} attachment(s) extracted successfully!`
       );
 
       showStatus(
-        trText(
-          'Extraction completed! {{length}} attachment(s) in zip file ({{totalSize}}). Download started.',
-          { length: attachments.length, totalSize: formatBytes(totalSize) }
-        ),
+        `Extraction completed! ${attachments.length} attachment(s) in zip file (${formatBytes(totalSize)}). Download started.`,
         'success'
       );
 
       resetState();
     });
   } else if (e.data.status === 'error') {
-    const errorMessage =
-      e.data.message || trText('Unknown error occurred in worker.');
+    const errorMessage = e.data.message || 'Unknown error occurred in worker.';
     console.error('Worker Error:', errorMessage);
 
     if (errorMessage.includes('No attachments were found')) {
@@ -150,10 +123,7 @@ worker.onmessage = function (e) {
 
 worker.onerror = function (error) {
   console.error('Worker error:', error);
-  showStatus(
-    trText('Worker error occurred. Check console for details.'),
-    'error'
-  );
+  showStatus('Worker error occurred. Check console for details.', 'error');
 
   const processBtn = document.getElementById('process-btn');
   if (processBtn) {
@@ -180,9 +150,7 @@ async function updateUI() {
 
     const countSpan = document.createElement('div');
     countSpan.className = 'font-medium text-gray-200 text-sm mb-1';
-    countSpan.textContent = trText('{{length}} PDF file(s) selected', {
-      length: pageState.files.length,
-    });
+    countSpan.textContent = `${pageState.files.length} PDF file(s) selected`;
 
     const sizeSpan = document.createElement('div');
     sizeSpan.className = 'text-xs text-gray-400';
@@ -212,7 +180,7 @@ async function updateUI() {
 
 async function extractAttachments() {
   if (pageState.files.length === 0) {
-    showStatus(trText('No Files'), 'error');
+    showStatus('No Files', 'error');
     return;
   }
 
@@ -228,7 +196,7 @@ async function extractAttachments() {
     processBtn.setAttribute('disabled', 'true');
   }
 
-  showStatus(trText('Reading files...'), 'info');
+  showStatus('Reading files...', 'info');
 
   try {
     pageState.files = await batchDecryptIfNeeded(pageState.files);
@@ -252,9 +220,7 @@ async function extractAttachments() {
     }
 
     showStatus(
-      trText('Extracting attachments from {{length}} file(s)...', {
-        length: pageState.files.length,
-      }),
+      `Extracting attachments from ${pageState.files.length} file(s)...`,
       'info'
     );
 
@@ -272,10 +238,7 @@ async function extractAttachments() {
   } catch (error) {
     console.error('Error reading files:', error);
     showStatus(
-      trText('Error reading files: {{error}}', {
-        error:
-          error instanceof Error ? error.message : 'Unknown error occurred',
-      }),
+      `Error reading files: ${error instanceof Error ? error.message : 'Unknown error occurred'}`,
       'error'
     );
 
@@ -300,7 +263,7 @@ function handleFileSelect(files: FileList | null) {
   }
 }
 
-onPageReady(function () {
+document.addEventListener('DOMContentLoaded', function () {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');

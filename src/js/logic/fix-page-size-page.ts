@@ -5,8 +5,6 @@ import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { icons, createIcons } from 'lucide';
 import { FixPageSizeState } from '@/types';
 
-import { trText, onPageReady } from '../i18n/i18n.js';
-
 const pageState: FixPageSizeState = {
   file: null,
 };
@@ -104,24 +102,73 @@ async function fixPageSize() {
     (document.getElementById('background-color') as HTMLInputElement).value
   );
 
+  const customWidthInput = document.getElementById(
+    'custom-width'
+  ) as HTMLInputElement | null;
+  const customHeightInput = document.getElementById(
+    'custom-height'
+  ) as HTMLInputElement | null;
+  const customUnitsSelect = document.getElementById(
+    'custom-units'
+  ) as HTMLSelectElement | null;
+  const pageScaleInput = document.getElementById(
+    'page-scale-factor'
+  ) as HTMLInputElement | null;
+  const contentScaleInput = document.getElementById(
+    'content-scale-factor'
+  ) as HTMLInputElement | null;
+
+  const customWidth = parseFloat(customWidthInput?.value || '');
+  const customHeight = parseFloat(customHeightInput?.value || '');
+  const customUnits = customUnitsSelect?.value || 'mm';
+  const pageScalePercent = parseFloat(pageScaleInput?.value || '');
+  const contentScalePercent = parseFloat(contentScaleInput?.value || '');
+
+  if (
+    targetSize === 'Custom' &&
+    (!Number.isFinite(customWidth) ||
+      customWidth <= 0 ||
+      !Number.isFinite(customHeight) ||
+      customHeight <= 0)
+  ) {
+    showAlert(
+      'Invalid Custom Size',
+      'Enter valid positive numbers for custom width and height.'
+    );
+    return;
+  }
+
+  if (
+    targetSize === 'Scale' &&
+    (!Number.isFinite(pageScalePercent) ||
+      pageScalePercent < 10 ||
+      pageScalePercent > 1000)
+  ) {
+    showAlert(
+      'Invalid Scale Factor',
+      'Page Scale Factor must be between 10% and 1000%.'
+    );
+    return;
+  }
+
+  if (
+    !Number.isFinite(contentScalePercent) ||
+    contentScalePercent < 10 ||
+    contentScalePercent > 300
+  ) {
+    showAlert(
+      'Invalid Content Scale',
+      'Content Scale must be between 10% and 300%.'
+    );
+    return;
+  }
+
   const loaderModal = document.getElementById('loader-modal');
   const loaderText = document.getElementById('loader-text');
   if (loaderModal) loaderModal.classList.remove('hidden');
-  if (loaderText) loaderText.textContent = trText('Standardizing pages...');
+  if (loaderText) loaderText.textContent = 'Standardizing pages...';
 
   try {
-    const customWidth =
-      parseFloat(
-        (document.getElementById('custom-width') as HTMLInputElement)?.value
-      ) || 210;
-    const customHeight =
-      parseFloat(
-        (document.getElementById('custom-height') as HTMLInputElement)?.value
-      ) || 297;
-    const customUnits =
-      (document.getElementById('custom-units') as HTMLSelectElement)?.value ||
-      'mm';
-
     const arrayBuffer = await pageState.file.arrayBuffer();
     const pdfBytes = new Uint8Array(arrayBuffer);
 
@@ -133,6 +180,9 @@ async function fixPageSize() {
       customWidth,
       customHeight,
       customUnits,
+      pageScaleFactor:
+        (Number.isFinite(pageScalePercent) ? pageScalePercent : 100) / 100,
+      contentScaleFactor: contentScalePercent / 100,
     });
 
     downloadFile(
@@ -155,13 +205,14 @@ async function fixPageSize() {
   }
 }
 
-onPageReady(function () {
+document.addEventListener('DOMContentLoaded', function () {
   const fileInput = document.getElementById('file-input') as HTMLInputElement;
   const dropZone = document.getElementById('drop-zone');
   const processBtn = document.getElementById('process-btn');
   const backBtn = document.getElementById('back-to-tools');
   const targetSizeSelect = document.getElementById('target-size');
   const customSizeWrapper = document.getElementById('custom-size-wrapper');
+  const scaleFactorWrapper = document.getElementById('scale-factor-wrapper');
 
   if (backBtn) {
     backBtn.addEventListener('click', function () {
@@ -169,14 +220,19 @@ onPageReady(function () {
     });
   }
 
-  // Setup custom size toggle
-  if (targetSizeSelect && customSizeWrapper) {
-    targetSizeSelect.addEventListener('change', function () {
-      customSizeWrapper.classList.toggle(
-        'hidden',
-        (targetSizeSelect as HTMLSelectElement).value !== 'Custom'
-      );
-    });
+  // Setup custom size & proportional scale toggles
+  if (targetSizeSelect) {
+    const syncSizeModeVisibility = () => {
+      const val = (targetSizeSelect as HTMLSelectElement).value;
+      if (customSizeWrapper) {
+        customSizeWrapper.classList.toggle('hidden', val !== 'Custom');
+      }
+      if (scaleFactorWrapper) {
+        scaleFactorWrapper.classList.toggle('hidden', val !== 'Scale');
+      }
+    };
+    syncSizeModeVisibility();
+    targetSizeSelect.addEventListener('change', syncSizeModeVisibility);
   }
 
   if (fileInput && dropZone) {

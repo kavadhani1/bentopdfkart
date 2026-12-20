@@ -53,7 +53,7 @@ if [ "$DISABLE_IPV6" = "true" ]; then
 fi
 
 if [ "${ROBOTS_NOINDEX:-false}" = "true" ] && [ -x /usr/local/bin/bentopdf-noindex.sh ]; then
-    /usr/local/bin/bentopdf-noindex.sh
+    NOINDEX_HTML_ROOT=/usr/share/nginx/html /usr/local/bin/bentopdf-noindex.sh || true
 fi
 
 exec su-exec "$PUID:$PGID" "$@"

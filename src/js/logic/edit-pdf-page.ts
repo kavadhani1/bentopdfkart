@@ -8,6 +8,15 @@ import { getEditorDisabledCategories } from '../utils/disabled-tools.js';
 import { editorFontFallback } from '../config/editor-fonts.js';
 import { viewerTheme } from '../config/viewer-theme.js';
 import { needsFontEmbedding } from '../utils/freetext-script.js';
+import { trText } from '../i18n/i18n.js';
+import {
+  saveAutosave,
+  loadAutosave,
+  clearAutosave,
+  formatRelativeTime,
+  computeBufferSha256,
+  isValidPdfBuffer,
+} from '../utils/autosave-idb.js';
 
 const embedPdfWasmUrl = new URL(
   'bentopdf-pdfium/editcore.wasm',
@@ -21,11 +30,9 @@ import type {
   AppliedRedactionTracker,
   DocManagerPlugin,
   FreeTextSystemFontAnnotation,
-  ViewerCommandsPlugin,
   RedactionPluginLite,
+  ViewerCommandsPlugin,
 } from '@/types';
-
-import { trText, onPageReady } from '../i18n/i18n.js';
 
 const FREETEXT_SUBTYPE = 3;
 
@@ -142,7 +149,7 @@ function confirmChoice(
     cancelBtn.type = 'button';
     cancelBtn.className =
       'flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200';
-    cancelBtn.textContent = trText('Cancel');
+    cancelBtn.textContent = 'Cancel';
 
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
@@ -175,6 +182,15 @@ function confirmChoice(
     document.body.append(overlay);
     cancelBtn.focus();
   });
+}
+
+const EDIT_PDF_AUTOSAVE_KEY = 'edit-pdf';
+
+interface AutosavedDocEntry {
+  fileName: string;
+  buffer: ArrayBuffer;
+  sha256: string;
+  isActive: boolean;
 }
 
 function collectAllFreeTexts(
@@ -210,13 +226,143 @@ function collectAllFreeTexts(
   }
 }
 
+interface EditPdfAutosavePayload {
+  documents?: AutosavedDocEntry[];
+  // Legacy single-doc fields kept optional for backward compatibility
+  fileName?: string;
+  buffer?: ArrayBuffer;
+}
+
+interface DocMeta {
+  fileName: string;
+  isEncryptedOrigin: boolean;
+}
+
+interface ExportPluginCapability {
+  saveAsCopy: () => { toPromise: () => Promise<ArrayBuffer> };
+  forDocument?: (id: string) => {
+    saveAsCopy: () => { toPromise: () => Promise<ArrayBuffer> };
+  };
+}
+
 let viewerInstance: EmbedPdfContainer | null = null;
 let docManagerPlugin: DocManagerPlugin | null = null;
+let activeRedactionTracker: AppliedRedactionTracker | null = null;
 let isViewerInitialized = false;
 let currentFileName = 'document.pdf';
+let autosaveIntervalId: number | null = null;
+let autosaveTimeoutId: number | null = null;
+let isAutosaving = false;
+let sessionEpoch = 0;
+let nextFileSeq = 0;
+let activeRegistry: Awaited<EmbedPdfContainer['registry']> | null = null;
+
 const fileEntryMap = new Map<string, HTMLElement>();
+const docMetaMap = new Map<string, DocMeta>();
+const pendingMetaByKey = new Map<string, DocMeta>();
+const cancelledPendingKeys = new Set<string>();
+
+function updateAutosaveStatus(text: string): void {
+  const statusEl = document.getElementById('autosave-status');
+  if (statusEl) statusEl.textContent = text;
+}
+
+async function persistEditorAutosave(): Promise<void> {
+  if (!isViewerInitialized || !activeRegistry || isAutosaving) return;
+  const epoch = sessionEpoch;
+  isAutosaving = true;
+
+  try {
+    const exportPlugin = activeRegistry
+      .getPlugin('export')
+      .provides() as unknown as ExportPluginCapability;
+
+    const activeId = docManagerPlugin?.getActiveDocumentId?.() ?? null;
+    const orderedIds = docManagerPlugin?.getDocumentOrder?.() ?? [];
+    const targetIds =
+      orderedIds.length > 0 ? orderedIds : activeId ? [activeId] : [];
+
+    if (targetIds.length === 0) return;
+
+    const docsToSave: AutosavedDocEntry[] = [];
+    let skippedEncryptedCount = 0;
+
+    for (const docId of targetIds) {
+      if (epoch !== sessionEpoch || !isViewerInitialized) return;
+      const meta = docMetaMap.get(docId);
+      if (meta?.isEncryptedOrigin) {
+        skippedEncryptedCount++;
+        continue;
+      }
+
+      const scope = exportPlugin.forDocument
+        ? exportPlugin.forDocument(docId)
+        : exportPlugin;
+      const rawBuffer = await scope.saveAsCopy().toPromise();
+      if (epoch !== sessionEpoch || !isViewerInitialized) return;
+
+      // Clone and validate PDF header/EOF before overwriting IndexedDB
+      const buffer = rawBuffer.slice(0);
+      if (!isValidPdfBuffer(buffer)) {
+        console.warn(
+          `Edit-PDF autosave skipped invalid PDF buffer for ${meta?.fileName || docId}`
+        );
+        continue;
+      }
+
+      const sha256 = await computeBufferSha256(buffer);
+      if (epoch !== sessionEpoch || !isViewerInitialized) return;
+
+      docsToSave.push({
+        fileName: meta?.fileName || currentFileName,
+        buffer,
+        sha256,
+        isActive: docId === activeId,
+      });
+    }
+
+    if (docsToSave.length === 0) {
+      if (skippedEncryptedCount > 0) {
+        updateAutosaveStatus('Autosave off (encrypted PDF)');
+      }
+      return;
+    }
+
+    const ok = await saveAutosave<EditPdfAutosavePayload>(
+      EDIT_PDF_AUTOSAVE_KEY,
+      { documents: docsToSave }
+    );
+    if (epoch !== sessionEpoch || !isViewerInitialized) return;
+
+    if (ok) {
+      const now = new Date();
+      updateAutosaveStatus(
+        `Autosaved ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      );
+    }
+  } catch (err) {
+    console.warn('Edit-PDF autosave skipped:', err);
+  } finally {
+    isAutosaving = false;
+  }
+}
+
+function stopEditorAutosave(): void {
+  if (autosaveTimeoutId !== null) {
+    window.clearTimeout(autosaveTimeoutId);
+    autosaveTimeoutId = null;
+  }
+  if (autosaveIntervalId !== null) {
+    window.clearInterval(autosaveIntervalId);
+    autosaveIntervalId = null;
+  }
+  updateAutosaveStatus('');
+}
 
 function resetViewer() {
+  sessionEpoch++;
+  stopEditorAutosave();
+  void clearAutosave(EDIT_PDF_AUTOSAVE_KEY);
   const pdfWrapper = document.getElementById('embed-pdf-wrapper');
   const pdfContainer = document.getElementById('embed-pdf-container');
   const downloadBtn = document.getElementById('download-edited-pdf');
@@ -229,8 +375,13 @@ function resetViewer() {
   if (fileInput) fileInput.value = '';
   viewerInstance = null;
   docManagerPlugin = null;
+  activeRedactionTracker = null;
+  activeRegistry = null;
   isViewerInitialized = false;
   fileEntryMap.clear();
+  docMetaMap.clear();
+  pendingMetaByKey.clear();
+  cancelledPendingKeys.clear();
 }
 
 function removeFileEntry(documentId: string) {
@@ -239,12 +390,19 @@ function removeFileEntry(documentId: string) {
     entry.remove();
     fileEntryMap.delete(documentId);
   }
-  if (fileEntryMap.size === 0) {
+  docMetaMap.delete(documentId);
+  if (fileEntryMap.size === 0 && pendingMetaByKey.size === 0) {
     resetViewer();
+  } else if (isViewerInitialized) {
+    void persistEditorAutosave();
   }
 }
 
-onPageReady(initializePage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
+}
 
 function initializePage() {
   createIcons({ icons });
@@ -283,6 +441,98 @@ function initializePage() {
   document.getElementById('back-to-tools')?.addEventListener('click', () => {
     window.location.href = import.meta.env.BASE_URL;
   });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && isViewerInitialized) {
+      void persistEditorAutosave();
+    }
+  });
+
+  void initEditorAutosaveRestore();
+}
+
+async function initEditorAutosaveRestore() {
+  const saved = await loadAutosave<EditPdfAutosavePayload>(
+    EDIT_PDF_AUTOSAVE_KEY
+  );
+  const banner = document.getElementById('restore-session-banner');
+  const infoEl = document.getElementById('restore-session-info');
+  const restoreBtn = document.getElementById('restore-session-btn');
+  const discardBtn = document.getElementById('discard-session-btn');
+  if (!saved || !saved.payload || !banner) return;
+
+  const rawDocs: AutosavedDocEntry[] = Array.isArray(saved.payload.documents)
+    ? saved.payload.documents
+    : saved.payload.buffer
+      ? [
+          {
+            fileName: saved.payload.fileName || 'document.pdf',
+            buffer: saved.payload.buffer,
+            sha256: '',
+            isActive: true,
+          },
+        ]
+      : [];
+
+  if (rawDocs.length === 0) return;
+
+  const totalBytes = rawDocs.reduce(
+    (sum, d) => sum + (d.buffer?.byteLength || 0),
+    0
+  );
+  const label =
+    rawDocs.length === 1
+      ? rawDocs[0].fileName
+      : `${rawDocs[0].fileName} (+${rawDocs.length - 1} more)`;
+  if (infoEl) {
+    infoEl.textContent = `${label} · ${formatBytes(totalBytes)} · ${formatRelativeTime(saved.updatedAt)}`;
+  }
+  banner.classList.remove('hidden');
+
+  discardBtn?.addEventListener('click', async () => {
+    await clearAutosave(EDIT_PDF_AUTOSAVE_KEY);
+    banner.classList.add('hidden');
+  });
+
+  restoreBtn?.addEventListener('click', async () => {
+    banner.classList.add('hidden');
+    const restoredFiles: File[] = [];
+    for (const doc of rawDocs) {
+      if (!isValidPdfBuffer(doc.buffer)) {
+        await clearAutosave(EDIT_PDF_AUTOSAVE_KEY);
+        showAlert(
+          'Restore Aborted',
+          `Saved data for "${doc.fileName}" failed PDF structure verification and was cleared to prevent corruption.`
+        );
+        return;
+      }
+      if (doc.sha256) {
+        const actualHash = await computeBufferSha256(doc.buffer);
+        if (actualHash && actualHash !== doc.sha256) {
+          await clearAutosave(EDIT_PDF_AUTOSAVE_KEY);
+          showAlert(
+            'Integrity Check Failed',
+            `Saved autosave for "${doc.fileName}" failed SHA-256 verification (possible storage corruption) and was discarded.`
+          );
+          return;
+        }
+      }
+      restoredFiles.push(
+        new File([doc.buffer], doc.fileName || 'document.pdf', {
+          type: 'application/pdf',
+        })
+      );
+    }
+
+    // Reorder so the previously active document opens first & active
+    const activeIdx = rawDocs.findIndex((d) => d.isActive);
+    if (activeIdx > 0) {
+      const [activeFile] = restoredFiles.splice(activeIdx, 1);
+      restoredFiles.unshift(activeFile);
+    }
+
+    await handleFiles(restoredFiles);
+  });
 }
 
 async function handleFileUpload(e: Event) {
@@ -292,11 +542,11 @@ async function handleFileUpload(e: Event) {
   }
 }
 
-async function handleFiles(files: FileList) {
-  const pdfFiles = Array.from(files).filter(
-    (f) => f.type === 'application/pdf'
+async function handleFiles(files: FileList | File[]) {
+  const originalFiles = Array.from(files).filter(
+    (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
   );
-  if (pdfFiles.length === 0) {
+  if (originalFiles.length === 0) {
     showAlert('Invalid File', 'Please upload a valid PDF file.');
     return;
   }
@@ -311,7 +561,7 @@ async function handleFiles(files: FileList) {
     if (!pdfWrapper || !pdfContainer || !fileDisplayArea) return;
 
     hideLoader();
-    const decryptedFiles = await batchDecryptIfNeeded(pdfFiles);
+    const decryptedFiles = await batchDecryptIfNeeded(originalFiles);
     showLoader('Loading PDF Editor...');
 
     if (decryptedFiles.length === 0) {
@@ -319,10 +569,19 @@ async function handleFiles(files: FileList) {
       return;
     }
 
+    // Track which files came from password decryption so we don't persist plaintext copies
+    const originalFileSet = new Set<File>(originalFiles);
+    const fileEntries = decryptedFiles.map((file) => ({
+      file,
+      uniqueKey: makeUniqueFileKey(++nextFileSeq, file.name),
+      isEncryptedOrigin: !originalFileSet.has(file),
+    }));
+
     if (!isViewerInitialized) {
-      const firstFile = decryptedFiles[0];
-      currentFileName = firstFile.name;
-      const firstBuffer = await firstFile.arrayBuffer();
+      sessionEpoch++;
+      const firstEntry = fileEntries[0];
+      currentFileName = firstEntry.file.name;
+      const firstBuffer = await firstEntry.file.arrayBuffer();
 
       pdfContainer.textContent = '';
       pdfWrapper.classList.remove('hidden');
@@ -337,7 +596,7 @@ async function handleFiles(files: FileList) {
         fontFallback: editorFontFallback,
         theme: viewerTheme,
         export: {
-          defaultFileName: firstFile.name,
+          defaultFileName: firstEntry.file.name,
         },
         documentManager: {
           maxDocuments: 10,
@@ -346,6 +605,7 @@ async function handleFiles(files: FileList) {
       });
 
       const registry = await viewerInstance.registry;
+      activeRegistry = registry;
       docManagerPlugin = registry
         .getPlugin('document-manager')
         .provides() as unknown as DocManagerPlugin;
@@ -354,97 +614,155 @@ async function handleFiles(files: FileList) {
 
       let redactionPlugin: RedactionPluginLite | null = null;
       try {
-        redactionPlugin = registry
+        const candidate = registry
           .getPlugin('redaction')
-          .provides() as unknown as RedactionPluginLite;
+          ?.provides() as unknown as Partial<RedactionPluginLite> | undefined;
+        if (
+          candidate &&
+          typeof candidate.getState === 'function' &&
+          typeof candidate.commitAllPending === 'function' &&
+          typeof candidate.onPendingChange === 'function' &&
+          typeof candidate.onRedactionEvent === 'function'
+        ) {
+          redactionPlugin = candidate as RedactionPluginLite;
+        }
       } catch {
         redactionPlugin = null;
       }
       const redactionTracker = redactionPlugin
         ? trackAppliedRedactions(redactionPlugin)
         : null;
+      activeRedactionTracker = redactionTracker;
 
-      docManagerPlugin.onDocumentClosed((data: { id?: string }) => {
-        const docId = data?.id || '';
-        redactionTracker?.forget(docId);
-        removeFileEntry(docId);
+      docManagerPlugin.onDocumentClosed((data) => {
+        const docId = typeof data === 'string' ? data : data?.id || '';
+        if (docId) {
+          activeRedactionTracker?.forget(docId);
+          removeFileEntry(docId);
+        }
+      });
+
+      docManagerPlugin.onActiveDocumentChanged?.((data) => {
+        const activeId = data?.currentDocumentId;
+        if (activeId) {
+          const meta = docMetaMap.get(activeId);
+          if (meta) currentFileName = meta.fileName;
+        }
       });
 
       docManagerPlugin.onDocumentOpened(
         (data: { id?: string; name?: string }) => {
           const docId = data?.id;
           const docKey = data?.name;
-          if (!docId) return;
+          if (!docId || !docKey) return;
+
+          if (cancelledPendingKeys.delete(docKey)) {
+            pendingMetaByKey.delete(docKey);
+            docManagerPlugin?.closeDocument(docId);
+            return;
+          }
+
+          const meta = pendingMetaByKey.get(docKey);
+          pendingMetaByKey.delete(docKey);
+          if (meta) {
+            docMetaMap.set(docId, meta);
+            if (docManagerPlugin?.getActiveDocumentId?.() === docId) {
+              currentFileName = meta.fileName;
+            }
+          }
+
           const pendingEntry = fileDisplayArea.querySelector(
             `[data-pending-name="${CSS.escape(docKey)}"]`
-          ) as HTMLElement;
+          ) as HTMLElement | null;
           if (pendingEntry) {
             pendingEntry.removeAttribute('data-pending-name');
             fileEntryMap.set(docId, pendingEntry);
             const removeBtn = pendingEntry.querySelector(
               '[data-remove-btn]'
-            ) as HTMLElement;
+            ) as HTMLElement | null;
             if (removeBtn) {
               removeBtn.onclick = () => {
-                docManagerPlugin.closeDocument(docId);
+                docManagerPlugin?.closeDocument(docId);
               };
             }
           }
         }
       );
 
-      addFileEntries(fileDisplayArea, decryptedFiles);
+      addFileEntries(fileDisplayArea, fileEntries);
 
+      pendingMetaByKey.set(firstEntry.uniqueKey, {
+        fileName: firstEntry.file.name,
+        isEncryptedOrigin: firstEntry.isEncryptedOrigin,
+      });
       docManagerPlugin.openDocumentBuffer({
         buffer: firstBuffer,
-        name: makeUniqueFileKey(0, firstFile.name),
+        name: firstEntry.uniqueKey,
         autoActivate: true,
       });
 
-      for (let i = 1; i < decryptedFiles.length; i++) {
-        const buffer = await decryptedFiles[i].arrayBuffer();
+      for (let i = 1; i < fileEntries.length; i++) {
+        const entry = fileEntries[i];
+        const buffer = await entry.file.arrayBuffer();
+        pendingMetaByKey.set(entry.uniqueKey, {
+          fileName: entry.file.name,
+          isEncryptedOrigin: entry.isEncryptedOrigin,
+        });
         docManagerPlugin.openDocumentBuffer({
           buffer,
-          name: makeUniqueFileKey(i, decryptedFiles[i].name),
+          name: entry.uniqueKey,
           autoActivate: false,
         });
       }
 
       isViewerInitialized = true;
 
+      const banner = document.getElementById('restore-session-banner');
+      if (banner) banner.classList.add('hidden');
+
+      stopEditorAutosave();
+      // Give EmbedPDF a moment to finish opening buffers, then autosave and start 15s interval
+      autosaveTimeoutId = window.setTimeout(() => {
+        autosaveTimeoutId = null;
+        void persistEditorAutosave();
+      }, 1000);
+      autosaveIntervalId = window.setInterval(() => {
+        void persistEditorAutosave();
+      }, 15000);
+
       let downloadBtn = document.getElementById('download-edited-pdf');
       if (!downloadBtn) {
         downloadBtn = document.createElement('button');
         downloadBtn.id = 'download-edited-pdf';
         downloadBtn.className = 'btn-gradient w-full mt-6';
-        downloadBtn.textContent = trText('Download Edited PDF');
+        downloadBtn.textContent = 'Download Edited PDF';
         pdfWrapper.appendChild(downloadBtn);
       }
       downloadBtn.classList.remove('hidden');
 
       const downloadEditedPdf = async () => {
+        const exportEpoch = sessionEpoch;
         try {
-          const documentId = activeDocuments.getActiveDocumentId();
+          const activeId =
+            activeDocuments.getActiveDocumentId?.() ?? null;
           const pendingCount = redactionPlugin?.getState().pendingCount ?? 0;
           if (redactionPlugin && pendingCount > 0) {
-            const shouldApply = await confirmChoice(
-              trText('Apply redactions?'),
+            const marks =
               pendingCount === 1
-                ? trText(
-                    "This document has 1 redaction mark that hasn't been applied. Until a mark is applied, the content under it is still in the file. Apply all marks and download?"
-                  )
-                : trText(
-                    "This document has {{count}} redaction marks that haven't been applied. Until a mark is applied, the content under it is still in the file. Apply all marks and download?",
-                    { count: pendingCount }
-                  ),
-              trText('Apply and download')
+                ? "1 redaction mark that hasn't"
+                : `${pendingCount} redaction marks that haven't`;
+            const shouldApply = await confirmChoice(
+              'Apply redactions?',
+              `This document has ${marks} been applied. Until a mark is applied, the content under it is still in the file. Apply all marks and download?`,
+              'Apply and download'
             );
-            if (!shouldApply) return;
+            if (!shouldApply || exportEpoch !== sessionEpoch) return;
             try {
               await redactionPlugin.commitAllPending().toPromise();
             } catch (err) {
               console.error('Applying redactions failed:', err);
             }
+            if (exportEpoch !== sessionEpoch) return;
             if (redactionPlugin.getState().pendingCount > 0) {
               showAlert(
                 'Redaction Failed',
@@ -453,9 +771,21 @@ async function handleFiles(files: FileList) {
               return;
             }
           }
-          const exportPlugin = registry.getPlugin('export').provides();
-          const arrayBuffer = await exportPlugin.saveAsCopy().toPromise();
-          let outBytes = new Uint8Array(arrayBuffer);
+
+          const exportPlugin = registry
+            .getPlugin('export')
+            .provides() as unknown as ExportPluginCapability;
+          const scope =
+            activeId && exportPlugin.forDocument
+              ? exportPlugin.forDocument(activeId)
+              : exportPlugin;
+          const arrayBuffer = await scope.saveAsCopy().toPromise();
+          if (exportEpoch !== sessionEpoch) return;
+          if (!isValidPdfBuffer(arrayBuffer)) {
+            throw new Error('Exported PDF buffer failed integrity check');
+          }
+          let outBytes: Uint8Array = new Uint8Array(arrayBuffer);
+
           let annotationPlugin: AnnotationPluginLite | null = null;
           try {
             annotationPlugin = registry
@@ -470,7 +800,9 @@ async function handleFiles(files: FileList) {
             try {
               const { flattenFreeTextToPageText } =
                 await import('../utils/freetext-flatten.js');
+              if (exportEpoch !== sessionEpoch) return;
               const res = await flattenFreeTextToPageText(outBytes, pending);
+              if (exportEpoch !== sessionEpoch) return;
               if (res.flattened > 0) {
                 outBytes = res.bytes;
                 pending = [];
@@ -488,17 +820,20 @@ async function handleFiles(files: FileList) {
             try {
               const { embedFreeTextSystemFonts } =
                 await import('../utils/freetext-font-embed.js');
+              if (exportEpoch !== sessionEpoch) return;
               outBytes = await embedFreeTextSystemFonts(
                 outBytes,
                 customFontAnnots
               );
+              if (exportEpoch !== sessionEpoch) return;
             } catch (err) {
               console.error('Font embed pass failed:', err);
             }
           }
+
           const appliedTexts =
-            documentId && redactionTracker
-              ? redactionTracker.appliedTexts(documentId)
+            activeId && redactionTracker
+              ? redactionTracker.appliedTexts(activeId)
               : [];
           if (appliedTexts.length > 0) {
             const { PDFDocument } = await import('pdf-lib');
@@ -506,6 +841,7 @@ async function handleFiles(files: FileList) {
               ignoreEncryption: true,
               updateMetadata: false,
             });
+            if (exportEpoch !== sessionEpoch) return;
             if (exported.isEncrypted) {
               const shouldDownload = await confirmChoice(
                 trText('Encrypted file'),
@@ -514,7 +850,7 @@ async function handleFiles(files: FileList) {
                 ),
                 trText('Download anyway')
               );
-              if (!shouldDownload) return;
+              if (!shouldDownload || exportEpoch !== sessionEpoch) return;
             } else {
               showLoader('Removing redacted text from document data...');
               try {
@@ -522,6 +858,7 @@ async function handleFiles(files: FileList) {
                   outBytes,
                   redactionScrubTerms(appliedTexts)
                 );
+                if (exportEpoch !== sessionEpoch) return;
               } catch (err) {
                 console.error('Redaction cleanup failed:', err);
                 showAlert(
@@ -534,10 +871,14 @@ async function handleFiles(files: FileList) {
               }
             }
           }
+
+          const exportName =
+            (activeId ? docMetaMap.get(activeId)?.fileName : null) ||
+            currentFileName;
           const blob = new Blob([new Uint8Array(outBytes)], {
             type: 'application/pdf',
           });
-          downloadFile(blob, currentFileName);
+          downloadFile(blob, exportName);
         } catch (err) {
           console.error('Error downloading PDF:', err);
           showAlert('Error', 'Failed to download the edited PDF.');
@@ -567,16 +908,27 @@ async function handleFiles(files: FileList) {
         });
       }
     } else {
-      addFileEntries(fileDisplayArea, decryptedFiles);
+      addFileEntries(fileDisplayArea, fileEntries);
 
-      for (let i = 0; i < decryptedFiles.length; i++) {
-        const buffer = await decryptedFiles[i].arrayBuffer();
+      for (const entry of fileEntries) {
+        const buffer = await entry.file.arrayBuffer();
+        pendingMetaByKey.set(entry.uniqueKey, {
+          fileName: entry.file.name,
+          isEncryptedOrigin: entry.isEncryptedOrigin,
+        });
         docManagerPlugin.openDocumentBuffer({
           buffer,
-          name: makeUniqueFileKey(i, decryptedFiles[i].name),
+          name: entry.uniqueKey,
           autoActivate: true,
         });
       }
+      if (autosaveTimeoutId !== null) {
+        window.clearTimeout(autosaveTimeoutId);
+      }
+      autosaveTimeoutId = window.setTimeout(() => {
+        autosaveTimeoutId = null;
+        void persistEditorAutosave();
+      }, 1000);
     }
   } catch (error) {
     console.error('Error loading PDF Editor:', error);
@@ -586,13 +938,16 @@ async function handleFiles(files: FileList) {
   }
 }
 
-function addFileEntries(fileDisplayArea: HTMLElement, files: File[]) {
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
+function addFileEntries(
+  fileDisplayArea: HTMLElement,
+  entries: Array<{ file: File; uniqueKey: string; isEncryptedOrigin: boolean }>
+) {
+  for (const entry of entries) {
+    const { file, uniqueKey } = entry;
     const fileDiv = document.createElement('div');
     fileDiv.className =
       'flex items-center justify-between bg-gray-700 p-3 rounded-lg';
-    fileDiv.setAttribute('data-pending-name', makeUniqueFileKey(i, file.name));
+    fileDiv.setAttribute('data-pending-name', uniqueKey);
 
     const infoContainer = document.createElement('div');
     infoContainer.className = 'flex flex-col flex-1 min-w-0';
@@ -612,8 +967,10 @@ function addFileEntries(fileDisplayArea: HTMLElement, files: File[]) {
     removeBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
     removeBtn.setAttribute('data-remove-btn', 'true');
     removeBtn.onclick = () => {
+      cancelledPendingKeys.add(uniqueKey);
+      pendingMetaByKey.delete(uniqueKey);
       fileDiv.remove();
-      if (fileDisplayArea.children.length === 0) {
+      if (fileDisplayArea.children.length === 0 && fileEntryMap.size === 0) {
         resetViewer();
       }
     };
